@@ -22626,5 +22626,285 @@ function _mapdConfirm() {
   </div>
 </div>
 
+
+<!-- ============================================================
+     OGGI — nuova schermata in stile Apple (v2)
+     Riusa i calcoli esistenti; la versione precedente resta come
+     renderDashboardClassic.
+     ============================================================ -->
+<style>
+:root {
+  --ios-bg: #f2f2f7;
+  --ios-card: #ffffff;
+  --ios-label: #1c1c1e;
+  --ios-label2: #6e6e73;
+  --ios-label3: #aeaeb2;
+  --ios-sep: rgba(60,60,67,0.14);
+  --ios-fill: rgba(120,120,128,0.10);
+  --ios-accent: #d32f2f;
+  --ios-energy: #ff375f;
+  --ios-pro: #0a84ff;
+  --ios-cho: #30b85a;
+  --ios-fat: #ff9f0a;
+}
+#page-dashboard { background: var(--ios-bg); }
+#page-dashboard .tatanka-bar { display: none; }
+#dashboard-content.ios-today { padding: 0 0 24px; background: var(--ios-bg); color: var(--ios-label); }
+.ios-hdr { padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 6px; display: flex; align-items: flex-end; justify-content: space-between; }
+.ios-date { font-size: 13px; font-weight: 600; color: var(--ios-label2); text-transform: uppercase; letter-spacing: .3px; }
+.ios-large { font-size: 34px; font-weight: 700; letter-spacing: -.6px; line-height: 1.1; margin-top: 2px; }
+.ios-chip { font-size: 12px; font-weight: 600; color: var(--ios-label2); background: var(--ios-fill); border-radius: 99px; padding: 5px 10px; white-space: nowrap; }
+.ios-sec { font-size: 13px; font-weight: 600; color: var(--ios-label2); text-transform: uppercase; letter-spacing: .3px; padding: 18px 20px 7px; display: flex; justify-content: space-between; align-items: baseline; }
+.ios-sec small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ios-card { background: var(--ios-card); border-radius: 16px; margin: 0 16px; overflow: hidden; }
+.ios-pad { padding: 16px; }
+.ios-rings { display: flex; align-items: center; gap: 18px; }
+.ios-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.ios-leg-row { display: flex; flex-direction: column; }
+.ios-leg-top { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.ios-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ios-leg-val { font-size: 20px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.ios-leg-val span { font-size: 13px; font-weight: 500; color: var(--ios-label2); }
+.ios-fatbar { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: .5px solid var(--ios-sep); font-size: 13px; }
+.ios-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--ios-fill); overflow: hidden; }
+.ios-bar i { display: block; height: 100%; border-radius: 3px; }
+.ios-note { font-size: 12px; color: var(--ios-label2); padding: 8px 20px 0; line-height: 1.45; }
+.ios-next-title { display: flex; justify-content: space-between; align-items: baseline; }
+.ios-next-title b { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+.ios-next-title span { font-size: 15px; color: var(--ios-label2); font-variant-numeric: tabular-nums; }
+.ios-food { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: .5px solid var(--ios-sep); font-size: 15px; }
+.ios-food:last-child { border-bottom: none; }
+.ios-food .q { color: var(--ios-label2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ios-food a { color: var(--ios-label); text-decoration: none; }
+.ios-food a.rec { color: var(--ios-accent); }
+.ios-btns { display: flex; gap: 10px; margin-top: 14px; }
+.ios-btn { flex: 1; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: var(--ios-fill); color: var(--ios-label); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.ios-btn.primary { background: var(--ios-label); color: #fff; }
+.ios-btn:active { transform: scale(.98); }
+.ios-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; position: relative; }
+.ios-row + .ios-row::before, .ios-row + .ios-foods + .ios-row::before { content: ''; position: absolute; top: 0; left: 52px; right: 0; border-top: .5px solid var(--ios-sep); }
+.ios-check { width: 24px; height: 24px; border-radius: 50%; border: 1.8px solid var(--ios-label3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: none; padding: 0; cursor: pointer; }
+.ios-check.on { background: var(--ios-cho); border-color: var(--ios-cho); }
+.ios-row .name { flex: 1; font-size: 16px; }
+.ios-row .name.done { color: var(--ios-label2); }
+.ios-row .kc { font-size: 15px; color: var(--ios-label2); font-variant-numeric: tabular-nums; }
+.ios-chev { color: var(--ios-label3); font-size: 15px; transition: transform .2s; }
+.ios-chev.open { transform: rotate(90deg); }
+.ios-foods { padding: 0 16px 10px 52px; }
+.ios-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px; }
+.ios-tile { background: var(--ios-card); border-radius: 16px; padding: 14px; cursor: pointer; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
+.ios-tile .t { font-size: 13px; font-weight: 600; color: var(--ios-label2); display: flex; align-items: center; gap: 6px; }
+.ios-tile .v { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+.ios-tile .s { font-size: 12px; color: var(--ios-label2); }
+.ios-goal { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
+.ios-goal b { font-size: 17px; }
+/* Barra in basso in stile iOS (tutte le pagine) */
+.bottom-nav { background: rgba(249,249,249,0.94) !important; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid rgba(60,60,67,0.29); padding: 7px 0 max(8px, env(safe-area-inset-bottom, 8px)) !important; border-radius: 0 !important; }
+.bottom-nav .nav-item { color: #8e8e93; font-size: 10px; font-weight: 500; text-transform: none; letter-spacing: 0; gap: 3px; }
+.bottom-nav .nav-item.active { color: var(--ios-accent); }
+.bottom-nav .nav-item svg { width: 26px; height: 26px; }
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  // Data di oggi nel fuso orario del telefono (prima: UTC, sbagliata dopo mezzanotte)
+  window.getTodayKey = function() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  };
+
+  var _openMeals = {};
+  var NBSP = ' ';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n){ return Math.round(n || 0).toLocaleString('it-IT'); }
+  function mealName(k){ return String(getMealLabel(k) || k).replace(/^[^A-Za-zÀ-ÿ]+/, '').replace(/ · OMAD$/, ''); }
+  function sumFoods(foods){
+    return (foods || []).reduce(function(a, f){ var t = getFoodTotal(f); a.kcal += t.kcal; a.cho += t.cho; a.pro += t.pro; a.fat += t.fat; return a; }, {kcal:0,cho:0,pro:0,fat:0});
+  }
+  function eatenMap(){
+    var k = getTodayKey();
+    if(!APP.dailyData[k]) APP.dailyData[k] = {};
+    if(!APP.dailyData[k].eaten) APP.dailyData[k].eaten = {};
+    return APP.dailyData[k].eaten;
+  }
+
+  // Anello: r raggio, p progresso 0..1+, col colore
+  function ring(cx, r, p, col){
+    var c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, p));
+    return '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-opacity=".18" stroke-width="13"/>'
+      + (v > 0 ? '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+(c*v).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+cx+' '+cx+')"/>' : '');
+  }
+
+  var ICON = {
+    check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+    swap: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>',
+    scale: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0L12 13"/></svg>',
+    timer: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>',
+    drop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/></svg>',
+    book: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg>',
+    chev: '<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>'
+  };
+
+  function foodsHtml(foods, dayKey, mk){
+    if(!foods || !foods.length) return '<div class="ios-food" style="color:var(--ios-label2);">Nessun alimento</div>';
+    return foods.map(function(f){
+      var t = getFoodTotal(f);
+      var name = esc(f.n || f.name || 'Alimento');
+      var nameHtml = name;
+      if(f._isRecipe) {
+        var sc = (f.grams || 100) / 100;
+        nameHtml = '<a class="rec" href="javascript:void(0)" onclick="openRecipeFromMeal(\'' + String(f.n||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'") + '\',\'' + (f._recipeId||'') + '\',' + sc + ',\'' + (f._recipeDbDiet||'') + '\',\'' + (f._recipeDbSec||'') + '\')">' + name + '</a>';
+      }
+      return '<div class="ios-food"><span>' + nameHtml + '</span><span class="q">' + esc(getFoodQtyDisplay(f)) + ' · ' + fmt(t.kcal) + NBSP + 'kcal</span></div>';
+    }).join('');
+  }
+
+  var _classic = window.renderDashboard;
+  window.renderDashboardClassic = _classic;
+
+  window.renderDashboard = function(){
+    var el = document.getElementById('dashboard-content');
+    var p = APP.profile;
+    if(!el) return;
+    if(!p || !p.macros) { el.classList.remove('ios-today'); return _classic && _classic(); }
+    el.classList.add('ios-today');
+
+    var m = p.macros;
+    var dayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+    var dayKey = getDayKey(dayIdx);
+    var isT = !!APP.trainingDays[dayIdx];
+    var meals = getOrGenerateTodayMeals(dayIdx, isT) || {};
+    var mEff = get52MacrosForDay(m, dayIdx);
+    var tKcal = isT ? (mEff.kcalTraining || mEff.kcalActual) : mEff.kcalActual;
+    var tCho  = isT ? (mEff.choPlusTraining || mEff.cho) : mEff.cho;
+    var tPro  = mEff.pro, tFat = mEff.fat;
+    var keys = getActiveMealKeys(isT, dayKey).filter(function(k){ return (meals[k] || []).length || k.indexOf('extra_') !== 0; });
+    var eaten = eatenMap();
+
+    var done = {kcal:0,cho:0,pro:0,fat:0}, plan = {kcal:0};
+    keys.forEach(function(k){
+      var s = sumFoods(meals[k]);
+      plan.kcal += s.kcal;
+      if(eaten[k]) { done.kcal += s.kcal; done.cho += s.cho; done.pro += s.pro; done.fat += s.fat; }
+    });
+    var next = keys.filter(function(k){ return !eaten[k] && (meals[k] || []).length; })[0];
+
+    var dayNames = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+    var d = new Date();
+    var dateStr = dayNames[dayIdx] + ' ' + d.getDate() + ' ' + d.toLocaleDateString('it-IT', {month:'long'});
+    var restricted = (typeof is52RestrictedDay === 'function') && is52RestrictedDay(dayIdx);
+
+    var h = '';
+    // Intestazione grande
+    h += '<div class="ios-hdr"><div><div class="ios-date">' + esc(dateStr) + '</div><div class="ios-large">Oggi</div></div>'
+       + '<div class="ios-chip">' + (restricted ? 'Giorno 5:2' : (isT ? 'Allenamento' : 'Riposo')) + '</div></div>';
+
+    // Anelli
+    var rk = tKcal ? done.kcal / tKcal : 0, rp = tPro ? done.pro / tPro : 0, rc = tCho ? done.cho / tCho : 0;
+    h += '<div class="ios-sec">Il tuo giorno<small>' + (keys.length ? Object.keys(eaten).filter(function(k){ return eaten[k] && keys.indexOf(k) !== -1; }).length + ' di ' + keys.length + ' pasti' : '') + '</small></div>';
+    h += '<div class="ios-card ios-pad"><div class="ios-rings">'
+       + '<svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Energia ' + Math.round(rk*100) + '%, proteine ' + Math.round(rp*100) + '%, carboidrati ' + Math.round(rc*100) + '%">'
+       + ring(64, 56, rk, 'var(--ios-energy)') + ring(64, 41, rp, 'var(--ios-pro)') + ring(64, 26, rc, 'var(--ios-cho)')
+       + '</svg><div class="ios-legend">'
+       + '<div class="ios-leg-row"><div class="ios-leg-top" style="color:var(--ios-energy)"><i class="ios-dot" style="background:var(--ios-energy)"></i>Energia</div><div class="ios-leg-val">' + fmt(done.kcal) + '<span>/' + fmt(tKcal) + NBSP + 'kcal</span></div></div>'
+       + '<div class="ios-leg-row"><div class="ios-leg-top" style="color:var(--ios-pro)"><i class="ios-dot" style="background:var(--ios-pro)"></i>Proteine</div><div class="ios-leg-val">' + fmt(done.pro) + '<span>/' + fmt(tPro) + NBSP + 'g</span></div></div>'
+       + '<div class="ios-leg-row"><div class="ios-leg-top" style="color:var(--ios-cho)"><i class="ios-dot" style="background:var(--ios-cho)"></i>Carboidrati</div><div class="ios-leg-val">' + fmt(done.cho) + '<span>/' + fmt(tCho) + NBSP + 'g</span></div></div>'
+       + '</div></div>'
+       + '<div class="ios-fatbar"><span style="font-weight:600;color:var(--ios-fat);display:flex;align-items:center;gap:6px;"><i class="ios-dot" style="background:var(--ios-fat)"></i>Grassi</span>'
+       + '<div class="ios-bar"><i style="width:' + Math.min(100, tFat ? done.fat / tFat * 100 : 0) + '%;background:var(--ios-fat)"></i></div>'
+       + '<span style="font-variant-numeric:tabular-nums;color:var(--ios-label2);">' + fmt(done.fat) + '/' + fmt(tFat) + NBSP + 'g</span></div></div>';
+    h += '<div class="ios-note">Gli anelli si riempiono quando segni un pasto come mangiato. Il piano di oggi vale ' + fmt(plan.kcal) + ' kcal.</div>';
+
+    // Prossimo pasto
+    if(next) {
+      var ns = sumFoods(meals[next]);
+      h += '<div class="ios-sec">Prossimo pasto</div>';
+      h += '<div class="ios-card ios-pad"><div class="ios-next-title"><b>' + esc(mealName(next)) + '</b><span>' + fmt(ns.kcal) + NBSP + 'kcal</span></div>'
+         + '<div style="margin-top:6px;">' + foodsHtml(meals[next], dayKey, next) + '</div>'
+         + '<div class="ios-btns"><button class="ios-btn primary" onclick="iosToggleEaten(\'' + next + '\')">' + ICON.check + ' Mangiato</button>'
+         + '<button class="ios-btn" onclick="regenMealSection(\'' + dayKey + '\',\'' + next + '\')">' + ICON.swap + ' Cambia</button></div></div>';
+    } else if(keys.length) {
+      h += '<div class="ios-sec">Prossimo pasto</div><div class="ios-card ios-pad" style="text-align:center;"><div style="font-size:17px;font-weight:600;">Hai completato i pasti di oggi</div><div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Ottimo lavoro. Domani trovi il nuovo piano qui.</div></div>';
+    }
+
+    // Tutti i pasti
+    h += '<div class="ios-sec">Pasti di oggi<small><a href="javascript:void(0)" onclick="showMainTab(\'settimana\')" style="color:var(--ios-accent);text-decoration:none;">Modifica</a></small></div><div class="ios-card">';
+    keys.forEach(function(k){
+      var s = sumFoods(meals[k]), on = !!eaten[k], open = !!_openMeals[k];
+      h += '<div class="ios-row" onclick="iosToggleOpen(\'' + k + '\')">'
+         + '<button class="ios-check' + (on ? ' on' : '') + '" aria-label="' + (on ? 'Segna come non mangiato' : 'Segna come mangiato') + '" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + (on ? ICON.check : '') + '</button>'
+         + '<div class="name' + (on ? ' done' : '') + '">' + esc(mealName(k)) + '</div>'
+         + '<div class="kc">' + fmt(s.kcal) + NBSP + 'kcal</div><span class="ios-chev' + (open ? ' open' : '') + '">' + ICON.chev + '</span></div>';
+      if(open) h += '<div class="ios-foods">' + foodsHtml(meals[k], dayKey, k) + '</div>';
+    });
+    h += '</div>';
+
+    // Riquadri: peso, digiuno, acqua, guida
+    var td = APP.dailyData[getTodayKey()] || {};
+    var f = (typeof getFasting === 'function') ? getFasting() : {enabled:false};
+    var fastV = 'Non attivo', fastS = 'Tocca per configurare';
+    if(f.enabled) {
+      var active = fastIsActiveNow();
+      fastV = active ? 'In corso' : 'Finestra aperta';
+      var mins = fastMinsToWindowOpen();
+      fastS = f.protocol + (mins != null && active ? ' · si mangia tra ' + fastFormatTime(mins) : '');
+    }
+    h += '<div class="ios-sec">Strumenti</div><div class="ios-tiles">'
+       + '<div class="ios-tile" onclick="openDatiGiornalieri()"><div class="t">' + ICON.scale + ' Peso di oggi</div><div><div class="v">' + (td.peso ? String(td.peso).replace('.', ',') + NBSP + '<span style="font-size:14px;font-weight:500;">kg</span>' : '—') + '</div><div class="s">' + (td.peso ? 'Tocca per modificare' : 'Tocca per registrare') + '</div></div></div>'
+       + '<div class="ios-tile" onclick="showMainTab(\'digiuno\')"><div class="t">' + ICON.timer + ' Digiuno</div><div><div class="v" style="font-size:18px;">' + esc(fastV) + '</div><div class="s">' + esc(fastS) + '</div></div></div>'
+       + '<div class="ios-tile" style="cursor:default;"><div class="t">' + ICON.drop + ' Acqua</div><div><div class="v">' + String(m.water || '').replace('.', ',') + NBSP + '<span style="font-size:14px;font-weight:500;">litri</span></div><div class="s">Obiettivo del giorno</div></div></div>'
+       + '<div class="ios-tile" onclick="showMainTab(\'guida\')"><div class="t">' + ICON.book + ' Guida</div><div><div class="v" style="font-size:18px;">Come funziona</div><div class="s">Tutorial passo passo</div></div></div>'
+       + '</div>';
+
+    // Obiettivo
+    var objLbl = {dimagrimento:'Perdere grasso', massa:'Aumentare la massa', recomposizione:'Ricomposizione', mantenimento:'Mantenermi', reset:'Pausa dalla dieta', peaking:'Definizione'}[p.obiettivo] || 'Il tuo obiettivo';
+    var lean = (p.peso || 70) * (1 - (p.bf_attuale || 20) / 100);
+    var tPeso = Math.round(lean / (1 - (p.bf_obiettivo || p.bf_attuale || 15) / 100) * 10) / 10;
+    var start = new Date(p.weekStart || new Date());
+    var wEl = Math.floor((new Date() - start) / (7*24*3600*1000));
+    var wLeft = Math.max(0, (m.weeksToGoal || 0) - wEl);
+    var pct = m.weeksToGoal ? Math.min(100, Math.round(wEl / m.weeksToGoal * 100)) : 0;
+    var showTarget = ['dimagrimento','peaking','massa','recomposizione'].indexOf(p.obiettivo) !== -1;
+    h += '<div class="ios-sec">Obiettivo</div><div class="ios-card ios-pad" onclick="showMainTab(\'profilo-view\')" style="cursor:pointer;">'
+       + '<div class="ios-goal"><b>' + esc(objLbl) + '</b><span style="color:var(--ios-label2);">' + (wLeft ? 'ancora ' + wLeft + (wLeft === 1 ? ' settimana' : ' settimane') : 'periodo concluso') + '</span></div>'
+       + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg</div>' : '')
+       + '<div class="ios-bar" style="margin-top:12px;"><i style="width:' + pct + '%;background:var(--ios-accent)"></i></div></div>';
+
+    el.innerHTML = h;
+  };
+
+  window.iosToggleEaten = function(k){
+    var e = eatenMap();
+    if(e[k]) delete e[k]; else e[k] = true;
+    saveState();
+    renderDashboard();
+  };
+  window.iosToggleOpen = function(k){
+    _openMeals[k] = !_openMeals[k];
+    renderDashboard();
+  };
+
+  // Barra in basso: 4 schede (Oggi, Piano, Cibi, Io). Digiuno e Guida sono nella schermata Oggi.
+  var TABS = [
+    ['dashboard','Oggi','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="10"/><circle cx="14" cy="14" r="5.5"/></svg>'],
+    ['settimana','Piano','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="18" rx="4"/><path d="M4 11.5h20M9.5 3.5v5M18.5 3.5v5"/></svg>'],
+    ['database','Cibi','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.5" cy="12.5" r="7.5"/><path d="M18.5 18.5l5.5 5.5"/></svg>'],
+    ['profilo-view','Io','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="10" r="4.5"/><path d="M5.5 24c1.3-4.6 4.6-7 8.5-7s7.2 2.4 8.5 7"/></svg>']
+  ];
+  function buildTabBars(){
+    var cur = (typeof currentTab !== 'undefined' && currentTab) || 'dashboard';
+    document.querySelectorAll('.bottom-nav').forEach(function(nav){
+      if(nav.closest('#page-profilo')) return; // la registrazione ha i suoi pulsanti
+      nav.innerHTML = TABS.map(function(t){
+        return '<button class="nav-item' + (t[0] === cur ? ' active' : '') + '" onclick="showMainTab(\'' + t[0] + '\')">' + t[2] + t[1] + '</button>';
+      }).join('');
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildTabBars); else buildTabBars();
+})();
+</script>
+
 </body>
 </html>
