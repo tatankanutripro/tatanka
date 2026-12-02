@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<script>/* aspetto impostato subito, senza lampo chiaro */try{var _t=localStorage.getItem("tatanka_theme")||"auto";document.documentElement.setAttribute("data-theme",(_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light");}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 
   <!-- ═══ PWA MANIFEST ═══ -->
@@ -641,7 +642,7 @@ body {
   
   <!-- bottom bar -->
   <div style="padding:16px 20px;background:var(--bg-primary);border-top:1px solid var(--border);display:flex;gap:10px;position:sticky;bottom:0;z-index:50;">
-    <button id="btn-prev-step" class="btn btn-outline" style="flex:0 0 90px;display:none;" onclick="prevStep()">← Indietro</button>
+    <button id="btn-prev-step" class="btn btn-outline" style="flex:0 0 90px;display:none;" onclick="prevStep()">Indietro</button>
     <button id="btn-next-step" class="btn btn-primary btn-full" onclick="nextStep()">Continua →</button>
   </div>
 </div>
@@ -23699,6 +23700,214 @@ body { -webkit-font-smoothing: antialiased; }
     else if(ct === 'dashboard') _goBackToPage = 'dashboard';
     render(recipe, diet, sec, sc, (pk > 0) ? { kcal: pk, cho: pc, pro: pp, fat: pf } : null);
   };
+})();
+</script>
+
+
+<!-- ============================================================
+     MODALITÀ SCURA (automatica, chiara o scura) e REGISTRAZIONE
+     con una domanda per schermata (v2).
+     ============================================================ -->
+<style>
+/* ── Componenti nuovi: sfondi presi dalle variabili ── */
+.ios-list, .ios-li, .ios-card, .ios-tile, .rc-note { background: var(--ios-card, #fff); }
+
+/* ── Modalità scura ── */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #000000;
+  --bg-card: #1c1c1e;
+  --bg-card2: #2c2c2e;
+  --text-primary: #ffffff;
+  --text-secondary: #98989d;
+  --text-muted: #8e8e93;
+  --border: rgba(84,84,88,0.6);
+  --ios-bg: #000000;
+  --ios-card: #1c1c1e;
+  --ios-label: #ffffff;
+  --ios-label2: #98989d;
+  --ios-label3: #636366;
+  --ios-sep: rgba(84,84,88,0.6);
+  --ios-fill: rgba(118,118,128,0.24);
+  --ios-accent: #ff453a;
+}
+html[data-theme="dark"] body, html[data-theme="dark"] #app { background: #000; }
+@media(min-width:500px) { html[data-theme="dark"] body { background: #3a3a3c; } }
+html[data-theme="dark"] .card { background: #1c1c1e; }
+html[data-theme="dark"] .ios-li:active { background: #2c2c2e; }
+html[data-theme="dark"] .ios-li + .ios-li::before,
+html[data-theme="dark"] .ios-li + .ios-more + .ios-li::before,
+html[data-theme="dark"] .ios-row + .ios-row::before,
+html[data-theme="dark"] .ios-row + .ios-foods + .ios-row::before,
+html[data-theme="dark"] .rc-ing + .rc-ing::before,
+html[data-theme="dark"] .rc-step + .rc-step::before { border-top-color: rgba(84,84,88,0.6); }
+html[data-theme="dark"] .ios-food, html[data-theme="dark"] .meal-body, html[data-theme="dark"] .food-item { border-color: rgba(84,84,88,0.6); }
+html[data-theme="dark"] .ios-btn.primary, html[data-theme="dark"] .btn-primary { background: #fff; color: #000; }
+html[data-theme="dark"] .btn-outline, html[data-theme="dark"] .form-input, html[data-theme="dark"] .search-input,
+html[data-theme="dark"] .ios-search, html[data-theme="dark"] .ios-qty input, html[data-theme="dark"] .ios-qty select,
+html[data-theme="dark"] .rc-chip, html[data-theme="dark"] .rc-step .n { background: rgba(118,118,128,0.24); color: #fff; }
+html[data-theme="dark"] .form-input:focus { background: #1c1c1e; }
+html[data-theme="dark"] .ios-search input { color: #fff; }
+html[data-theme="dark"] .bottom-nav { background: rgba(22,22,24,0.94) !important; border-top-color: rgba(84,84,88,0.6); }
+html[data-theme="dark"] .bottom-nav .nav-item { color: #8e8e93; }
+html[data-theme="dark"] .bottom-nav .nav-item.active { color: #ff453a; }
+html[data-theme="dark"] .notification { background: rgba(44,44,46,0.97); color: #fff; border-color: rgba(255,255,255,0.08); }
+html[data-theme="dark"] .week-day-btn.active { background: #fff; }
+html[data-theme="dark"] .week-day-btn.active .d-name, html[data-theme="dark"] .week-day-btn.active .d-num { color: #000; }
+html[data-theme="dark"] .week-day-btn.today .d-num { color: #ff453a; }
+html[data-theme="dark"] .ios-check { border-color: #636366; }
+html[data-theme="dark"] .ios-avatar { background: linear-gradient(180deg,#636366,#48484a); }
+html[data-theme="dark"] .ios-li.danger .tt, html[data-theme="dark"] .ios-pagehdr .ios-back,
+html[data-theme="dark"] .ios-nav button, html[data-theme="dark"] .ios-profile .ph { color: #ff453a; }
+html[data-theme="dark"] .ios-li .cv { color: #636366; }
+html[data-theme="dark"] .ios-food a { color: #fff; }
+html[data-theme="dark"] .ios-food a.rec { color: #ff453a; }
+html[data-theme="dark"] .method-btn { background: #2c2c2e; border-color: rgba(84,84,88,0.6); color: #fff; }
+html[data-theme="dark"] .stat-box { background: #2c2c2e; }
+html[data-theme="dark"] .badge { background: #2c2c2e; }
+html[data-theme="dark"] select option { background: #1c1c1e; color: #fff; }
+/* Parti vecchie con colori scritti a mano */
+html[data-theme="dark"] [style*="background:#fff;"], html[data-theme="dark"] [style$="background:#fff"],
+html[data-theme="dark"] [style*="background: #fff;"], html[data-theme="dark"] [style*="background:#ffffff"],
+html[data-theme="dark"] [style*="background:white"] { background-color: #1c1c1e !important; }
+html[data-theme="dark"] [style*="background:#f2f2f7"], html[data-theme="dark"] [style*="background:#f5f5f5"],
+html[data-theme="dark"] [style*="background:#f8f8f8"], html[data-theme="dark"] [style*="background:#fafafa"] { background-color: #000 !important; }
+html[data-theme="dark"] [style*="color:#1c1c1e"], html[data-theme="dark"] [style*="color:#3a3a3c"],
+html[data-theme="dark"] [style*="color:#111;"], html[data-theme="dark"] [style*="color:#333"],
+html[data-theme="dark"] [style*="color: #1c1c1e"] { color: #fff !important; }
+html[data-theme="dark"] [style*="border-bottom:1px solid #f"], html[data-theme="dark"] [style*="border:1px solid #f"] { border-color: rgba(84,84,88,0.6) !important; }
+html[data-theme="dark"] .modal, html[data-theme="dark"] .modal-content, html[data-theme="dark"] .legal-modal-content,
+html[data-theme="dark"] #legal-modal-content { background: #1c1c1e; color: #fff; }
+
+/* Selettore aspetto */
+.ios-seg { display: flex; background: rgba(118,118,128,0.12); border-radius: 9px; padding: 2px; margin: 10px 16px; }
+.ios-seg button { flex: 1; border: none; background: none; font-family: var(--font-body); font-size: 14px; font-weight: 500; padding: 7px 0; border-radius: 7px; color: var(--text-primary); cursor: pointer; }
+.ios-seg button.on { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.12); font-weight: 600; }
+html[data-theme="dark"] .ios-seg { background: rgba(118,118,128,0.24); }
+html[data-theme="dark"] .ios-seg button.on { background: #636366; }
+
+/* Registrazione: una domanda per schermata */
+#profilo-content .card.onb-q .card-title { font-size: 24px; font-weight: 700; letter-spacing: -.4px; line-height: 1.25; margin-bottom: 16px; }
+#profilo-content .card.onb-hidden { display: none; }
+.onb-count { font-size: 13px; color: var(--text-secondary); padding: 0 20px 4px; }
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  // ─────────── Aspetto: automatico / chiaro / scuro ───────────
+  var KEY = 'tatanka_theme';
+  function pref(){ try { return localStorage.getItem(KEY) || 'auto'; } catch(e) { return 'auto'; } }
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function apply(){
+    var p = pref();
+    var dark = p === 'dark' || (p === 'auto' && mq && mq.matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+  }
+  window.iosSetTheme = function(p){
+    try { localStorage.setItem(KEY, p); } catch(e) {}
+    apply();
+    document.querySelectorAll('.ios-seg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === p); });
+  };
+  if(mq) { if(mq.addEventListener) mq.addEventListener('change', apply); else if(mq.addListener) mq.addListener(apply); }
+  apply();
+
+  // Riga "Aspetto" nella pagina Io (prima di "Informazioni")
+  var _pv = window.renderProfiloView;
+  window.renderProfiloView = function(){
+    _pv.apply(this, arguments);
+    var secs = document.querySelectorAll('#profilo-view-content .ios-sec');
+    var info = null;
+    secs.forEach(function(s){ if(s.textContent.trim() === 'Informazioni') info = s; });
+    if(!info) return;
+    var p = pref();
+    var b = function(v, l){ return '<button data-v="' + v + '" class="' + (p === v ? 'on' : '') + '" onclick="iosSetTheme(\'' + v + '\')">' + l + '</button>'; };
+    info.insertAdjacentHTML('beforebegin', '<div class="ios-sec">Aspetto</div><div class="ios-list"><div class="ios-seg">' + b('auto', 'Automatico') + b('light', 'Chiaro') + b('dark', 'Scuro') + '</div></div><div class="ios-foot">Automatico segue l’impostazione del telefono.</div>');
+  };
+
+  // ─────────── Registrazione: una domanda per schermata ───────────
+  // Il passo 3 (obiettivo, allenamento, pasti) e il passo 4 (alimentazione,
+  // controllo di sicurezza) mostrano una scheda alla volta.
+  var CHECKS = {
+    3: [ function(p){ return p.obiettivo ? '' : 'Scegli il tuo obiettivo'; },
+         function(p){ return p.attivita ? '' : 'Indica quanto ti alleni'; },
+         null ],
+    4: [ function(p){ return p.dieta ? '' : 'Scegli il tuo tipo di alimentazione'; },
+         null ]
+  };
+  var TITLES = {
+    1: ['Parlaci di te'],
+    2: ['Com\u2019è il tuo fisico?'],
+    3: ['Qual è il tuo obiettivo?', 'Quanto ti alleni?', 'Quanti pasti fai al giorno?'],
+    4: ['Come mangi?', 'Prima di iniziare']
+  };
+  // schermate totali: 1, 2, 3a, 3b, 3c, 4a, 4b, riepilogo
+  var BEFORE = {1:0, 2:1, 3:2, 4:5, 5:7}, TOTAL = 8;
+  var sub = 0;
+
+  function cards(){ return Array.prototype.slice.call(document.querySelectorAll('#profilo-content > .card')); }
+  function show(){
+    var step = currentStep, cs = cards(), multi = !!CHECKS[step] && cs.length > 1;
+    cs.forEach(function(c, i){
+      c.classList.toggle('onb-hidden', multi && i !== sub);
+      var tt = c.querySelector('.card-title');
+      if(tt) tt.textContent = tt.textContent.replace(/^[^A-Za-zÀ-ÿ0-9]+/, '');
+      if(TITLES[step] && TITLES[step][i]) {
+        c.classList.add('onb-q');
+        var t = c.querySelector('.card-title'); if(t) t.textContent = TITLES[step][i];
+      }
+    });
+    var n = (BEFORE[step] || 0) + (multi ? sub : 0) + 1;
+    var cnt = document.getElementById('onb-count');
+    if(!cnt) {
+      var hdr = document.querySelector('#page-profilo .ios-onb-steps');
+      if(hdr) { hdr.insertAdjacentHTML('afterend', '<div class="onb-count" id="onb-count"></div>'); cnt = document.getElementById('onb-count'); }
+    }
+    if(cnt) cnt.textContent = step === 5 ? 'Riepilogo' : 'Domanda ' + n + ' di ' + (TOTAL - 1);
+    var prev = document.getElementById('btn-prev-step');
+    if(prev) prev.style.display = (step > 1 || sub > 0) ? 'flex' : 'none';
+    var next = document.getElementById('btn-next-step');
+    if(next) next.textContent = step === 5 ? 'Crea il mio piano' : 'Continua';
+    try { window.scrollTo(0, 0); } catch(e) {}
+  }
+
+  var _render = window.renderStep;
+  window.renderStep = function(step){
+    _render(step);
+    show();
+  };
+
+  var _next = window.nextStep;
+  window.nextStep = function(){
+    var step = currentStep, cs = cards();
+    if(CHECKS[step] && cs.length > 1 && sub < cs.length - 1) {
+      var chk = CHECKS[step][sub];
+      var err = chk ? chk(APP.profile || {}) : '';
+      if(err) { notify('⚠️ ' + err); return; }
+      sub++; show(); return;
+    }
+    sub = 0;
+    _next();
+  };
+
+  var _prev = window.prevStep;
+  window.prevStep = function(){
+    if(sub > 0) { sub--; show(); return; }
+    if(currentStep > 1) {
+      var target = currentStep - 1;
+      _prev();
+      // tornando indietro si riparte dall'ultima domanda del passo precedente
+      var cs = cards();
+      sub = (CHECKS[target] && cs.length > 1) ? cs.length - 1 : 0;
+      show();
+    }
+  };
+
+  var _go = window.goToOnboarding;
+  window.goToOnboarding = function(){ sub = 0; return _go.apply(this, arguments); };
 })();
 </script>
 
