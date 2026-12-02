@@ -23538,5 +23538,169 @@ body { -webkit-font-smoothing: antialiased; }
 })();
 </script>
 
+
+<!-- ============================================================
+     SCHEDA RICETTA in stile Apple (v2). Usata da Cibi, Oggi e Piano.
+     Tiene la guida animata con lettura vocale.
+     ============================================================ -->
+<style>
+.rc-meta { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 20px 0; }
+.rc-chip { font-size: 13px; font-weight: 500; color: var(--text-secondary); background: rgba(118,118,128,0.12); border-radius: 99px; padding: 5px 11px; display: inline-flex; align-items: center; gap: 5px; }
+.rc-note { margin: 14px 16px 0; background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45; display: flex; gap: 10px; align-items: flex-start; }
+.rc-note .ic { width: 26px; height: 26px; border-radius: 7px; background: #30b85a; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rc-bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 0 16px 14px; background: rgba(118,118,128,0.12); }
+.rc-ing { display: flex; justify-content: space-between; gap: 14px; padding: 12px 16px; font-size: 16px; position: relative; }
+.rc-ing + .rc-ing::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid rgba(60,60,67,0.16); }
+.rc-ing .q { color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.rc-step { display: flex; gap: 12px; padding: 13px 16px; font-size: 16px; line-height: 1.5; position: relative; }
+.rc-step + .rc-step::before { content: ''; position: absolute; top: 0; left: 52px; right: 0; border-top: .5px solid rgba(60,60,67,0.16); }
+.rc-step .n { width: 26px; height: 26px; border-radius: 50%; background: rgba(118,118,128,0.14); color: var(--text-primary); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.rc-step.active .n { background: #d32f2f; color: #fff; }
+.rc-video { background: #1c1c1e; border-radius: 12px; margin: 0 16px; overflow: hidden; }
+.rc-video canvas { width: 100%; display: block; cursor: pointer; }
+.rc-ctrl { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.rc-ctrl button { border: none; border-radius: 99px; font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; padding: 7px 14px; }
+.rc-ctrl .pp { background: #fff; color: #1c1c1e; }
+.rc-ctrl .rs { background: rgba(255,255,255,0.14); color: #fff; }
+.rc-ctrl .pr { flex: 1; height: 4px; background: rgba(255,255,255,0.18); border-radius: 2px; overflow: hidden; }
+.rc-ctrl .pr div { height: 100%; background: #fff; width: 0; transition: width .4s; }
+.rc-ctrl .lb { font-size: 12px; color: rgba(255,255,255,0.6); min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+.rc-desc { font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.5; padding: 0 12px 12px; min-height: 20px; }
+</style>
+
+<script>
+(function(){
+  'use strict';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function clean(s){ return String(s || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '').trim(); }
+  function num(v, d){ var k = Math.pow(10, d || 0); return String(Math.round((+v || 0) * k) / k).replace('.', ','); }
+  var BACK = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9l7 7"/></svg>';
+  var DIETS = { onnivori:'Onnivori', pescetariani:'Pescetariani', vegetariani:'Vegetariani', vegani:'Vegani' };
+  var SECS = { colazione:'Colazione', pranzo_cena:'Pranzo e cena', spuntini:'Spuntini', pre_workout:'Prima dell’allenamento', post_workout:'Dopo l’allenamento', pasti_generici:'Altri piatti' };
+
+  function scaleQty(qty, sc){
+    if(sc === 1 || !qty) return String(qty || '');
+    var str = String(qty).trim();
+    if(/^q\.b\.$|^a\.p\.$|^a piacere$/i.test(str)) return str;
+    var m = str.match(/^(\d+(?:[.,]\d+)?)(\s*)(.*)/);
+    if(!m) return str;
+    var v = parseFloat(m[1].replace(',', '.')) * sc;
+    v = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+    return String(v).replace('.', ',') + (m[2] || '') + (m[3] || '').trim();
+  }
+  // "pasta integrale: Kcal 280 | Pro 9.6g …" → "pasta integrale"
+  function ingName(s){ return String(s || '').replace(/:\s*kcal.*$/i, '').trim(); }
+  // Alcune ricette hanno quantità e nome invertiti o mescolati: li rimette in ordine
+  var QTY_RE = /^(\d+(?:[.,]\d+)?\s*(g|gr|kg|ml|cl|l|pz|cucchiai[on]?|cucchiain[oi]|fett[ae]|spicch[io]|bustin[ae]|tazz[ae]|vasett[oi]|scatolett[ae]|foglie|rametti?)?\.?|q\.b\.|a piacere|a\.p\.)$/i;
+  function normIng(x, sc){
+    var q = String(x[0] || '').trim(), nm = ingName(x[1]);
+    if(QTY_RE.test(q)) return [nm, scaleQty(q, sc)];
+    if(/^\d/.test(nm) && !/^\d/.test(q)) return [q, scaleQty(nm, sc)];
+    if(/^\d/.test(q)) return [scaleQty(q, sc) + ' ' + nm, ''];
+    return [q ? q + ' ' + nm : nm, ''];
+  }
+
+  function render(R, diet, sec, sc, M){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    sc = (typeof sc === 'number' && sc > 0) ? sc : 1;
+    M = M || { kcal: R.kcal * sc, cho: R.cho * sc, pro: R.pro * sc, fat: R.fat * sc };
+    var tot = M.cho * 4 + M.pro * 4 + M.fat * 9 || 1;
+    var backLbl = (_goBackToPage === 'dashboard') ? 'Oggi' : (_goBackToPage === 'settimana') ? 'Piano' : (SECS[sec] || 'Ricette');
+    var steps = R.steps || [], ing = R.ing || [];
+    var portions = Math.round(sc * 10) / 10;
+
+    var h = '<div class="ios-wrap">'
+      + '<div class="ios-nav"><button onclick="goBackFromRicetta()">' + BACK + ' ' + esc(backLbl) + '</button></div>'
+      + '<div class="ios-h2">' + esc(clean(R.n)) + '</div>'
+      + '<div class="rc-meta">'
+      + '<span class="rc-chip">' + esc(SECS[sec] || sec || '') + '</span>'
+      + (DIETS[diet] ? '<span class="rc-chip">' + DIETS[diet] + '</span>' : '')
+      + (R.t ? '<span class="rc-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + R.t + ' min</span>' : '')
+      + '</div>';
+
+    if(Math.abs(sc - 1) > 0.01) {
+      h += '<div class="rc-note"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>'
+        + '<span>Porzione adattata al tuo piano: <b>' + String(portions).replace('.', ',') + ' porzioni</b>. Le quantità qui sotto sono già calcolate.</span></div>';
+    }
+
+    h += '<div class="ios-sec">Valori' + (Math.abs(sc - 1) > 0.01 ? ' della tua porzione' : ' per porzione') + '</div>'
+      + '<div class="ios-list"><div class="ios-nut">'
+      + '<div><div class="v" style="color:#ff375f">' + num(M.kcal) + '</div><div class="l">kcal</div></div>'
+      + '<div><div class="v" style="color:#0a84ff">' + num(M.pro, 1) + '</div><div class="l">Proteine g</div></div>'
+      + '<div><div class="v" style="color:#30b85a">' + num(M.cho, 1) + '</div><div class="l">Carboidrati g</div></div>'
+      + '<div><div class="v" style="color:#ff9f0a">' + num(M.fat, 1) + '</div><div class="l">Grassi g</div></div>'
+      + '</div><div class="rc-bar">'
+      + '<i style="width:' + (M.pro * 4 / tot * 100) + '%;background:#0a84ff"></i>'
+      + '<i style="width:' + (M.cho * 4 / tot * 100) + '%;background:#30b85a"></i>'
+      + '<i style="width:' + (M.fat * 9 / tot * 100) + '%;background:#ff9f0a"></i></div></div>';
+
+    if(ing.length) {
+      h += '<div class="ios-sec">Ingredienti</div><div class="ios-list">';
+      ing.forEach(function(x){ var p = normIng(x, sc); h += '<div class="rc-ing"><span>' + esc(p[0]) + '</span><span class="q">' + esc(p[1]) + '</span></div>'; });
+      h += '</div>';
+    }
+    if(steps.length) {
+      h += '<div class="ios-sec">Preparazione</div><div class="ios-list">';
+      steps.forEach(function(s, i){ h += '<div class="rc-step" id="rdb-step-' + i + '"><span class="n">' + (i + 1) + '</span><span>' + esc(s) + '</span></div>'; });
+      h += '</div>';
+    }
+    if(R.tip) h += '<div class="ios-sec">Consiglio</div><div class="ios-list"><div style="padding:13px 16px;font-size:16px;line-height:1.5;">' + esc(R.tip) + '</div></div>';
+
+    // Guida animata con voce (stessi id usati dall'animazione esistente)
+    h += '<div class="ios-sec">Guida passo passo</div><div class="rc-video">'
+      + '<canvas id="ricetta-canvas" width="400" height="200" onclick="advanceRicettaStep()"></canvas>'
+      + '<div class="rc-ctrl"><button class="pp" id="ricetta-pp" onclick="ricettaPlayPause()">▶ Play</button>'
+      + '<button class="rs" onclick="ricettaRestart()" aria-label="Ricomincia">↺</button>'
+      + '<div class="pr"><div id="ricetta-prog"></div></div>'
+      + '<div class="lb" id="ricetta-step-label">1/' + steps.length + '</div></div>'
+      + '<div class="rc-desc" id="ricetta-step-desc"></div></div>'
+      + '<div class="ios-foot">Tocca l’immagine per passare al passo successivo. Con Play la guida legge i passaggi ad alta voce.</div>';
+
+    // Aggiungi al pasto: 1 porzione = 100 (convenzione del piano)
+    window._currentDbRecipe = {
+      n: R.n, kcal: R.kcal, cho: R.cho, pro: R.pro, fat: R.fat,
+      unit: 'porzione', portion: 100, grams: Math.round(sc * 100), cat: 'Ricette',
+      _isRecipe: true, _recipeDbDiet: diet, _recipeDbSec: sec
+    };
+    h += '<div class="ios-cta"><button class="btn btn-primary" onclick="_addCurrentDbRecipeToPasto()">Aggiungi al pasto</button></div></div>';
+
+    el.innerHTML = h;
+    var ob = document.getElementById('_scroll_top_btn'); if(ob) ob.remove();
+    el.onscroll = null; el.scrollTop = 0;
+    try { window.scrollTo(0, 0); } catch(e) {}
+
+    var color = '#d32f2f';
+    var anim = { id: 'rdb_' + diet + '_' + sec + '_' + Date.now(), n: R.n, cat: 'colazione', canvas_color: color,
+      kcal: R.kcal, cho: R.cho, pro: R.pro, fat: R.fat, t: R.t,
+      ing: ing.map(function(x){ var p = normIng(x, sc); return [p[1], p[0]]; }), steps: steps, tip: R.tip || '' };
+    setTimeout(function(){ if(typeof startRicettaAnim === 'function') startRicettaAnim(anim, { color: color, emoji: '', label: SECS[sec] || '' }); }, 80);
+  }
+  window._iosRenderRecipe = render;
+
+  // Da Cibi e dalla ricerca
+  var _orig = window._renderRicettaDbDetail;
+  window._renderRicettaDbDetailClassic = _orig;
+  window._renderRicettaDbDetail = function(name, kcal, cho, pro, fat, diet, sec, scale){
+    var dd = (typeof RICETTE_PER_DIETA !== 'undefined') ? RICETTE_PER_DIETA[diet] : null;
+    var R = (dd && dd[sec]) ? dd[sec].find(function(r){ return r.n === name; }) : null;
+    if(!R || !R.ing || !R.steps) return _orig.apply(this, arguments);
+    var ct = (typeof currentTab !== 'undefined') ? currentTab : '';
+    if(ct === 'settimana') { _goBackToPage = 'settimana'; _goBackDbDiet = null; _goBackDbSec = null; }
+    else if(ct === 'dashboard') { _goBackToPage = 'dashboard'; _goBackDbDiet = null; _goBackDbSec = null; }
+    else { _goBackToPage = null; _goBackDbDiet = diet; _goBackDbSec = sec; }
+    var sc = (typeof scale === 'number' && scale > 0) ? scale : 1;
+    render(R, diet, sec, sc);
+  };
+
+  // Da Oggi e Piano (con i valori della porzione del piano)
+  window._renderRicettaDbDetailWithPlanMacros = function(recipe, diet, sec, sc, pk, pc, pp, pf){
+    var ct = (typeof currentTab !== 'undefined') ? currentTab : '';
+    if(ct === 'settimana') _goBackToPage = 'settimana';
+    else if(ct === 'dashboard') _goBackToPage = 'dashboard';
+    render(recipe, diet, sec, sc, (pk > 0) ? { kcal: pk, cho: pc, pro: pp, fat: pf } : null);
+  };
+})();
+</script>
+
 </body>
 </html>
