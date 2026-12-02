@@ -23073,5 +23073,220 @@ body { -webkit-font-smoothing: antialiased; }
 })();
 </script>
 
+
+<!-- ============================================================
+     CIBI e IO in stile Apple (v2): elenchi raggruppati come le
+     Impostazioni di iPhone. Le sottopagine restano invariate.
+     ============================================================ -->
+<style>
+.ios-wrap { padding-bottom: 24px; }
+.ios-list { background: #fff; border-radius: 12px; margin: 0 16px; overflow: hidden; }
+.ios-li { display: flex; align-items: center; gap: 12px; padding: 11px 16px; min-height: 48px; cursor: pointer; position: relative; background: #fff; border: none; width: 100%; text-align: left; font-family: var(--font-body); color: var(--text-primary); }
+.ios-li:active { background: #e5e5ea; }
+.ios-li + .ios-li::before, .ios-li + .ios-more + .ios-li::before { content: ''; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid rgba(60,60,67,0.16); }
+.ios-list.noicon .ios-li + .ios-li::before { left: 16px; }
+.ios-ic { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+.ios-ic svg { width: 18px; height: 18px; }
+.ios-li .tt { flex: 1; min-width: 0; font-size: 16px; }
+.ios-li .tt small { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios-li .dt { font-size: 16px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ios-li .cv { color: #c7c7cc; display: flex; transition: transform .2s; }
+.ios-li.open .cv { transform: rotate(90deg); }
+.ios-li.danger .tt { color: #d32f2f; }
+.ios-more { padding: 4px 16px 14px 58px; font-size: 14px; color: var(--text-secondary); }
+.ios-list.noicon .ios-more { padding-left: 16px; }
+.ios-foot { font-size: 13px; color: var(--text-secondary); padding: 7px 32px 0; line-height: 1.45; }
+.ios-search { margin: 4px 16px 0; display: flex; align-items: center; gap: 8px; background: rgba(118,118,128,0.12); border-radius: 10px; padding: 8px 10px; }
+.ios-search input { flex: 1; border: none; outline: none; background: transparent; font-size: 17px; font-family: var(--font-body); color: var(--text-primary); }
+.ios-search button { background: none; border: none; color: #8e8e93; cursor: pointer; padding: 0; display: none; }
+.ios-profile { display: flex; flex-direction: column; align-items: center; padding: 6px 16px 4px; text-align: center; }
+.ios-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(180deg,#a1a1a6,#8e8e93); color: #fff; font-size: 34px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
+.ios-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ios-profile .nm { font-size: 22px; font-weight: 700; margin-top: 10px; letter-spacing: -.3px; }
+.ios-profile .sb { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+.ios-profile .ph { font-size: 14px; color: #d32f2f; background: none; border: none; cursor: pointer; margin-top: 6px; font-family: var(--font-body); }
+</style>
+
+<script>
+(function(){
+  'use strict';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function n(v){ return (v == null || v === '') ? '—' : String(v).replace('.', ','); }
+  var CV = '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>';
+  var I = {
+    chef:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.9V20h12v-6.1A4.5 4.5 0 0 0 17 5a5 5 0 0 0-10 0 4.5 4.5 0 0 0-1 8.9zM6 17h12"/></svg>',
+    grain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 9c0-3-2-5-5-5 0 3 2 5 5 5zM12 15c0-3 2-5 5-5 0 3-2 5-5 5zM12 15c0-3-2-5-5-5 0 3 2 5 5 5z"/></svg>',
+    meat:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4a6 6 0 0 1 0 12c-1.5 0-2.5.5-3.5 1.5L9 20a2 2 0 1 1-3-3l2.5-2.5C9.5 13.5 10 12.5 10 11a6 6 0 0 1 5-7z"/></svg>',
+    drop:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/></svg>',
+    star:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+    pill:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg>',
+    scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0L12 13"/></svg>',
+    target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-5-7-12-7-12S5 10 5 15a7 7 0 0 0 7 7zM12 22a3 3 0 0 0 3-3c0-2.5-3-5.5-3-5.5S9 16.5 9 19a3 3 0 0 0 3 3z"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8M15 7h5v5"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12l2.5 2.5L15.5 9"/></svg>',
+    therm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    leaf:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 5-14 15-15-1 10-6 15-15 15zM5 19l7-7"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19zM12 10v4M12 17h.01"/></svg>',
+    fork:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 13v8M17 3c-2 2-2.5 5-2.5 8h2.5v10"/></svg>',
+    up:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+    down:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+    lock:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    doc:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/></svg>',
+    book:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg>'
+  };
+  function row(o){
+    // o: {icon, color, title, sub, detail, onclick, chev, cls, id}
+    return '<button class="ios-li' + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="' + o.id + '"' : '') + ' onclick="' + (o.onclick || '') + '">'
+      + (o.icon ? '<span class="ios-ic" style="background:' + o.color + '">' + I[o.icon] + '</span>' : '')
+      + '<span class="tt">' + o.title + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>'
+      + (o.detail != null ? '<span class="dt">' + o.detail + '</span>' : '')
+      + (o.chev === false ? '' : CV) + '</button>';
+  }
+  // Riga che si apre e chiude mostrando un contenuto sotto
+  window.iosToggleMore = function(btn){
+    var more = btn.nextElementSibling;
+    if(!more || !more.classList.contains('ios-more')) return;
+    var open = more.style.display !== 'none';
+    more.style.display = open ? 'none' : 'block';
+    btn.classList.toggle('open', !open);
+  };
+  function expRow(o, content){
+    o.onclick = 'iosToggleMore(this)';
+    return row(o) + '<div class="ios-more" style="display:none;">' + content + '</div>';
+  }
+
+  // ─────────────────────────── CIBI ───────────────────────────
+  var _origDb = window.renderDatabasePage;
+  window.renderDatabasePageClassic = _origDb;
+  window.renderDatabasePage = function(){
+    var el = document.getElementById('database-page-content');
+    if(!el) return;
+    try { _dbPageState = { view: 'home', areaKey: null, catIdx: null }; } catch(e) {}
+    var snap = _buildDatabaseSnapshot(), catMap = snap.catMap;
+    var cnt = function(cats){ return cats.reduce(function(s, c){ return s + (catMap[c] || []).length; }, 0); };
+    var totRic = 0;
+    if(typeof RICETTE_PER_DIETA !== 'undefined') Object.values(RICETTE_PER_DIETA).forEach(function(d){ Object.values(d).forEach(function(sec){ totRic += sec.length; }); });
+    var my = []; try { my = JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]'); } catch(e) {}
+    var fmt = function(x){ return Number(x).toLocaleString('it-IT'); };
+
+    var h = '<div class="ios-wrap">';
+    h += '<div class="ios-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+       + '<input id="db-main-search" type="search" placeholder="Cerca alimenti e ricette" autocomplete="off" oninput="dbGlobalSearch(this.value);document.getElementById(\'db-main-clear\').style.display=this.value?\'block\':\'none\';">'
+       + '<button id="db-main-clear" aria-label="Cancella" onclick="var i=document.getElementById(\'db-main-search\');i.value=\'\';dbGlobalSearch(\'\');this.style.display=\'none\';">'
+       + '<svg width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#aeaeb2"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>'
+       + '<div id="db-global-results" style="margin:8px 16px 0;"></div>';
+
+    h += '<div class="ios-sec">Ricette</div><div class="ios-list">'
+       + row({icon:'chef', color:'#d32f2f', title:'Ricette', sub:'Per onnivori, pescetariani, vegetariani e vegani', detail:fmt(totRic), onclick:'_renderDatabaseRicetteHome()'})
+       + '</div>';
+
+    h += '<div class="ios-sec">Alimenti</div><div class="ios-list">'
+       + row({icon:'grain', color:'#ff9f0a', title:'Carboidrati', sub:'Pasta, riso, pane, frutta, verdura', detail:fmt(cnt(['Cereali','Bevande','Dolci','Legumi','Pane','Pasta','Pizze','Riso','Verdure','Frutta'])), onclick:"renderDatabaseArea('CARBOIDRATI')"})
+       + row({icon:'meat', color:'#0a84ff', title:'Proteine', sub:'Carne, pesce, uova, latticini, tofu', detail:fmt(cnt(['Carne','Pesce','Uova','Latticini','Salumi','Vegetale'])), onclick:"renderDatabaseArea('PROTEINE')"})
+       + row({icon:'drop', color:'#30b85a', title:'Grassi', sub:'Oli, condimenti, frutta secca', detail:fmt(cnt(['Condimenti','Frutta secca','Altro'])), onclick:"renderDatabaseArea('GRASSI')"})
+       + (my.length ? row({icon:'star', color:'#ffcc00', title:'I miei alimenti', detail:fmt(my.length), onclick:"renderDatabaseArea('MIEI')"}) : '')
+       + '</div>';
+
+    h += '<div class="ios-sec">Altro</div><div class="ios-list">'
+       + row({icon:'pill', color:'#8e8e93', title:'Integratori', sub:'Valori nutrizionali dei prodotti', detail:fmt((catMap['Integratori'] || []).length), onclick:"renderDatabaseArea('INTEGRATORI')"})
+       + '</div>'
+       + '<div class="ios-foot">Valori per 100 g, indicativi. In caso di allergie controlla sempre l’etichetta. Gli integratori vanno usati solo su indicazione del medico.</div>';
+    h += '</div>';
+    el.innerHTML = h;
+    el.scrollTop = 0;
+    try { window.scrollTo(0, 0); } catch(e) {}
+  };
+
+  // ─────────────────────────── IO ───────────────────────────
+  window.renderProfiloViewClassic = window.renderProfiloView;
+  window.renderProfiloView = function(){
+    var el = document.getElementById('profilo-view-content');
+    if(!el) return;
+    var p = APP.profile;
+    if(!p) { el.innerHTML = '<div class="card">Nessun profilo.</div>'; return; }
+    var m = p.macros || {};
+    var initials = String(p.nome || '?').trim().split(/\s+/).map(function(w){ return w[0]; }).join('').slice(0, 2).toUpperCase();
+    var OBJ = {dimagrimento:'Perdere grasso', massa:'Aumentare la massa', recomposizione:'Ricomposizione', mantenimento:'Mantenermi', reset:'Pausa dalla dieta', peaking:'Definizione'};
+    var DIET = {onnivoro:'Onnivoro', vegetariano:'Vegetariano', vegano:'Vegano', pescetariano:'Pescetariano'};
+    var ALL = {nessuna:'Nessuna', glutine:'Glutine', lattosio:'Lattosio', frutta_secca:'Frutta secca', uova:'Uova', pesce:'Pesce', soia:'Soia'};
+    var pesi = Object.entries(APP.dailyData || {}).map(function(e){ return {d:e[0], v:e[1].peso}; }).filter(function(x){ return x.v; }).sort(function(a,b){ return a.d.localeCompare(b.d); });
+    var lastPeso = pesi.length ? pesi[pesi.length-1].v : p.peso;
+    var hist = (APP.controlloHistory || []);
+    var empty = function(t){ return '<div style="padding:6px 0;">' + t + '</div>'; };
+
+    var h = '<div class="ios-wrap">';
+    h += '<div class="ios-profile">'
+       + '<input type="file" id="profile-photo-input" accept="image/*" style="display:none" onchange="uploadProfilePhoto(this)">'
+       + '<div class="ios-avatar" onclick="document.getElementById(\'profile-photo-input\').click()">' + (p.photo ? '<img src="' + p.photo + '" alt="">' : esc(initials)) + '</div>'
+       + '<div class="nm">' + esc(p.nome || 'Utente') + '</div>'
+       + '<div class="sb">' + (p.eta || '—') + ' anni · ' + (p.sesso === 'F' ? 'Donna' : 'Uomo') + ' · ' + n(p.altezza) + ' cm</div>'
+       + (p.photo ? '<button class="ph" onclick="deleteProfilePhoto()">Rimuovi foto</button>' : '<button class="ph" onclick="document.getElementById(\'profile-photo-input\').click()">Aggiungi foto</button>')
+       + '</div>';
+
+    // Corpo e obiettivo
+    h += '<div class="ios-sec">Corpo e obiettivo</div><div class="ios-list">'
+       + row({icon:'scale', color:'#5856d6', title:'Peso', detail:n(lastPeso) + ' kg', onclick:'openDatiGiornalieri()'})
+       + row({icon:'heart', color:'#ff2d55', title:'Massa grassa', sub:'Stima', detail:n(p.bf_attuale) + '%', chev:false})
+       + row({icon:'target', color:'#d32f2f', title:'Obiettivo', detail:OBJ[p.obiettivo] || '—', onclick:'openCambioObiettivo()'})
+       + '</div>';
+
+    // Fabbisogno
+    var tech = '<div style="line-height:1.6;">Metabolismo a riposo: <b>' + n(m.rmr) + ' kcal</b><br>Consumo totale stimato: <b>' + n(m.tdee) + ' kcal</b><br>'
+      + 'Nei giorni di allenamento: <b>+30 g</b> di carboidrati<br><span style="font-size:12px;">Stime basate su formule standard: il fabbisogno reale può variare.</span></div>';
+    h += '<div class="ios-sec">Fabbisogno giornaliero</div><div class="ios-list">'
+       + row({icon:'flame', color:'#ff375f', title:'Energia', detail:n(m.kcalTarget || m.kcalActual) + ' kcal', chev:false})
+       + row({icon:'meat', color:'#0a84ff', title:'Proteine', detail:n(m.pro) + ' g', chev:false})
+       + row({icon:'grain', color:'#30b85a', title:'Carboidrati', detail:n(m.cho) + ' g', chev:false})
+       + row({icon:'drop', color:'#ff9f0a', title:'Grassi', detail:n(m.fat) + ' g', chev:false})
+       + row({icon:'drop', color:'#64d2ff', title:'Acqua', detail:n(m.water) + ' litri', chev:false})
+       + expRow({icon:'doc', color:'#8e8e93', title:'Come lo calcoliamo'}, tech)
+       + '</div>';
+
+    // Progressi
+    var fotoHtml = (APP.photos && APP.photos.length ? '<div class="foto-grid" id="foto-grid-main">' + renderFotoGrid() + '</div>' : empty('Nessuna foto ancora.'))
+      + '<button class="btn btn-outline btn-sm btn-full" style="margin-top:8px;" onclick="openModal(\'modal-foto\');renderFotoModal()">Aggiungi foto</button>';
+    var ctrlHtml = hist.length ? hist.map(function(c){ return '<div style="padding:6px 0;border-bottom:.5px solid rgba(60,60,67,0.16);"><b>' + new Date(c.date).toLocaleDateString('it-IT') + '</b> · ' + (c.peso ? n(c.peso) + ' kg · ' : '') + 'massa grassa ' + n(c.bf) + '%' + (c.note ? ' · ' + esc(c.note) : '') + '</div>'; }).join('') : empty('Nessun controllo ancora.');
+    var cron = (APP.history || []).slice().reverse().slice(0, 30).map(function(x){ return '<div style="padding:6px 0;border-bottom:.5px solid rgba(60,60,67,0.16);"><b>' + new Date(x.date).toLocaleDateString('it-IT') + '</b> · ' + esc(x.type) + '<br>' + esc(x.text) + '</div>'; }).join('') || empty('Nessuna modifica registrata.');
+    h += '<div class="ios-sec">Progressi</div><div class="ios-list">'
+       + expRow({icon:'chart', color:'#30b85a', title:'Andamento del peso', detail:pesi.length ? pesi.length + ' misure' : ''}, pesi.length < 2 ? empty('Registra il peso per almeno due giorni per vedere il grafico.') : renderMiniChart(pesi.map(function(x){ return x.v; }), '#d32f2f'))
+       + expRow({icon:'photo', color:'#ff9f0a', title:'Foto dei progressi', detail:(APP.photos || []).length || ''}, fotoHtml)
+       + expRow({icon:'check', color:'#0a84ff', title:'Controlli', detail:hist.length || ''}, ctrlHtml)
+       + expRow({icon:'therm', color:'#8e8e93', title:'Diario temperatura'}, renderTempChart())
+       + expRow({icon:'clock', color:'#5856d6', title:'Cronologia'}, cron)
+       + '</div>';
+
+    // Alimentazione
+    h += '<div class="ios-sec">Alimentazione</div><div class="ios-list">'
+       + row({icon:'leaf', color:'#30b85a', title:'Tipo di dieta', detail:DIET[p.dieta] || '—', chev:false})
+       + row({icon:'alert', color:'#ff9f0a', title:'Allergie e intolleranze', detail:ALL[p.allergie] || '—', chev:false})
+       + row({icon:'fork', color:'#d32f2f', title:'Pasti al giorno', detail:p.meal_freq || '—', chev:false})
+       + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti crea di nuovo il profilo (in fondo alla pagina). I tuoi progressi restano nel backup.</div>';
+
+    // Dati e informazioni
+    h += '<div class="ios-sec">I tuoi dati</div><div class="ios-list">'
+       + row({icon:'up', color:'#0a84ff', title:'Esporta backup', sub:'Salva un file con tutti i tuoi dati', onclick:'exportProfile()'})
+       + '<label class="ios-li" style="cursor:pointer;"><span class="ios-ic" style="background:#0a84ff">' + I.down + '</span><span class="tt">Importa backup<small>Ripristina da un file salvato</small></span>' + CV + '<input type="file" accept=".json" style="display:none" onchange="importProfile(this)"></label>'
+       + '</div><div class="ios-foot">I dati restano solo su questo dispositivo: nessun account, nessun server.</div>';
+
+    h += '<div class="ios-sec">Informazioni</div><div class="ios-list">'
+       + row({icon:'book', color:'#ff9f0a', title:'Guida', onclick:"showMainTab('guida')"})
+       + row({icon:'lock', color:'#8e8e93', title:'Privacy', onclick:"openLegal('privacy')"})
+       + row({icon:'doc', color:'#8e8e93', title:'Termini di servizio', onclick:"openLegal('terms')"})
+       + row({icon:'heart', color:'#8e8e93', title:'Avvertenze sulla salute', onclick:"openLegal('disclaimer')"})
+       + '</div>';
+
+    h += '<div class="ios-sec"></div><div class="ios-list noicon">'
+       + row({title:'Elimina tutti i dati e ricomincia', cls:'danger', onclick:'resetApp()', chev:false})
+       + '</div><div class="ios-foot" style="text-align:center;padding-top:16px;">TATANKA Nutrition Pro · versione 2.0</div>';
+    h += '</div>';
+    el.innerHTML = h;
+  };
+})();
+</script>
+
 </body>
 </html>
