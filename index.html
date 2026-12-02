@@ -23288,5 +23288,255 @@ body { -webkit-font-smoothing: antialiased; }
 })();
 </script>
 
+
+<!-- ============================================================
+     CIBI — sottopagine in stile Apple (v2): categorie, elenco
+     alimenti, scheda alimento, ricette e risultati di ricerca.
+     ============================================================ -->
+<style>
+.ios-nav { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0; min-height: 40px; }
+.ios-nav button { background: none; border: none; color: #d32f2f; font-size: 17px; font-family: var(--font-body); cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 6px 8px; }
+.ios-h2 { font-size: 28px; font-weight: 700; letter-spacing: -.5px; padding: 2px 20px 0; line-height: 1.15; }
+.ios-h2sub { font-size: 14px; color: var(--text-secondary); padding: 2px 20px 0; }
+.ios-li .tt b { font-weight: 400; }
+.ios-li .mac { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ios-li .mac i { font-style: normal; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 3px 1px 0; }
+.ios-tag { font-size: 11px; font-weight: 600; color: #fff; background: #ff9f0a; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
+.ios-nut { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; padding: 16px 8px; }
+.ios-nut .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.ios-nut .l { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.ios-qty { display: flex; gap: 10px; padding: 12px 16px; align-items: center; }
+.ios-qty input, .ios-qty select { flex: 1; min-width: 0; border: none; background: rgba(118,118,128,0.12); border-radius: 10px; padding: 11px 12px; font-size: 17px; font-family: var(--font-body); color: var(--text-primary); }
+.ios-qty input { text-align: center; }
+.ios-cta { margin: 16px; }
+.ios-cta .btn { width: 100%; padding: 15px; font-size: 17px; }
+#db-global-results .ios-list { margin: 0; }
+#db-global-results .ios-sec { padding-left: 4px; padding-right: 4px; }
+</style>
+
+<script>
+(function(){
+  'use strict';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function clean(s){ return String(s || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '').trim(); }
+  function jsq(s){ return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  function n1(v){ return String(Math.round((+v || 0) * 10) / 10).replace('.', ','); }
+  var CV = '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>';
+  var BACK = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9l7 7"/></svg>';
+  var DOT = {c:'#30b85a', p:'#0a84ff', f:'#ff9f0a'};
+  function macLine(c, p, f, kcal, tail){
+    return '<span class="mac"><i style="background:' + DOT.c + '"></i>C ' + n1(c) + ' g · <i style="background:' + DOT.p + '"></i>P ' + n1(p) + ' g · <i style="background:' + DOT.f + '"></i>G ' + n1(f) + ' g' + (kcal != null ? ' · ' + Math.round(kcal) + ' kcal' : '') + (tail || '') + '</span>';
+  }
+  function nav(backJs, backLbl){
+    return '<div class="ios-nav"><button onclick="' + backJs + '">' + BACK + ' ' + esc(backLbl) + '</button></div>';
+  }
+  function searchBox(id, ph, onInput){
+    return '<div class="ios-search" style="margin-top:12px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+      + '<input id="' + id + '" type="search" placeholder="' + esc(ph) + '" autocomplete="off" oninput="' + onInput + '"></div>';
+  }
+  function scrollTop(el){ if(el) el.scrollTop = 0; try { window.scrollTo(0, 0); } catch(e) {} var b = document.getElementById('_scroll_top_btn'); if(b) b.remove(); }
+
+  var AREA = {
+    CARBOIDRATI: { t:'Carboidrati', color:'#ff9f0a' },
+    PROTEINE:    { t:'Proteine',    color:'#0a84ff' },
+    GRASSI:      { t:'Grassi',      color:'#30b85a' },
+    INTEGRATORI: { t:'Integratori', color:'#8e8e93', cats:['Integratori'] },
+    MIEI:        { t:'I miei alimenti', color:'#ffcc00', cats:['I miei alimenti'] }
+  };
+  function areaOf(cat){
+    var k = null;
+    Object.keys(MACRO_AREAS).forEach(function(a){ if(MACRO_AREAS[a].cats.indexOf(cat) !== -1) k = a; });
+    if(cat === 'Integratori') k = 'INTEGRATORI';
+    if(cat === 'I miei alimenti') k = 'MIEI';
+    return k;
+  }
+
+  // Categorie di un'area (Carboidrati, Proteine, Grassi…)
+  window.renderDatabaseArea = function(areaKey){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    try { _dbPageState = { view:'area', areaKey: areaKey, catIdx: null }; } catch(e) {}
+    var snap = _buildDatabaseSnapshot(), catMap = snap.catMap, sortedCats = snap.sortedCats;
+    var a = AREA[areaKey];
+    var cats = (a && a.cats) || (MACRO_AREAS[areaKey] && MACRO_AREAS[areaKey].cats);
+    if(!a || !cats) { renderDatabasePage(); return; }
+    var avail = cats.filter(function(c){ return (catMap[c] || []).length; });
+    var h = '<div class="ios-wrap">' + nav('renderDatabasePage()', 'Cibi') + '<div class="ios-h2">' + esc(a.t) + '</div>';
+    if(!avail.length) {
+      h += '<div class="ios-foot" style="padding-top:16px;">Nessun alimento in questa sezione.</div>';
+    } else {
+      h += '<div class="ios-sec"></div><div class="ios-list noicon">';
+      avail.forEach(function(c){
+        h += '<button class="ios-li" onclick="renderDatabaseCategory(' + sortedCats.indexOf(c) + ')"><span class="tt">' + esc(c) + '</span><span class="dt">' + catMap[c].length.toLocaleString('it-IT') + '</span>' + CV + '</button>';
+      });
+      h += '</div>';
+    }
+    el.innerHTML = h + '</div>'; scrollTop(el);
+  };
+
+  // Elenco alimenti di una categoria
+  window.renderDatabaseCategory = function(catIdx){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    var snap = _buildDatabaseSnapshot(), catMap = snap.catMap, sortedCats = snap.sortedCats;
+    var cat = sortedCats[catIdx];
+    if(!cat) { renderDatabasePage(); return; }
+    var back = areaOf(cat);
+    try { _dbPageState = { view:'category', areaKey: back, catIdx: catIdx }; } catch(e) {}
+    var all = window.allFoodsSnapshot || [];
+    var foods = (catMap[cat] || []).map(function(i){ return all[i]; }).filter(Boolean).sort(function(x, y){ return (x.n || '').localeCompare(y.n || '', 'it'); });
+    window._dbCatFoods = foods; window._dbCatIdx = catIdx;
+    var h = '<div class="ios-wrap">' + nav("renderDatabaseArea('" + (back || '') + "')", (AREA[back] || {}).t || 'Indietro')
+      + '<div class="ios-h2">' + esc(cat) + '</div><div class="ios-h2sub">' + foods.length + ' alimenti · valori per 100 g</div>'
+      + searchBox('db-cat-food-search', 'Cerca in ' + cat, 'filterDbCatFoods(this.value)')
+      + '<div class="ios-sec"></div><div class="ios-list noicon" id="db-cat-food-list">';
+    foods.forEach(function(f, i){
+      h += '<button class="ios-li browse-food-row" data-name="' + esc(clean(f.n).toLowerCase()) + '" onclick="renderDatabaseFoodDetail(' + i + ')">'
+        + '<span class="tt">' + esc(clean(f.n) || 'Alimento') + (f._custom ? '<span class="ios-tag">Tuo</span>' : '') + macLine(f.cho, f.pro, f.fat, f.kcal) + '</span>' + CV + '</button>';
+    });
+    el.innerHTML = h + '</div></div>'; scrollTop(el);
+  };
+  // filtro: niente bordi in linea (li gestisce il CSS)
+  window.filterDbCatFoods = function(q){
+    var qn = String(q || '').trim().toLowerCase();
+    document.querySelectorAll('#db-cat-food-list .browse-food-row').forEach(function(r){
+      r.style.display = (!qn || (r.getAttribute('data-name') || '').indexOf(qn) !== -1) ? '' : 'none';
+    });
+  };
+
+  // Scheda di un alimento
+  window.renderDatabaseFoodDetail = function(listIdx){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    var food = (window._dbCatFoods || [])[listIdx]; if(!food) return;
+    var catIdx = window._dbCatIdx;
+    var qty = food.portion || 100;
+    var m = calcFoodMacros(food, qty);
+    var unitLbl = (food.unit === 'ml') ? 'ml' : 'g';
+    var fj = JSON.stringify(food).replace(/"/g, '&quot;');
+    var h = '<div class="ios-wrap">' + nav(catIdx != null ? 'renderDatabaseCategory(' + catIdx + ')' : 'renderDatabasePage()', food.cat || 'Indietro')
+      + '<div class="ios-h2">' + esc(clean(food.n) || 'Alimento') + '</div><div class="ios-h2sub">' + esc(food.cat || '') + '</div>'
+      + '<div class="ios-sec">Valori per <span id="db-det-lbl">' + qty + ' ' + unitLbl + '</span></div>'
+      + '<div class="ios-list"><div class="ios-nut">'
+      + '<div><div class="v" id="db-det-kcal" style="color:#ff375f">' + m.kcal + '</div><div class="l">kcal</div></div>'
+      + '<div><div class="v" id="db-det-pro" style="color:#0a84ff">' + m.pro + '</div><div class="l">Proteine g</div></div>'
+      + '<div><div class="v" id="db-det-cho" style="color:#30b85a">' + m.cho + '</div><div class="l">Carboidrati g</div></div>'
+      + '<div><div class="v" id="db-det-fat" style="color:#ff9f0a">' + m.fat + '</div><div class="l">Grassi g</div></div>'
+      + '</div></div>'
+      + '<div class="ios-sec">Quantità</div><div class="ios-list"><div class="ios-qty">'
+      + '<input type="number" id="db-det-qty" value="' + qty + '" min="1" max="2000" step="5" inputmode="decimal" oninput="updateDatabaseFoodDetail(' + fj + ')">'
+      + '<select id="db-det-unit" onchange="updateDatabaseFoodDetail(' + fj + ')"><option value="g">grammi</option><option value="ml">ml</option><option value="portion">porzioni</option></select>'
+      + '</div></div>'
+      + '<div class="ios-cta"><button class="btn btn-primary" onclick="addFoodFromDatabasePage(' + listIdx + ')">Aggiungi al pasto</button></div>';
+    if(food._custom) {
+      var raw = []; try { raw = JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]'); } catch(e) {}
+      var ci = raw.findIndex(function(cf){ return cf.n === food.n && cf.cat === food.cat; });
+      if(ci >= 0) {
+        h += '<div class="ios-list noicon">'
+          + '<button class="ios-li" onclick="openEditCustomFood(' + ci + ')"><span class="tt" style="color:#0a84ff">Modifica alimento</span></button>'
+          + '<button class="ios-li danger" onclick="confirmDeleteCustomFood(' + ci + ',\'' + jsq(food.n) + '\')"><span class="tt">Elimina alimento</span></button>'
+          + '</div>';
+      }
+    }
+    el.innerHTML = h + '<div class="ios-foot">Valori indicativi. Per i prodotti confezionati fa fede l’etichetta.</div></div>';
+    scrollTop(el);
+    window._dbDetailFood = food;
+  };
+  var _upd = window.updateDatabaseFoodDetail;
+  window.updateDatabaseFoodDetail = function(food){
+    _upd(food);
+    var q = document.getElementById('db-det-qty'), u = document.getElementById('db-det-unit'), l = document.getElementById('db-det-lbl');
+    if(q && u && l) l.textContent = q.value + ' ' + (u.value === 'portion' ? (q.value === '1' ? 'porzione' : 'porzioni') : u.value);
+  };
+
+  // Ricette: diete
+  var DIETS = {
+    onnivori:     { t:'Onnivori',     s:'Tutti gli alimenti' },
+    pescetariani: { t:'Pescetariani', s:'Senza carne, con pesce' },
+    vegetariani:  { t:'Vegetariani',  s:'Senza carne né pesce' },
+    vegani:       { t:'Vegani',       s:'Solo alimenti vegetali' }
+  };
+  var SECS = { colazione:'Colazione', pranzo_cena:'Pranzo e cena', spuntini:'Spuntini', pre_workout:'Prima dell’allenamento', post_workout:'Dopo l’allenamento', pasti_generici:'Altri piatti' };
+  window._renderDatabaseRicetteHome = function(){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    var h = '<div class="ios-wrap">' + nav('renderDatabasePage()', 'Cibi') + '<div class="ios-h2">Ricette</div><div class="ios-h2sub">Scegli il tuo stile alimentare</div><div class="ios-sec"></div><div class="ios-list noicon">';
+    Object.keys(DIETS).forEach(function(k){
+      var tot = (typeof RICETTE_PER_DIETA !== 'undefined' && RICETTE_PER_DIETA[k]) ? Object.values(RICETTE_PER_DIETA[k]).reduce(function(s, a){ return s + a.length; }, 0) : 0;
+      h += '<button class="ios-li" onclick="_renderRicetteDietPage(\'' + k + '\')"><span class="tt">' + DIETS[k].t + '<small>' + DIETS[k].s + '</small></span><span class="dt">' + tot + '</span>' + CV + '</button>';
+    });
+    el.innerHTML = h + '</div><div class="ios-foot">Valori per porzione. Nel piano le quantità vengono adattate ai tuoi obiettivi.</div></div>'; scrollTop(el);
+  };
+  window._renderRicetteDietPage = function(diet){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    var dd = (typeof RICETTE_PER_DIETA !== 'undefined') ? (RICETTE_PER_DIETA[diet] || {}) : {};
+    var h = '<div class="ios-wrap">' + nav('_renderDatabaseRicetteHome()', 'Ricette') + '<div class="ios-h2">' + esc((DIETS[diet] || {}).t || diet) + '</div><div class="ios-sec"></div><div class="ios-list noicon">';
+    Object.keys(SECS).forEach(function(sk){
+      var items = dd[sk] || []; if(!items.length) return;
+      h += '<button class="ios-li" onclick="_renderRicetteSectionList(\'' + diet + '\',\'' + sk + '\')"><span class="tt">' + SECS[sk] + '</span><span class="dt">' + items.length + '</span>' + CV + '</button>';
+    });
+    el.innerHTML = h + '</div></div>'; scrollTop(el);
+  };
+  window._renderRicetteSectionList = function(diet, sec){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    var items = (typeof RICETTE_PER_DIETA !== 'undefined' && RICETTE_PER_DIETA[diet]) ? (RICETTE_PER_DIETA[diet][sec] || []) : [];
+    var h = '<div class="ios-wrap">' + nav('_renderRicetteDietPage(\'' + diet + '\')', (DIETS[diet] || {}).t || 'Indietro')
+      + '<div class="ios-h2">' + esc(SECS[sec] || sec) + '</div><div class="ios-h2sub">' + items.length + ' ricette · valori per porzione</div>'
+      + searchBox('ric-sec-search', 'Cerca ricetta', '_filterRicetteSection(this.value)')
+      + '<div class="ios-sec"></div><div class="ios-list noicon" id="ric-sec-list">';
+    items.forEach(function(r){
+      h += '<button class="ios-li ric-row" data-name="' + esc(clean(r.n).toLowerCase()) + '" onclick="_renderRicettaDbDetail(\'' + jsq(r.n) + '\',' + r.kcal + ',' + r.cho + ',' + r.pro + ',' + r.fat + ',\'' + diet + '\',\'' + sec + '\')">'
+        + '<span class="tt">' + esc(clean(r.n)) + macLine(r.cho, r.pro, r.fat, r.kcal) + '</span>' + CV + '</button>';
+    });
+    el.innerHTML = h + '</div></div>'; scrollTop(el);
+  };
+
+  // Ricerca globale (prima non trovava mai gli alimenti: leggeva gli indici come se fossero alimenti)
+  window.dbGlobalSearch = function(q){
+    var res = document.getElementById('db-global-results'); if(!res) return;
+    var clr = document.getElementById('db-main-clear'); if(clr) clr.style.display = q ? 'block' : 'none';
+    q = String(q || '').toLowerCase().trim();
+    if(q.length < 2) { res.innerHTML = ''; return; }
+    var userDiet = ({onnivoro:'onnivori', pescetariano:'pescetariani', vegetariano:'vegetariani', vegano:'vegani'})[(APP.profile && APP.profile.dieta) || 'onnivoro'] || 'onnivori';
+    var order = [userDiet, 'onnivori', 'pescetariani', 'vegetariani', 'vegani'], seen = {}, recs = [];
+    if(typeof RICETTE_PER_DIETA !== 'undefined') order.forEach(function(dk){
+      var dd = RICETTE_PER_DIETA[dk] || {};
+      Object.keys(dd).forEach(function(sec){ (dd[sec] || []).forEach(function(r){
+        if(recs.length >= 6 || seen[r.n]) return;
+        if(clean(r.n).toLowerCase().indexOf(q) !== -1) { seen[r.n] = 1; recs.push({r:r, d:dk, s:sec}); }
+      }); });
+    });
+    var snap = _buildDatabaseSnapshot(), all = window.allFoodsSnapshot || [], foods = [];
+    Object.keys(snap.catMap).forEach(function(c){ (snap.catMap[c] || []).forEach(function(i){
+      var f = all[i]; if(!f || foods.length >= 12) return;
+      if(clean(f.n).toLowerCase().indexOf(q) !== -1) foods.push(f);
+    }); });
+    window._dbSearchFoods = foods;
+    var h = '';
+    if(recs.length) {
+      h += '<div class="ios-sec">Ricette</div><div class="ios-list noicon">';
+      recs.forEach(function(x){
+        h += '<button class="ios-li" onclick="_renderRicettaDbDetail(\'' + jsq(x.r.n) + '\',' + x.r.kcal + ',' + x.r.cho + ',' + x.r.pro + ',' + x.r.fat + ',\'' + x.d + '\',\'' + x.s + '\',1)">'
+          + '<span class="tt">' + esc(clean(x.r.n)) + macLine(x.r.cho, x.r.pro, x.r.fat, x.r.kcal, ' · ' + (DIETS[x.d] || {}).t) + '</span>' + CV + '</button>';
+      });
+      h += '</div>';
+    }
+    if(foods.length) {
+      h += '<div class="ios-sec">Alimenti · per 100 g</div><div class="ios-list noicon">';
+      foods.forEach(function(f, i){
+        h += '<button class="ios-li" onclick="iosOpenSearchFood(' + i + ')"><span class="tt">' + esc(clean(f.n)) + macLine(f.cho, f.pro, f.fat, f.kcal, ' · ' + esc(f.cat || '')) + '</span>' + CV + '</button>';
+      });
+      h += '</div>';
+    }
+    if(!recs.length && !foods.length) h = '<div class="ios-foot" style="padding:12px 4px;">Nessun risultato per “' + esc(q) + '”.</div>';
+    res.innerHTML = h;
+  };
+  window.iosOpenSearchFood = function(i){
+    var f = (window._dbSearchFoods || [])[i]; if(!f) return;
+    var snap = _buildDatabaseSnapshot();
+    window._dbCatFoods = [f];
+    window._dbCatIdx = snap.sortedCats.indexOf(f.cat);
+    if(window._dbCatIdx < 0) window._dbCatIdx = null;
+    renderDatabaseFoodDetail(0);
+  };
+})();
+</script>
+
 </body>
 </html>
