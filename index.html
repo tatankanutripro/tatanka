@@ -8171,7 +8171,8 @@ function renderSupplementAdvice() {
 function goToOnboarding() {
   // ── PRIMO CLICK: avvia il trial di 14 giorni ──────────────
   // Salva l'ora esatta di inizio trial (solo se non esiste già)
-  if (!localStorage.getItem('tatanka_trial_start')) {
+  // APP GRATUITA: se TATANKA_FREE è true il trial non parte (vedi initProSystem)
+  if (!(typeof TATANKA_FREE !== 'undefined' && TATANKA_FREE) && !localStorage.getItem('tatanka_trial_start')) {
     var _tsNow = String(Date.now());
     _persistTrialStart(_tsNow);
     // Mostra subito il banner trial senza aspettare il reload
@@ -22823,7 +22824,24 @@ function openCancelInfo() {
 // ═══════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════
+// ── APP GRATUITA ─────────────────────────────────────────────
+// true  = nessun abbonamento: niente trial, niente banner, niente paywall.
+// false = torna il sistema di prova 14 giorni + abbonamento Stripe.
+var TATANKA_FREE = true;
+
 function initProSystem() {
+  if (TATANKA_FREE) {
+    _proActive = true;
+    ['hard-paywall','pro-overlay'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    ['trial-bar','renew-bar','pro-status-bar'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    return;
+  }
   // ── ANTI-REINSTALL: sincronizza trial da tutte le storage prima di procedere
   _bootstrapAntiReinstall(function() { _initProSystemCore(); });
 }
