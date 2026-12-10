@@ -24553,5 +24553,169 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
 })();
 </script>
 
+
+<!-- ============================================================
+     ABITUDINI modificabili da Io, invito in Oggi e PRIMO INGRESSO
+     GUIDATO (v2.3)
+     ============================================================ -->
+<style>
+.hb-edit .card { margin: 0 16px 12px; }
+.hb-edit .card-title { font-size: 20px; font-weight: 700; letter-spacing: -.3px; margin-bottom: 10px; }
+.hb-save { margin: 6px 16px 0; }
+.hb-save .btn { width: 100%; padding: 15px; font-size: 17px; }
+.ios-invite { margin: 12px 16px 0; background: var(--ios-card, #fff); border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.ios-invite .ic { width: 38px; height: 38px; border-radius: 10px; background: #30b85a; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ios-invite .tx { flex: 1; font-size: 14px; line-height: 1.4; color: var(--ios-label2, #6e6e73); }
+.ios-invite .tx b { display: block; font-size: 16px; color: var(--ios-label, #1c1c1e); margin-bottom: 2px; }
+.ios-invite button { border: none; background: none; color: #d32f2f; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; white-space: nowrap; }
+.ios-invite .x { color: var(--ios-label3, #aeaeb2); font-weight: 400; font-size: 20px; padding: 0 0 0 4px; }
+#tk-tour { position: fixed; inset: 0; z-index: 100001; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; justify-content: center; }
+#tk-tour .sheet { background: var(--ios-card, #fff); width: 100%; max-width: 430px; border-radius: 22px 22px 0 0; padding: 26px 22px calc(env(safe-area-inset-bottom, 0px) + 22px); animation: tkUp .3s ease; }
+@keyframes tkUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+#tk-tour .ic { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 16px; }
+#tk-tour h2 { font-size: 24px; font-weight: 700; letter-spacing: -.4px; color: var(--ios-label, #1c1c1e); margin-bottom: 8px; line-height: 1.25; }
+#tk-tour p { font-size: 16px; line-height: 1.5; color: var(--ios-label2, #6e6e73); }
+#tk-tour .dots { display: flex; gap: 6px; justify-content: center; margin: 22px 0 16px; }
+#tk-tour .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(120,120,128,0.3); }
+#tk-tour .dots i.on { background: var(--ios-label, #1c1c1e); }
+#tk-tour .row { display: flex; gap: 10px; }
+#tk-tour .row button { flex: 1; border: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; }
+#tk-tour .skip { background: rgba(120,120,128,0.14); color: var(--ios-label, #1c1c1e); }
+#tk-tour .go { background: #1c1c1e; color: #fff; }
+html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
+</style>
+
+<script>
+(function(){
+  'use strict';
+  var BACK = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9l7 7"/></svg>';
+  var MEALS = [
+    { g:'colazione', t:'Colazione' }, { g:'pranzo', t:'Pranzo' }, { g:'cena', t:'Cena' }, { g:'spuntino', t:'Spuntini' }
+  ];
+  function hasHabits(p){
+    var a = p && p.abitudini;
+    return !!(a && ['colazione','pranzo','cena','spuntino'].some(function(k){ return (a[k] || []).length; }));
+  }
+
+  // ─────────── 1. Modifica delle abitudini (pagina Io) ───────────
+  window.iosOpenHabits = function(){
+    if(typeof currentTab === 'undefined' || currentTab !== 'profilo-view') showMainTab('profilo-view');
+    var el = document.getElementById('profilo-view-content'); if(!el) return;
+    var p = APP.profile || {};
+    if(!p.abitudini) p.abitudini = { colazione:[], pranzo:[], cena:[], spuntino:[], skip:{} };
+    // copia per poter annullare
+    window._hbBackup = JSON.stringify(p.abitudini);
+    var h = '<div class="ios-wrap hb-edit">'
+      + '<div class="ios-nav"><button onclick="iosCloseHabits(false)">' + BACK + ' Io</button></div>'
+      + '<div class="ios-h2">Le tue abitudini</div>'
+      + '<div class="ios-h2sub" style="margin-bottom:14px;">Tocca quello che mangi di solito. Il piano partirà da qui.</div>';
+    MEALS.forEach(function(m){
+      h += '<div class="card" data-hb="' + m.g + '"><div class="card-title">' + m.t + '</div><div id="hb-' + m.g + '"></div></div>';
+    });
+    h += '<div class="hb-save"><button class="btn btn-primary" onclick="iosCloseHabits(true)">Salva e aggiorna il piano</button></div>'
+      + '<div class="ios-foot">Il piano della settimana verrà ricreato a partire dalle nuove abitudini.</div></div>';
+    el.innerHTML = h;
+    if(typeof hbRenderAll === 'function') hbRenderAll();
+    try { window.scrollTo(0, 0); } catch(e) {}
+  };
+  window.iosCloseHabits = function(save){
+    var p = APP.profile; if(!p) return;
+    if(!save) {
+      try { p.abitudini = JSON.parse(window._hbBackup || 'null') || p.abitudini; } catch(e) {}
+      renderProfiloView(); return;
+    }
+    var a = p.abitudini || {};
+    if(!(a.pranzo || []).length || !(a.cena || []).length) { notify('⚠️ Scegli almeno una cosa per pranzo e una per cena'); return; }
+    if(!(a.colazione || []).length && !(a.skip && a.skip.colazione)) { notify('⚠️ Scegli la colazione oppure "Salto la colazione"'); return; }
+    if(p.macros) {
+      APP.trainingDays = APP.trainingDays || autoSetTrainingDays(p.allenamento);
+      APP.weekPlan = generateWeekPlan(p, p.macros);
+    }
+    (APP.history = APP.history || []).push({ date: new Date().toISOString(), type: 'Abitudini', text: 'Abitudini alimentari aggiornate. Piano della settimana ricreato.' });
+    saveState();
+    notify('✅ Abitudini salvate: piano aggiornato');
+    showMainTab('dashboard');
+  };
+
+  // Riga "Le tue abitudini" nella pagina Io (prima di "Fabbisogno giornaliero")
+  var _pv = window.renderProfiloView;
+  window.renderProfiloView = function(){
+    _pv.apply(this, arguments);
+    var p = APP.profile; if(!p) return;
+    var secs = document.querySelectorAll('#profilo-view-content .ios-sec');
+    var target = null;
+    secs.forEach(function(s){ if(s.textContent.trim() === 'Fabbisogno giornaliero') target = s; });
+    if(!target) return;
+    var a = p.abitudini || {};
+    var parts = [];
+    ['colazione','pranzo','cena'].forEach(function(k){ (a[k] || []).forEach(function(o){ if(o.label && parts.indexOf(o.label) === -1) parts.push(o.label); }); });
+    var sub = parts.length ? parts.slice(0, 3).join(', ') + (parts.length > 3 ? '…' : '') : 'Non ancora indicate';
+    target.insertAdjacentHTML('beforebegin',
+      '<div class="ios-sec">Le tue abitudini</div><div class="ios-list">'
+      + '<button class="ios-li" onclick="iosOpenHabits()"><span class="ios-ic" style="background:#30b85a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 13v8M17 3c-2 2-2.5 5-2.5 8h2.5v10"/></svg></span>'
+      + '<span class="tt">Cosa mangi di solito<small>' + sub.replace(/[<>&]/g, '') + '</small></span>'
+      + '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span></button></div>');
+  };
+
+  // ─────────── 2. Oggi: invito per chi non ha ancora indicato le abitudini ───────────
+  var _rd = window.renderDashboard;
+  window.renderDashboard = function(){
+    _rd.apply(this, arguments);
+    var p = APP.profile;
+    if(!p || !p.macros) return;
+    var dismissed = false; try { dismissed = localStorage.getItem('tatanka_hb_invite') === 'no'; } catch(e) {}
+    if(!hasHabits(p) && !dismissed) {
+      var hdr = document.querySelector('#dashboard-content .ios-hdr');
+      if(hdr && !document.getElementById('ios-hb-invite')) {
+        hdr.insertAdjacentHTML('afterend',
+          '<div class="ios-invite" id="ios-hb-invite"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 13v8M17 3c-2 2-2.5 5-2.5 8h2.5v10"/></svg></span>'
+          + '<span class="tx"><b>Un piano più vicino a te</b>Dicci cosa mangi di solito: il piano partirà da lì.</span>'
+          + '<button onclick="iosOpenHabits()">Inizia</button>'
+          + '<button class="x" aria-label="Non ora" onclick="try{localStorage.setItem(\'tatanka_hb_invite\',\'no\')}catch(e){};this.parentNode.remove()">×</button></div>');
+      }
+    }
+    maybeTour();
+  };
+
+  // ─────────── 3. Primo ingresso guidato ───────────
+  var STEPS = [
+    { c:'#d32f2f', i:'<path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/>',
+      t:'Ecco il tuo piano', p:'Parte da come mangi già. Abbiamo solo sistemato le quantità e aggiunto quello che mancava.' },
+    { c:'#30b85a', i:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+      t:'Segna quello che mangi', p:'Dopo ogni pasto tocca “Mangiato”: gli anelli in alto si riempiono e vedi a che punto sei.' },
+    { c:'#0a84ff', i:'<path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/>',
+      t:'Vuoi cambiare?', p:'Tocca “Cambia” per un’alternativa simile. Le scritte in verde ti dicono perché abbiamo modificato qualcosa.' }
+  ];
+  var tourStep = 0;
+  function tourDone(){ try { return localStorage.getItem('tatanka_tour_done') === '1'; } catch(e) { return true; } }
+  function maybeTour(){
+    if(tourDone() || document.getElementById('tk-tour')) return;
+    if(typeof currentTab !== 'undefined' && currentTab !== 'dashboard') return;
+    tourStep = 0; drawTour();
+  }
+  function drawTour(){
+    var s = Object.assign({}, STEPS[tourStep]);
+    if(tourStep === 0 && !hasHabits(APP.profile)) s.p = 'Calorie e pasti sono calcolati per il tuo obiettivo. Se ci dici cosa mangi di solito, il piano si avvicina alle tue abitudini.';
+    var old = document.getElementById('tk-tour'); if(old) old.remove();
+    var last = tourStep === STEPS.length - 1;
+    var d = document.createElement('div');
+    d.id = 'tk-tour';
+    d.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + s.t + '">'
+      + '<div class="ic" style="background:' + s.c + '"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + s.i + '</svg></div>'
+      + '<h2>' + s.t + '</h2><p>' + s.p + '</p>'
+      + '<div class="dots">' + STEPS.map(function(_, i){ return '<i class="' + (i === tourStep ? 'on' : '') + '"></i>'; }).join('') + '</div>'
+      + '<div class="row">' + (last ? '' : '<button class="skip" onclick="tkTour(\'end\')">Salta</button>')
+      + '<button class="go" onclick="tkTour(\'next\')">' + (last ? 'Inizia' : 'Avanti') + '</button></div></div>';
+    document.body.appendChild(d);
+  }
+  window.tkTour = function(a){
+    if(a === 'next' && tourStep < STEPS.length - 1) { tourStep++; drawTour(); return; }
+    try { localStorage.setItem('tatanka_tour_done', '1'); } catch(e) {}
+    var d = document.getElementById('tk-tour'); if(d) d.remove();
+  };
+  window.tkTourRestart = function(){ try { localStorage.removeItem('tatanka_tour_done'); } catch(e) {} showMainTab('dashboard'); };
+})();
+</script>
+
 </body>
 </html>
