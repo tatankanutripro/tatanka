@@ -10539,7 +10539,8 @@ function calcMacros(profile) {
   return {rmr,tdee,kcalTarget:kcal,pro,fat,cho,kcalActual,water,choPlusTraining,kcalTraining,weeksToGoal,checkInterval,tbw};
 }
 // Quantità massima sensata in un pasto, per tipo di alimento
-var _HERBS_RE = /menta|basilico|prezzemolo|rosmarino|salvia|origano|timo|erba cipollina|aneto|coriandolo|alloro|aglio|zenzero|peperoncino|cannella|curcuma|pepe|noce moscata|zafferano|cumino|paprika|spezie|lievito|sale|aceto|senape|ketchup|maionese|dado|brodo granulare/;
+// Erbe, spezie e condimenti "di contorno": solo se il NOME INIZIA così (prima: "taglio" e "senza sale" venivano presi per aglio e sale)
+var _HERBS_RE = /^(menta|basilico|prezzemolo|rosmarino|salvia|origano|timo|erba cipollina|aneto|coriandolo|alloro|aglio|zenzero|peperoncino|cannella|curcuma|pepe|noce moscata|zafferano|cumino|paprika|spezie|lievito|sale|aceto|senape|ketchup|maionese|dado|brodo granulare)\b/;
 // Alimenti comuni e adatti a ogni pasto, per ruolo. Evita abbinamenti strani
 // (es. panna come condimento, pesci rari, formaggi stagionati a colazione).
 var _MEAL_COMMON = {
@@ -10568,6 +10569,16 @@ function _isCommonFor(name, mk, role) {
   var re = _MEAL_COMMON[group][role];
   return !re || re.test(String(name || '').toLowerCase());
 }
+// Quantità minima sensata (niente 5 g di mela o di zucchine)
+function _minGramsFor(f) {
+  if(!f) return 5;
+  if(f.cat === 'Frutta') return 60;
+  if(f.cat === 'Verdure' && (f.kcal || 0) < 60) return 80;
+  if(f.cat === 'Condimenti') return 3;
+  if(f.cat === 'Frutta secca') return 10;
+  if(f.cat === 'Bevande') return 30;
+  return 20;
+}
 function _maxGramsFor(f) {
   if(!f) return 300;
   var nm = String(f.n || '').toLowerCase(), c = f.cat;
@@ -10583,6 +10594,7 @@ function _maxGramsFor(f) {
   if(c === 'Pane') return 150;
   if(c === 'Pasta' || c === 'Riso' || c === 'Cereali') return kc > 250 ? 150 : 350;
   if(c === 'Legumi') return kc > 250 ? 120 : 300;
+  if(c === 'Pizze') return 400;
   return 300;
 }
 function calcFoodMacros(food,grams) {
@@ -12210,9 +12222,13 @@ function getActiveMealKeys(isTraining, dayKey) {
   const meals = (APP.weekPlan && APP.weekPlan[resolvedDayKey]) || {};
 
   // Solo 3 pasti base o 5 pasti base
-  const baseKeys = freq <= 3
+  let baseKeys = freq <= 3
     ? ['colazione','pranzo','cena']
     : ['colazione','spuntino_mattina','pranzo','spuntino_pomeriggio','cena'];
+  // Pasti che la persona salta di solito (come nel generatore del piano)
+  const _skipK = (typeof _skippedMeals === 'function') ? _skippedMeals(APP.profile) : {};
+  const _keptK = baseKeys.filter(function(k){ return !_skipK[k]; });
+  if(_keptK.length >= 2) baseKeys = _keptK;
 
   // Interleave extra_after_XXX right after their anchor meal
   const result = [];
@@ -12729,6 +12745,141 @@ function generateOmadMeal(profile, macros, dayIndex, isTraining, randomSeed) {
   return { omad_meal: validFoods };
 }
 
+// ============================================================
+// ABITUDINI ALIMENTARI (v2.1)
+// La persona indica cosa mangia di solito; il piano parte da lì
+// e lo migliora (quantità, proteine, verdure) senza stravolgerlo.
+// Struttura: APP.profile.abitudini = {
+//   colazione|pranzo|cena|spuntino: [ { label, items:[{n,cho,pro,fat,kcal,fiber,cat,grams}] } ],
+//   skip: { colazione:bool, spuntino:bool } }
+// ============================================================
+var HABIT_PRESETS = {
+  colazione: [
+    { k:'caffe_cornetto', l:'Caffè e cornetto', it:[[/caff[eè] espresso/, ['Bevande'], 30], [/^cornetto/, ['Dolci'], 60]] },
+    { k:'cappuccino_cornetto', l:'Cappuccino e cornetto', it:[[/^cappuccino/, ['Bevande'], 150], [/^cornetto/, ['Dolci'], 60]] },
+    { k:'latte_biscotti', l:'Latte e biscotti', it:[[/^latte parzialmente scremato/, ['Latticini','Bevande'], 200], [/^biscott|frollin/, ['Cereali','Dolci'], 40]] },
+    { k:'fette_marmellata', l:'Fette biscottate e marmellata', it:[[/^fette biscottate/, ['Cereali'], 30], [/^marmellata|^confettura/, ['Condimenti'], 25], [/caff[eè] espresso/, ['Bevande'], 30]] },
+    { k:'yogurt_frutta', l:'Yogurt e frutta', it:[[/^yogurt greco|^yogurt bianco|^yogurt di soia/, ['Latticini','Vegetale'], 170], [/^mele|^banane/, ['Frutta'], 150]] },
+    { k:'yogurt_cereali', l:'Yogurt e cereali', it:[[/^yogurt greco|^yogurt bianco|^yogurt di soia/, ['Latticini','Vegetale'], 150], [/muesli|^cereali da prima colazione/, ['Cereali'], 40]] },
+    { k:'porridge', l:'Porridge d’avena', it:[[/^fiocchi d.avena/, ['Cereali'], 50], [/^latte parzialmente scremato|bevanda di soia|latte di soia/, ['Latticini','Bevande','Vegetale'], 200], [/^banane/, ['Frutta'], 100]] },
+    { k:'pane_uova', l:'Pane e uova', it:[[/^pane integrale/, ['Pane'], 60], [/^uovo di gallina intero/, ['Uova'], 100]] },
+    { k:'pane_marmellata', l:'Pane e marmellata', it:[[/^pane integrale \(100|^pane di grano tenero/, ['Pane'], 60], [/^marmellata|^confettura/, ['Condimenti'], 25]] },
+    { k:'toast', l:'Toast prosciutto e formaggio', it:[[/pane integrale da toast|pancarr/, ['Pane'], 60], [/^prosciutto cotto/, ['Carne','Salumi'], 30], [/sottilett|^emmental|^fontina/, ['Latticini'], 20]] }
+  ],
+  principale: [
+    { k:'pasta_pomodoro', l:'Pasta al pomodoro', it:[[/spaghetti/, ['Pasta'], 90], [/^passata di pomodoro/, ['Verdure'], 120], [/^olio extravergine/, ['Condimenti'], 10], [/^parmigiano/, ['Latticini'], 5]] },
+    { k:'pasta_legumi', l:'Pasta e legumi', it:[[/spaghetti|penne|ditalini/, ['Pasta'], 70], [/^ceci (cotti|lessati|in scatola)|^lenticchie cotte/, ['Legumi'], 150], [/^olio extravergine/, ['Condimenti'], 10]] },
+    { k:'riso_pollo', l:'Riso e pollo', it:[[/^riso.*(crudo|basmati)/, ['Riso'], 80], [/^petto di pollo intero/, ['Carne'], 150], [/^zucchine/, ['Verdure'], 150], [/^olio extravergine/, ['Condimenti'], 10]] },
+    { k:'carne_verdure', l:'Carne e verdure', it:[[/^fesa di manzo/, ['Carne'], 150], [/^zucchine/, ['Verdure'], 200], [/^olio extravergine/, ['Condimenti'], 10], [/^pane integrale/, ['Pane'], 50]] },
+    { k:'pesce_verdure', l:'Pesce e verdure', it:[[/^merluzzo \(crudo/, ['Pesce'], 200], [/^zucchine/, ['Verdure'], 200], [/^olio extravergine/, ['Condimenti'], 10], [/^pane integrale/, ['Pane'], 50]] },
+    { k:'salmone_patate', l:'Salmone e patate', it:[[/^salmone atlantico/, ['Pesce'], 150], [/^patate/, ['Verdure'], 200], [/^olio extravergine/, ['Condimenti'], 5]] },
+    { k:'panino', l:'Panino al prosciutto', it:[[/^pane di grano tenero|^pane integrale \(100/, ['Pane'], 100], [/^prosciutto crudo di parma|^prosciutto crudo di san daniele/, ['Carne','Salumi'], 50]] },
+    { k:'pizza', l:'Pizza', it:[[/pizza margherita/, ['Pizze'], 300]] },
+    { k:'insalatona', l:'Insalatona con tonno', it:[[/^lattuga|^insalata (verde|iceberg|mista)/, ['Verdure'], 100], [/^tonno/, ['Pesce'], 80], [/^pomodor/, ['Verdure'], 150], [/^olio extravergine/, ['Condimenti'], 10], [/^pane integrale/, ['Pane'], 50]] },
+    { k:'uova_verdure', l:'Uova e verdure', it:[[/^uovo di gallina intero/, ['Uova'], 120], [/^zucchine/, ['Verdure'], 200], [/^pane integrale/, ['Pane'], 50], [/^olio extravergine/, ['Condimenti'], 5]] },
+    { k:'mozzarella', l:'Mozzarella e pomodori', it:[[/^mozzarella/, ['Latticini'], 125], [/^pomodor/, ['Verdure'], 200], [/^pane integrale/, ['Pane'], 60], [/^olio extravergine/, ['Condimenti'], 5]] },
+    { k:'legumi_verdure', l:'Legumi e verdure', it:[[/^lenticchie cotte|^ceci (cotti|lessati)|^fagioli borlotti cotti/, ['Legumi'], 200], [/^zucchine/, ['Verdure'], 200], [/^pane integrale/, ['Pane'], 50], [/^olio extravergine/, ['Condimenti'], 10]] },
+    { k:'tofu_riso', l:'Tofu e riso', it:[[/^tofu al naturale/, ['Legumi','Vegetale'], 150], [/^riso.*(crudo|basmati)/, ['Riso'], 70], [/^zucchine/, ['Verdure'], 150], [/^olio extravergine/, ['Condimenti'], 10]] },
+    { k:'minestrone', l:'Minestrone', it:[[/minestrone pronto|^legumi misti surgelati/, ['Legumi','Verdure'], 300], [/^pane integrale/, ['Pane'], 50], [/^olio extravergine/, ['Condimenti'], 5]] }
+  ],
+  spuntino: [
+    { k:'frutta', l:'Frutta', it:[[/^mele|^banane/, ['Frutta'], 150]] },
+    { k:'yogurt', l:'Yogurt', it:[[/^yogurt greco|^yogurt bianco|^yogurt di soia/, ['Latticini','Vegetale'], 150]] },
+    { k:'frutta_secca', l:'Frutta secca', it:[[/^mandorle|^noci/, ['Frutta secca'], 25]] },
+    { k:'gallette', l:'Crackers o gallette', it:[[/^gallette|^crackers/, ['Cereali','Pane'], 30]] },
+    { k:'barretta', l:'Barretta ai cereali', it:[[/^barretta ai cereali/, ['Cereali'], 30]] },
+    { k:'pane_prosciutto', l:'Pane e prosciutto', it:[[/^pane integrale \(100|^pane di grano tenero/, ['Pane'], 40], [/^prosciutto crudo di parma|^prosciutto crudo di san daniele/, ['Carne','Salumi'], 30]] }
+  ]
+};
+
+// L'alimento va bene per dieta e allergie?
+function _habitFoodOk(b, dieta, allergie) {
+  var nm = String(b[0] || '').toLowerCase(), cat = b[6];
+  if(allergie && allergie !== 'nessuna' && typeof _allergyBlocks === 'function' && _allergyBlocks(nm, allergie)) return false;
+  var meat = /pollo|manzo|vitello|maiale|tacchino|prosciutt|bresaola|speck|salame|salsiccia|wurstel/;
+  var fish = /tonno|salmone|merluzz|gamber|pesce|orata|branzin|sgombr|acciug|alici|calamar|polpo/;
+  if(dieta === 'vegano') {
+    if(['Carne','Pesce','Salumi','Uova','Latticini'].indexOf(cat) !== -1 && !/soia|vegetal|vegan/.test(nm)) return false;
+    if((meat.test(nm) || fish.test(nm) || /uov|latte(?! di)|yogurt(?! di soia)|formagg|mozzarell|parmigian|burro(?! di)|miele|cornetto|cappuccino|biscott/.test(nm)) && !/soia|vegetal|vegan/.test(nm)) return false;
+  } else if(dieta === 'vegetariano') {
+    if(['Carne','Pesce','Salumi'].indexOf(cat) !== -1 || meat.test(nm) || fish.test(nm)) return false;
+  } else if(dieta === 'pescetariano') {
+    if(['Carne','Salumi'].indexOf(cat) !== -1 || meat.test(nm)) return false;
+  }
+  return true;
+}
+// Cerca nel database l'alimento più semplice che corrisponde
+function _habitFind(re, cats, dieta, allergie) {
+  var best = null;
+  for(var i = 0; i < DB_BASES.length; i++) {
+    var b = DB_BASES[i];
+    if(cats && cats.indexOf(b[6]) === -1) continue;
+    if(!re.test(String(b[0]).toLowerCase())) continue;
+    if(!_habitFoodOk(b, dieta, allergie)) continue;
+    if(!best || b[0].length < best[0].length) best = b;
+  }
+  return best;
+}
+function _habitFoodFromBase(b, grams) {
+  return { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6], unit:'g', portion:100, grams: grams };
+}
+// Abitudine pronta (o null se un ingrediente manca o non va bene per la dieta)
+function _habitBuild(group, key, dieta, allergie) {
+  var p = (HABIT_PRESETS[group] || []).find(function(x){ return x.k === key; });
+  if(!p) return null;
+  var items = [];
+  for(var i = 0; i < p.it.length; i++) {
+    var b = _habitFind(p.it[i][0], p.it[i][1], dieta, allergie);
+    if(!b) return null;
+    items.push(_habitFoodFromBase(b, p.it[i][2]));
+  }
+  return { label: p.l, key: p.k, items: items };
+}
+function _habitGroupOf(mk) {
+  if(mk === 'colazione') return 'colazione';
+  if(mk === 'pranzo' || mk === 'cena') return mk;
+  if(/^spuntino_/.test(mk) || mk === 'pre_workout' || mk === 'post_workout') return 'spuntino';
+  return null;
+}
+// Opzioni scelte dalla persona per un pasto (array di {label, items})
+function _habitsFor(profile, mk) {
+  var a = profile && profile.abitudini; if(!a) return null;
+  var g = _habitGroupOf(mk); if(!g) return null;
+  var opts = (a[g] || []).filter(function(o){ return o && o.items && o.items.length; });
+  return opts.length ? opts : null;
+}
+// Fonte proteica naturale da aggiungere a un pasto (colazione o principale)
+var _HABIT_PRO = {
+  colazione: [/^yogurt greco/, /^skyr/, /^fiocchi di latte/, /^latte parzialmente scremato/, /^yogurt di soia(?!.*(frutta|cocco|vaniglia))/, /bevanda di soia|^latte di soia/],
+  principale: [/^petto di pollo intero/, /^fesa di tacchino/, /^merluzzo \(crudo/, /^tonno/, /^uovo di gallina intero/, /^salmone atlantico/, /^lenticchie cotte/, /^ceci (cotti|lessati)/, /^tofu al naturale/, /^mozzarella/]
+};
+var _HABIT_VEG = /^zucchine|^lattuga|^insalata (verde|mista)|^pomodor|^broccol|^spinaci|^carote|^fagiolini|^finocchi/;
+// res: un'espressione o un elenco in ordine di preferenza; rotate: varia il punto di partenza
+function _habitPick(res, dieta, allergie, seed, rotate) {
+  var list = Array.isArray(res) ? res : [res];
+  var start = rotate ? Math.abs(seed || 0) % list.length : 0;
+  for(var j = 0; j < list.length; j++) {
+    var re = list[(start + j) % list.length], best = null;
+    for(var i = 0; i < DB_BASES.length; i++) {
+      var b = DB_BASES[i];
+      if(!re.test(String(b[0]).toLowerCase())) continue;
+      if(b[6] === 'Pizze' || b[6] === 'Dolci') continue;
+      if(!_habitFoodOk(b, dieta, allergie)) continue;
+      if(!best || b[0].length < best[0].length) best = b;
+    }
+    if(best) return best;
+  }
+  return null;
+}
+// Pasti che la persona salta (colazione, spuntini)
+function _skippedMeals(profile) {
+  var s = (profile && profile.abitudini && profile.abitudini.skip) || {};
+  var out = {};
+  if(s.colazione) out.colazione = true;
+  if(s.spuntino) { out.spuntino_mattina = true; out.spuntino_pomeriggio = true; out.spuntino_sera = true; }
+  return out;
+}
+
 function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSeed) {
   // Applica macro ridotte se protocollo 5:2 attivo e giorno di restrizione
   macros = get52MacrosForDay(macros, dayIndex);
@@ -12780,6 +12931,10 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     } else {
       baseKeys = ['colazione','spuntino_mattina','pranzo','spuntino_pomeriggio','cena'];
     }
+    // Pasti che la persona salta di solito (colazione, spuntini): non entrano nel piano
+    const _skip = _skippedMeals(profile);
+    const _kept = baseKeys.filter(k => !_skip[k]);
+    if(_kept.length >= 2) baseKeys = _kept;
     // Includi spuntini extra esistenti nella distribuzione
     const allKeys = [...baseKeys, ...extraKeys];
     allKeys.forEach(k => {
@@ -12934,6 +13089,59 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     const tFat  = Math.round(totalFat  * d.fat);
     const tKcal = Math.round(totalKcal * d.kcal);
 
+    // ===== ABITUDINI: il pasto parte da quello che la persona mangia già =====
+    const _hOpts = _habitsFor(profile, mk);
+    if(_hOpts) {
+      const opt = _hOpts[(dayIndex || 0) % _hOpts.length];
+      let items = opt.items.map(h => {
+        const f = {...h, _autoGen:true, _habit:true, _habitLabel: opt.label};
+        f.total = calcFoodMacros(f, f.grams);
+        return f;
+      });
+      const _sum = (arr, m) => arr.reduce((a, f) => a + (f.total?.[m] || 0), 0);
+      // a) quantità vicine alle calorie del pasto, entro 0,6-1,6 volte le porzioni abituali
+      const k0 = _sum(items, 'kcal');
+      if(k0 > 0) {
+        const r = Math.max(0.6, Math.min(1.6, tKcal / k0));
+        items.forEach(f => { f.grams = Math.max(_minGramsFor(f), Math.min(_maxGramsFor(f), Math.round(f.grams * r))); f.total = calcFoodMacros(f, f.grams); });
+      }
+      items.forEach(f => { f._gMin = Math.max(5, Math.round(f.grams * 0.6)); f._gMax = Math.max(f._gMin + 5, Math.min(_maxGramsFor(f), Math.round(f.grams * 1.5))); });
+      // b) proteine: se il pasto ne ha poche, aggiunge una fonte proteica adatta alla dieta
+      const pNow = _sum(items, 'pro');
+      const _mainMeal = (mk === 'colazione' || mk === 'pranzo' || mk === 'cena');
+      if(_mainMeal && tPro - pNow > 8 && pNow < tPro * 0.75) {
+        const b = mk === 'colazione'
+          ? _habitPick(_HABIT_PRO.colazione, dieta, allergie, 0, false)
+          : _habitPick(_HABIT_PRO.principale, dieta, allergie, (dayIndex || 0) * 2 + (mk === 'cena' ? 1 : 0), true);
+        if(b) {
+          const side = { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6], unit:'g', portion:100 };
+          const g = Math.max(50, Math.min(Math.min(200, _maxGramsFor(side)), Math.round((tPro - pNow) / (side.pro / 100))));
+          items.push({...side, grams:g, total:calcFoodMacros(side, g), _autoGen:true, _added:true, _addedPro:true, _gMin:Math.round(g * 0.6), _gMax:Math.min(mk === 'colazione' ? 200 : 220, Math.round(g * 1.4)), _why:'Aggiunto per le proteine'});
+        }
+      }
+      // c) verdure a pranzo e cena, se mancano
+      if((mk === 'pranzo' || mk === 'cena') && !items.some(f => f.cat === 'Verdure' && f.kcal < 60)) {
+        const vb = _habitPick([/^zucchine/, /^insalata (verde|mista)|^lattuga/, /^pomodor/, /^broccol/, /^spinaci/, /^carote/, /^fagiolini/, /^finocchi/], dieta, allergie, (dayIndex || 0) * 3 + (mk === 'cena' ? 1 : 0), true);
+        if(vb) {
+          const v = { n:vb[0], cho:vb[1], pro:vb[2], fat:vb[3], kcal:vb[4], fiber:vb[5], cat:vb[6], unit:'g', portion:100 };
+          items.push({...v, grams:150, total:calcFoodMacros(v, 150), _autoGen:true, _added:true, _gMin:100, _gMax:250, _why:'Aggiunte per fibre e sazietà'});
+        }
+      }
+      // d) se le aggiunte hanno superato le calorie del pasto, riduce un po' le porzioni abituali
+      const k1 = _sum(items, 'kcal');
+      if(k1 > tKcal * 1.05) {
+        const hab = items.filter(f => f._habit);
+        const hk = _sum(hab, 'kcal');
+        if(hk > 0) {
+          const r = Math.max(0.6, (hk - (k1 - tKcal)) / hk);
+          hab.forEach(f => { f.grams = Math.max(f._gMin, Math.round(f.grams * r)); f.total = calcFoodMacros(f, f.grams); });
+        }
+      }
+      items.forEach(f => { if(f._habit) f._habitOrig = (opt.items.find(h => h.n === f.n) || {}).grams || f.grams; });
+      meals[mk] = items;
+      return;
+    }
+
     // ===== APPROCCIO RICETTE (70% dei pasti in generateMealPlanPrecise) =====
     const mIdx2 = mealKeys.indexOf(mk);
     const dayIndex2 = randomSeed ? (randomSeed % 7) : 0;
@@ -13028,7 +13236,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
       const gramsList = fF ? grams : [grams[0], grams[1]];
 
       foodList.forEach((food, i) => {
-        const g = Math.max(5, Math.min(_maxGramsFor(food), Math.round(gramsList[i])));
+        const g = Math.max(_minGramsFor(food), Math.min(_maxGramsFor(food), Math.round(gramsList[i])));
         const total = calcFoodMacros(food, g);
         items.push({...food, grams:g, total, _autoGen:true});
       });
@@ -13053,7 +13261,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
       const ratio = tKcal / tot.kcal;
       if(Math.abs(ratio - 1) < 0.002) break; // entro 0.2% → ok
       bestFoods.forEach(f => {
-        f.grams = Math.max(5, Math.min(_maxGramsFor(f), Math.round(f.grams * ratio)));
+        f.grams = Math.max(_minGramsFor(f), Math.min(_maxGramsFor(f), Math.round(f.grams * ratio)));
         f.total = calcFoodMacros(f, f.grams);
       });
     }
@@ -13067,7 +13275,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
       const fAdj = bestFoods[bi];
       if(fAdj.kcal > 0) {
         const adj = Math.round(deltaKcal / (fAdj.kcal / 100));
-        fAdj.grams = Math.max(5, Math.min(_maxGramsFor(fAdj), fAdj.grams + adj));
+        fAdj.grams = Math.max(_minGramsFor(fAdj), Math.min(_maxGramsFor(fAdj), fAdj.grams + adj));
         fAdj.total = calcFoodMacros(fAdj, fAdj.grams);
       }
     }
@@ -13085,7 +13293,9 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
   const _flat = [];
   Object.values(meals).forEach(foods => foods.forEach(f => { if(f) _flat.push(f); }));
   const _levers = _flat.filter(f => !f._isRecipe && f.kcal > 0);
-  const _maxG = f => _maxGramsFor(f);
+  const _maxG = f => Math.min(_maxGramsFor(f), f._gMax || 1e9);
+  // porzioni abituali: vale il limite della persona; il resto: minimo sensato per tipo di alimento
+  const _minG = f => f._habit ? Math.max(3, f._gMin || 0) : Math.max(_minGramsFor(f), f._gMin || 0);
   const _sumDay = () => _flat.reduce((a,f) => ({
     cho: a.cho + (f.total?.cho||0), pro: a.pro + (f.total?.pro||0), fat: a.fat + (f.total?.fat||0)
   }), {cho:0, pro:0, fat:0});
@@ -13097,7 +13307,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
       const dC = totalCho - t.cho, dP = totalPro - t.pro, dF = totalFat - t.fat;
       if(Math.abs(dC) <= totalCho*0.03 && Math.abs(dP) <= totalPro*0.03 && Math.abs(dF) <= totalFat*0.05) break;
       // leve utilizzabili: non già al limite nella direzione richiesta
-      const usable = (f, m, d) => d > 0 ? f.grams < _maxG(f) - 2 : f.grams > 7;
+      const usable = (f, m, d) => d > 0 ? f.grams < _maxG(f) - 2 : f.grams > _minG(f) + 2;
       const pick = (m, d) => {
         const c = _levers.filter(f => usable(f, m, d));
         return c.length ? c.reduce((a,b) => _share(b,m) > _share(a,m) ? b : a) : null;
@@ -13107,7 +13317,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
       const g = solve3(lP, lC, lF, dC, dP, dF);
       if(!g || g.some(x => !isFinite(x))) break;
       [[lP, g[0]], [lC, g[1]], [lF, g[2]]].forEach(([f, dg]) => {
-        f.grams = Math.max(5, Math.min(_maxG(f), Math.round(f.grams + dg)));
+        f.grams = Math.max(_minG(f), Math.min(_maxG(f), Math.round(f.grams + dg)));
         f.total = calcFoodMacros(f, f.grams);
       });
     }
@@ -13119,7 +13329,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     if(Math.abs(r - 1) <= 0.03) return;
     _flat.forEach(f => {
       if(!(f.kcal > 0)) return;
-      const mn = f._isRecipe ? 50 : 5, mx = f._isRecipe ? 250 : _maxG(f);
+      const mn = f._isRecipe ? 50 : _minG(f), mx = f._isRecipe ? 250 : _maxG(f);
       f.grams = Math.max(mn, Math.min(mx, Math.round(f.grams * r)));
       f.total = calcFoodMacros(f, f.grams);
     });
@@ -13134,7 +13344,32 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
   for(let add = 0; add < 2; add++) {
     const t = _sumDay();
     const gap = totalPro - t.pro;
-    if(gap <= totalPro * 0.08) break;
+    const _hasHab = !!(profile.abitudini && ['colazione','pranzo','cena','spuntino'].some(k => (profile.abitudini[k] || []).length));
+    // con le abitudini il piano resta vicino a come mangia la persona: si integra solo oltre il 15%
+    if(gap <= totalPro * (_hasHab ? 0.15 : 0.08)) break;
+    if(_hasHab) {
+      const hb = _habitPick(_HABIT_PRO.principale, dieta, allergie, (dayIndex || 0) + add, true);
+      if(!hb) break;
+      const food = { n:hb[0], cho:hb[1], pro:hb[2], fat:hb[3], kcal:hb[4], fiber:hb[5], cat:hb[6], unit:'g', portion:100 };
+      const grams = Math.max(60, Math.min(150, Math.round(gap / (hb[2] / 100))));
+      const _mk = Object.keys(meals);
+      const _main = _mk.filter(k => k === 'pranzo' || k === 'cena');
+      const _def = k => getMealShare(k, 'pro', _mk) * totalPro - (meals[k] || []).reduce((s, f) => s + (f.total?.pro || 0), 0);
+      const mainKey = (_main.length ? _main : _mk).reduce((a, k) => _def(k) > _def(a) ? k : a);
+      const _same = (meals[mainKey] || []).find(f => f.n === food.n || f._addedPro);
+      if(_same) {
+        const add = Math.round(gap / ((_same.pro || 1) / 100));
+        _same.grams = Math.min(Math.min(250, _maxGramsFor(_same)), _same.grams + Math.max(20, add));
+        _same._gMax = Math.max(_same._gMax || 0, _same.grams);
+        _same.total = calcFoodMacros(_same, _same.grams);
+      }
+      else {
+        const item = {...food, grams, total: calcFoodMacros(food, grams), _autoGen:true, _side:true, _addedPro:true, _gMin:60, _gMax:200, _why:'Aggiunto per le proteine'};
+        meals[mainKey].push(item); _flat.push(item); _levers.push(item);
+      }
+      _scaleKcal();
+      continue;
+    }
     const cats = dieta === 'vegano' ? ['Vegetale','Legumi']
                : dieta === 'vegetariano' ? ['Latticini','Uova','Vegetale','Legumi']
                : dieta === 'pescetariano' ? ['Pesce','Latticini','Uova']
@@ -13160,10 +13395,14 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     const _deficit = k => getMealShare(k, 'pro', _mk) * totalPro - (meals[k] || []).reduce((s, f) => s + (f.total?.pro || 0), 0);
     const _main = _mk.filter(k => k === 'pranzo' || k === 'cena');
     const mainKey = (_main.length ? _main : _mk).reduce((a, k) => _deficit(k) > _deficit(a) ? k : a);
-    const item = {...food, grams, total: calcFoodMacros(food, grams), _autoGen: true, _side: true};
-    meals[mainKey].push(item);
-    _flat.push(item);
-    _levers.push(item);
+    const _same = (meals[mainKey] || []).find(f => f.n === food.n);
+    if(_same) { _same.grams = Math.min(_maxGramsFor(_same), _same.grams + grams); _same.total = calcFoodMacros(_same, _same.grams); }
+    else {
+      const item = {...food, grams, total: calcFoodMacros(food, grams), _autoGen: true, _side: true, _why: 'Aggiunto per bilanciare la giornata'};
+      meals[mainKey].push(item);
+      _flat.push(item);
+      _levers.push(item);
+    }
     for(let round = 0; round < 2; round++) {
       _scaleKcal();
       if(_levers.length >= 3) _rebalanceMacros();
@@ -13183,6 +13422,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
       if(!['Condimenti','Frutta secca'].includes(b[6]) || !isAllowed(b) || !isAnalisiAllowed(b) || !(b[4] > 0)) continue;
       if(_HERBS_RE.test(String(b[0]).toLowerCase())) continue;
       if(!_isCommonFor(b[0], 'pranzo', 'F')) continue;
+      if(!/olio extravergine|mandorl|noci|nocciol|anacard|pistacch/.test(String(b[0]).toLowerCase())) continue;
       if((b[3] * 9) / b[4] >= 0.75 && b[3] >= 40) cand.push(i);
     }
     if(!cand.length) break;
@@ -13190,14 +13430,19 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     const [n, cho, pro, fat, kcal, fiber, cat] = DB_BASES[ci];
     const food = { id:'db_'+ci, n, cho, pro, fat, kcal, fiber, unit:'g', portion:100, cat, _baseIdx:ci };
     const grams = Math.max(5, Math.min(_maxGramsFor(food), Math.round(gap / (fat / 100))));
+    if(grams < 8) break;
     const _mk = Object.keys(meals);
     const _deficit = k => getMealShare(k, 'fat', _mk) * totalFat - (meals[k] || []).reduce((s, f) => s + (f.total?.fat || 0), 0);
     const _main = _mk.filter(k => k === 'pranzo' || k === 'cena');
     const mainKey = (_main.length ? _main : _mk).reduce((a, k) => _deficit(k) > _deficit(a) ? k : a);
-    const item = {...food, grams, total: calcFoodMacros(food, grams), _autoGen: true, _side: true};
-    meals[mainKey].push(item);
-    _flat.push(item);
-    _levers.push(item);
+    const _same = (meals[mainKey] || []).find(f => f.n === food.n);
+    if(_same) { _same.grams = Math.min(_maxGramsFor(_same), _same.grams + grams); _same.total = calcFoodMacros(_same, _same.grams); }
+    else {
+      const item = {...food, grams, total: calcFoodMacros(food, grams), _autoGen: true, _side: true, _why: 'Aggiunto per bilanciare la giornata'};
+      meals[mainKey].push(item);
+      _flat.push(item);
+      _levers.push(item);
+    }
     for(let round = 0; round < 2; round++) {
       _scaleKcal();
       if(_levers.length >= 3) _rebalanceMacros();
@@ -13214,12 +13459,19 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     if(Math.abs(r - 1) <= 0.03) break;
     _flat.forEach(f => {
       if(!(f.kcal > 0)) return;
-      const mn = f._isRecipe ? 50 : 5, mx = f._isRecipe ? 250 : _maxG(f);
+      const mn = f._isRecipe ? 50 : _minG(f), mx = f._isRecipe ? 250 : _maxG(f);
       f.grams = Math.max(mn, Math.min(mx, Math.round(f.grams * r)));
       f.total = calcFoodMacros(f, f.grams);
     });
   }
 
+  // Porzioni abituali cambiate in modo visibile: lo dice con una frase semplice
+  Object.values(meals).forEach(foods => (foods || []).forEach(f => {
+    if(!f || !f._habit || !f._habitOrig) return;
+    if(f.grams < f._habitOrig * 0.85) f._why = 'Porzione un po\u2019 più piccola del solito';
+    else if(f.grams > f._habitOrig * 1.15) f._why = 'Porzione un po\u2019 più grande del solito';
+    else delete f._why;
+  }));
   return meals;
 }
 
@@ -22758,7 +23010,7 @@ function _mapdConfirm() {
         var sc = (f.grams || 100) / 100;
         nameHtml = '<a class="rec" href="javascript:void(0)" onclick="openRecipeFromMeal(\'' + String(f.n||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'") + '\',\'' + (f._recipeId||'') + '\',' + sc + ',\'' + (f._recipeDbDiet||'') + '\',\'' + (f._recipeDbSec||'') + '\')">' + name + '</a>';
       }
-      return '<div class="ios-food"><span>' + nameHtml + '</span><span class="q">' + esc(getFoodQtyDisplay(f)) + ' · ' + fmt(t.kcal) + NBSP + 'kcal</span></div>';
+      return '<div class="ios-food"><span>' + nameHtml + (f._why ? '<small class="why">' + esc(f._why) + '</small>' : '') + '</span><span class="q">' + esc(getFoodQtyDisplay(f)) + ' · ' + fmt(t.kcal) + NBSP + 'kcal</span></div>';
     }).join('');
   }
 
@@ -23836,16 +24088,20 @@ html[data-theme="dark"] .ios-seg button.on { background: #636366; }
          function(p){ return p.attivita ? '' : 'Indica quanto ti alleni'; },
          null ],
     4: [ function(p){ return p.dieta ? '' : 'Scegli il tuo tipo di alimentazione'; },
+         function(p){ var a = p.abitudini || {}; return ((a.colazione || []).length || (a.skip && a.skip.colazione)) ? '' : 'Tocca almeno una cosa, oppure "Salto la colazione"'; },
+         function(p){ return ((p.abitudini || {}).pranzo || []).length ? '' : 'Tocca almeno una cosa che mangi a pranzo'; },
+         function(p){ return ((p.abitudini || {}).cena || []).length ? '' : 'Tocca almeno una cosa che mangi a cena'; },
+         null,
          null ]
   };
   var TITLES = {
     1: ['Parlaci di te'],
     2: ['Com\u2019è il tuo fisico?'],
     3: ['Qual è il tuo obiettivo?', 'Quanto ti alleni?', 'Quanti pasti fai al giorno?'],
-    4: ['Come mangi?', 'Prima di iniziare']
+    4: ['Come mangi?', null, null, null, null, 'Prima di iniziare']
   };
   // schermate totali: 1, 2, 3a, 3b, 3c, 4a, 4b, riepilogo
-  var BEFORE = {1:0, 2:1, 3:2, 4:5, 5:7}, TOTAL = 8;
+  var BEFORE = {1:0, 2:1, 3:2, 4:5, 5:11}, TOTAL = 12;
   var sub = 0;
 
   function cards(){ return Array.prototype.slice.call(document.querySelectorAll('#profilo-content > .card')); }
@@ -23908,6 +24164,169 @@ html[data-theme="dark"] .ios-seg button.on { background: #636366; }
 
   var _go = window.goToOnboarding;
   window.goToOnboarding = function(){ sub = 0; return _go.apply(this, arguments); };
+})();
+</script>
+
+
+<!-- ============================================================
+     ABITUDINI nella registrazione (v2.1): "Cosa mangi di solito?"
+     una schermata per colazione, pranzo, cena e spuntini.
+     ============================================================ -->
+<style>
+.hb-intro { font-size: 15px; color: var(--text-secondary); line-height: 1.5; margin: -6px 0 14px; }
+.hb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hb-chip { border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-primary); border-radius: 99px; padding: 9px 14px; font-size: 15px; font-family: var(--font-body); cursor: pointer; }
+.hb-chip.on { border-color: #d32f2f; background: rgba(211,47,47,0.08); color: #d32f2f; font-weight: 600; }
+.hb-chip.skip.on { border-color: #8e8e93; background: rgba(142,142,147,0.14); color: var(--text-primary); }
+.hb-sub { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .3px; margin: 18px 0 8px; }
+.hb-search { display: flex; align-items: center; gap: 8px; background: rgba(118,118,128,0.12); border-radius: 10px; padding: 8px 10px; }
+.hb-search input { flex: 1; border: none; outline: none; background: transparent; font-size: 16px; font-family: var(--font-body); color: var(--text-primary); }
+.hb-res button, .hb-mine div { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; background: none; font-family: var(--font-body); font-size: 15px; color: var(--text-primary); padding: 10px 2px; border-bottom: .5px solid var(--border); cursor: pointer; }
+.hb-res small, .hb-mine small { color: var(--text-secondary); font-size: 13px; white-space: nowrap; }
+.hb-mine button { border: none; background: none; color: #d32f2f; font-size: 14px; cursor: pointer; font-family: var(--font-body); }
+.hb-note { font-size: 13px; color: var(--text-secondary); margin-top: 14px; line-height: 1.45; }
+.ios-food .why { display: block; font-size: 12px; color: #30b85a; margin-top: 1px; }
+html[data-theme="dark"] .hb-chip { background: #2c2c2e; }
+html[data-theme="dark"] .hb-chip.on { background: rgba(255,69,58,0.16); color: #ff453a; border-color: #ff453a; }
+html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
+</style>
+
+<script>
+(function(){
+  'use strict';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function clean(s){ return String(s || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '').trim(); }
+  var MEALS = [
+    { g:'colazione', group:'colazione', title:'Cosa mangi di solito a colazione?', skip:'Salto la colazione' },
+    { g:'pranzo',    group:'principale', title:'E a pranzo?' },
+    { g:'cena',      group:'principale', title:'E a cena?' },
+    { g:'spuntino',  group:'spuntino', title:'Fai spuntini durante il giorno?', skip:'Niente spuntini' }
+  ];
+  function ab(){
+    var p = APP.profile || (APP.profile = {});
+    if(!p.abitudini) p.abitudini = { colazione:[], pranzo:[], cena:[], spuntino:[], skip:{} };
+    if(!p.abitudini.skip) p.abitudini.skip = {};
+    return p.abitudini;
+  }
+
+  // Schede aggiunte al passo 4, tra "Come mangi?" e "Prima di iniziare"
+  var _r4 = window.renderStep4;
+  window.renderStep4 = function(){
+    _r4.apply(this, arguments);
+    var cs = document.querySelectorAll('#profilo-content > .card');
+    if(cs.length < 2) return;
+    var html = MEALS.map(function(m){
+      return '<div class="card onb-q" data-hb="' + m.g + '"><div class="card-title">' + m.title + '</div>'
+        + '<div class="hb-intro">Tocca quello che mangi di solito, anche più di una cosa. Il piano partirà da qui.</div>'
+        + '<div id="hb-' + m.g + '"></div></div>';
+    }).join('');
+    cs[cs.length - 1].insertAdjacentHTML('beforebegin', html);
+    hbRenderAll();
+  };
+
+  function hbRender(m){
+    var box = document.getElementById('hb-' + m.g); if(!box) return;
+    var p = APP.profile || {}, a = ab(), dieta = p.dieta || 'onnivoro', all = p.allergie || 'nessuna';
+    if(m.g === 'spuntino' && String(p.meal_freq) === '3') {
+      box.innerHTML = '<div class="hb-note">Hai scelto 3 pasti al giorno, quindi nel piano non ci sono spuntini. Puoi andare avanti.</div>';
+      return;
+    }
+    var chosen = {}; (a[m.g] || []).forEach(function(o){ if(o.key) chosen[o.key] = true; });
+    var chips = '';
+    (HABIT_PRESETS[m.group] || []).forEach(function(pr){
+      if(!_habitBuild(m.group, pr.k, dieta, all)) return; // non adatto a dieta o allergie
+      chips += '<button class="hb-chip' + (chosen[pr.k] ? ' on' : '') + '" onclick="hbToggle(\'' + m.g + '\',\'' + m.group + '\',\'' + pr.k + '\')">' + esc(pr.l) + '</button>';
+    });
+    if(m.skip) chips += '<button class="hb-chip skip' + (a.skip[m.g] ? ' on' : '') + '" onclick="hbSkip(\'' + m.g + '\')">' + esc(m.skip) + '</button>';
+    var mine = (a[m.g] || []).filter(function(o){ return !o.key; });
+    var mineHtml = '';
+    mine.forEach(function(o){ o.items.forEach(function(f, i){
+      mineHtml += '<div><span>' + esc(clean(f.n)) + ' <small>' + f.grams + ' g</small></span><button onclick="hbRemoveMine(\'' + m.g + '\',' + i + ')">Togli</button></div>';
+    }); });
+    box.innerHTML = '<div class="hb-chips">' + chips + '</div>'
+      + (a.skip[m.g] ? '' :
+        '<div class="hb-sub">Altro</div>'
+        + '<div class="hb-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+        + '<input type="search" placeholder="Cerca un alimento" autocomplete="off" oninput="hbSearch(\'' + m.g + '\', this.value)"></div>'
+        + '<div class="hb-res" id="hb-res-' + m.g + '"></div>'
+        + (mineHtml ? '<div class="hb-sub">Aggiunti da te</div><div class="hb-mine">' + mineHtml + '</div>' : ''));
+  }
+  function hbRenderAll(){ MEALS.forEach(hbRender); }
+  window.hbRenderAll = hbRenderAll;
+
+  window.hbToggle = function(g, group, key){
+    var a = ab(), p = APP.profile;
+    var list = a[g] || (a[g] = []);
+    var i = list.findIndex(function(o){ return o.key === key; });
+    if(i >= 0) list.splice(i, 1);
+    else {
+      var opt = _habitBuild(group, key, p.dieta || 'onnivoro', p.allergie || 'nessuna');
+      if(opt) { list.push(opt); a.skip[g] = false; }
+    }
+    hbRender(MEALS.find(function(m){ return m.g === g; }));
+  };
+  window.hbSkip = function(g){
+    var a = ab();
+    a.skip[g] = !a.skip[g];
+    if(a.skip[g]) a[g] = [];
+    hbRender(MEALS.find(function(m){ return m.g === g; }));
+  };
+  window.hbSearch = function(g, q){
+    var box = document.getElementById('hb-res-' + g); if(!box) return;
+    q = String(q || '').trim().toLowerCase();
+    if(q.length < 2) { box.innerHTML = ''; return; }
+    var p = APP.profile || {}, res = [];
+    for(var i = 0; i < DB_BASES.length && res.length < 6; i++) {
+      var b = DB_BASES[i];
+      if(clean(b[0]).toLowerCase().indexOf(q) === -1) continue;
+      if(b[6] === 'Integratori' || !_habitFoodOk(b, p.dieta || 'onnivoro', p.allergie || 'nessuna')) continue;
+      res.push(i);
+    }
+    box.innerHTML = res.length ? res.map(function(i){
+      var b = DB_BASES[i];
+      return '<button onclick="hbAddMine(\'' + g + '\',' + i + ')"><span>' + esc(clean(b[0])) + '</span><small>Aggiungi</small></button>';
+    }).join('') : '<div class="hb-note">Nessun alimento trovato.</div>';
+  };
+  // Porzione tipica: dalla porzione del database o per categoria
+  function typicalGrams(b){
+    var c = b[6];
+    if(c === 'Condimenti') return (b[3] * 9 / (b[4] || 1)) > 0.8 ? 10 : 20;
+    if(c === 'Frutta secca') return 25;
+    if(c === 'Bevande') return 200;
+    if(c === 'Pasta' || c === 'Riso' || c === 'Cereali') return b[4] > 250 ? 80 : 200;
+    if(c === 'Pane') return 60;
+    if(c === 'Pizze') return 300;
+    if(c === 'Verdure') return 200;
+    if(c === 'Frutta') return 150;
+    if(c === 'Latticini') return b[4] > 200 ? 30 : 150;
+    if(c === 'Dolci') return 50;
+    return 120;
+  }
+  window.hbAddMine = function(g, i){
+    var a = ab(), b = DB_BASES[i]; if(!b) return;
+    var list = a[g] || (a[g] = []);
+    var mine = list.find(function(o){ return !o.key; });
+    if(!mine) { mine = { label: 'I tuoi alimenti', items: [] }; list.push(mine); }
+    mine.items.push(_habitFoodFromBase(b, typicalGrams(b)));
+    a.skip[g] = false;
+    hbRender(MEALS.find(function(m){ return m.g === g; }));
+  };
+  window.hbRemoveMine = function(g, idx){
+    var a = ab(), list = a[g] || [];
+    var mine = list.find(function(o){ return !o.key; });
+    if(mine) { mine.items.splice(idx, 1); if(!mine.items.length) list.splice(list.indexOf(mine), 1); }
+    hbRender(MEALS.find(function(m){ return m.g === g; }));
+  };
+
+  // Le scelte dipendono da dieta e allergie: si aggiornano quando si passa avanti
+  var _ns = window.nextStep;
+  window.nextStep = function(){
+    _ns.apply(this, arguments);
+    if(currentStep === 4) hbRenderAll();
+  };
+
+  // Nel piano di Oggi: sotto l'alimento, il perché della modifica
+  var _ga = window.getFoodQtyDisplay;
 })();
 </script>
 
