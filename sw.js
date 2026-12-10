@@ -5,7 +5,7 @@
 //  Icone e manifest: prima la copia salvata.
 // ═══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'tatanka-v2';
+const CACHE_NAME = 'tatanka-v3';
 const STATIC_ASSETS = [
   '/tatanka/',
   '/tatanka/index.html',
@@ -41,7 +41,8 @@ self.addEventListener('fetch', event => {
 
   if (isPage) {
     event.respondWith(
-      fetch(req)
+      // no-cache: chiede sempre al sito se c'è una versione nuova (GitHub tiene le pagine 10 minuti)
+      fetch(req, { cache: 'no-cache' })
         .then(res => {
           if (res && res.status === 200) {
             const copy = res.clone();
