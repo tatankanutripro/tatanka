@@ -25123,6 +25123,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tk-seg button.on { background: var(--ios-card, #fff); box-shadow: 0 1px 3px rgba(0,0,0,.15); font-weight: 600; }
 
 /* Ricetta: cucina passo passo */
+.rc-listen { margin: 10px 16px 0; width: calc(100% - 32px); border: none; border-radius: 14px; padding: 14px; font-size: 17px; font-weight: 600; background: var(--ios-card, #fff); color: var(--ios-accent, #d32f2f); cursor: pointer; font-family: var(--font-body); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.rc-listen.on { background: var(--ios-accent, #d32f2f); color: #fff; }
+.rc-step.speaking { background: rgba(211,47,47,.08); }
 .rc-cookbtn { margin: 0 16px; width: calc(100% - 32px); border: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 600; background: var(--ios-label, #1c1c1e); color: var(--ios-bg, #fff); cursor: pointer; font-family: var(--font-body); display: flex; align-items: center; justify-content: center; gap: 8px; }
 .rc-timer { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; border: none; border-radius: 99px; padding: 4px 10px; font-size: 13px; font-weight: 600; background: rgba(255,149,0,.15); color: #c76a00; cursor: pointer; font-family: var(--font-body); }
 #tk-cook { position: fixed; inset: 0; z-index: 3500; background: #111; color: #fff; display: flex; flex-direction: column; }
@@ -25540,7 +25543,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         return '<div class="rc-step"><span class="n">' + (i + 1) + '</span><span>' + esc(s.t)
           + (s.min ? '<br><button class="rc-timer" onclick="tkCook(' + i + ',true)">' + IC.tmr + ' Timer ' + s.min + ' min</button>' : '') + '</span></div>';
       }).join('');
-      prepSec.insertAdjacentHTML('beforebegin', '<div style="margin-top:18px;"></div><button class="rc-cookbtn" id="rc-cook" onclick="tkCook(0)">' + IC.chef + ' Cucina passo passo</button><div class="ios-foot">Un passaggio alla volta, scritto in grande, con la voce che legge e il timer.</div>');
+      prepSec.insertAdjacentHTML('beforebegin', '<div style="margin-top:18px;"></div><button class="rc-cookbtn" id="rc-cook" onclick="tkCook(0)">' + IC.chef + ' Cucina passo passo</button><button class="rc-listen" id="rc-listen" onclick="tkListen()">' + IC.spk + ' Ascolta la ricetta</button><div class="ios-foot">Ascolta: la voce legge ingredienti e passaggi. Cucina passo passo: un passaggio alla volta, in grande, con voce e timer.</div>');
     }
     // la vecchia animazione: sostituita dalla modalità cucina
     if(videoSec) {
@@ -25557,6 +25560,37 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   wrapRecipe('_renderRicettaDbDetail');
   wrapRecipe('_renderRicettaDbDetailWithPlanMacros');
+
+  // ── Ascolta la ricetta: legge ingredienti e passaggi, evidenzia quello in corso ──
+  var _listen = null;
+  function listenStop(){
+    _listen = null; Voice.stop();
+    var b = document.getElementById('rc-listen'); if(b) { b.classList.remove('on'); b.innerHTML = IC.spk + ' Ascolta la ricetta'; }
+    document.querySelectorAll('.rc-step.speaking').forEach(function(e){ e.classList.remove('speaking'); });
+  }
+  window.tkListen = function(){
+    if(_listen) { listenStop(); return; }
+    var cur = window._tkCurRecipe; if(!cur) return;
+    var ingTxt = (cur.R.ing || []).map(function(x){ var p = ingParts(x); var q = scaleQ(p.q, cur.sc); return (q ? q + ' di ' : '') + p.base; }).join(', ');
+    var parts = [{ t: String(cur.R.n || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '') + '. Ingredienti: ' + ingTxt + '.', i: -1 }]
+      .concat(cur.steps.map(function(s, i){ return { t: 'Passo ' + (i + 1) + '. ' + s.t, i: i }; }));
+    var me = _listen = { k: 0 };
+    var b = document.getElementById('rc-listen'); if(b) { b.classList.add('on'); b.innerHTML = IC.spk + ' Ferma'; }
+    var steps = document.querySelectorAll('#database-page-content .rc-step');
+    (function next(){
+      if(_listen !== me) return;
+      if(me.k >= parts.length) { listenStop(); return; }
+      var p = parts[me.k++];
+      steps.forEach(function(e, j){ e.classList.toggle('speaking', j === p.i); });
+      if(p.i >= 0 && steps[p.i] && steps[p.i].scrollIntoView) steps[p.i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      Voice.say(p.t, function(){ setTimeout(next, 500); });
+    })();
+  };
+  // la voce si ferma se si cambia pagina o si apre la modalità cucina
+  var _smt = window.showMainTab;
+  if(typeof _smt === 'function') window.showMainTab = function(){ if(_listen) listenStop(); return _smt.apply(this, arguments); };
+  var _gbr = window.goBackFromRicetta;
+  if(typeof _gbr === 'function') window.goBackFromRicetta = function(){ if(_listen) listenStop(); return _gbr.apply(this, arguments); };
 
   var _tmr = null, _tmrLeft = 0, _wake = null, _voiceOn = false;
   function beep(){
@@ -25579,6 +25613,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   window.tkCook = function(i, startTimer){
     var cur = window._tkCurRecipe; if(!cur) return;
+    if(_listen) listenStop();
     _cook = { R: cur.R, sc: cur.sc, steps: cur.steps, i: i || 0, tmrStep: -1 };
     var box = document.getElementById('tk-cook'); if(!box) { box = document.createElement('div'); box.id = 'tk-cook'; document.body.appendChild(box); }
     try { if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ _wake = w; }).catch(function(){}); } catch(e) {}
