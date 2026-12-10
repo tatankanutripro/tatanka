@@ -25285,48 +25285,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(f._isRecipe) nameHtml = '<a class="rec" href="javascript:void(0)" onclick="openRecipeFromMeal(\'' + jsq(f.n) + '\',\'' + jsq(f._recipeId || '') + '\',' + ((f.grams || 100) / 100) + ',\'' + jsq(f._recipeDbDiet || '') + '\',\'' + jsq(f._recipeDbSec || '') + '\',' + (t.kcal || 0) + ',' + (t.cho || 0) + ',' + (t.pro || 0) + ',' + (t.fat || 0) + ')">' + name + '</a>';
     return '<div class="ios-food"><span>' + nameHtml + (f._why ? '<small class="why">' + esc(f._why) + '</small>' : '') + '</span><span class="q">' + esc(getFoodQtyDisplay(f)) + ' · ' + fmt(t.kcal) + ' kcal</span></div>';
   }
-  window.selectWeekDay = function(i){ APP.currentWeekDay = i; renderSettimana(); };
-  window.renderSettimana = function(){
-    var el = document.getElementById('settimana-content'); if(!el) return;
-    var p = APP.profile;
-    el.style.background = '';
-    if(!p || !p.macros) { el.innerHTML = '<div class="pn-intro">Completa il profilo per vedere il piano.</div>'; return; }
-    var di = (typeof APP.currentWeekDay === 'number') ? APP.currentWeekDay : todayIdx();
-    var dk = DAYS[di], isT = !!APP.trainingDays[di];
-    var meals = getOrGenerateTodayMeals(di, isT) || {};
-    var keys = getActiveMealKeys(isT, dk).filter(function(k){ return (meals[k] || []).length || k.indexOf('extra_') !== 0; });
-    var m = get52MacrosForDay(p.macros, di);
-    var T = { kcal: isT ? (m.kcalTraining || m.kcalActual) : m.kcalActual, cho: isT ? (m.choPlusTraining || m.cho) : m.cho, pro: m.pro, fat: m.fat };
-    var S = keys.reduce(function(acc, k){ var x = sumFoods(meals[k]); acc.kcal += x.kcal; acc.cho += x.cho; acc.pro += x.pro; acc.fat += x.fat; return acc; }, {kcal:0,cho:0,pro:0,fat:0});
-    var t = new Date(), mon = new Date(t); mon.setDate(t.getDate() - todayIdx());
-    var h = '<div class="pn-intro">Qui vedi cosa mangiare ogni giorno della settimana. Tocca un giorno per aprirlo.</div>';
-    h += '<div class="pn-strip" id="pn-strip">' + DAYS.map(function(_, i){
-      var d = new Date(mon); d.setDate(mon.getDate() + i);
-      return '<button class="pn-day' + (i === di ? ' on' : '') + (i === todayIdx() ? ' today' : '') + (APP.trainingDays[i] ? ' tr' : '') + '" onclick="selectWeekDay(' + i + ')" aria-label="' + DAYN[i] + '"><span class="w">' + DAYN[i].slice(0, 3) + '</span><span class="d">' + d.getDate() + '</span><i></i></button>';
-    }).join('') + '</div>';
-    var pk = T.kcal ? S.kcal / T.kcal : 1, ok = pk >= 0.94 && pk <= 1.06;
-    var st = ok ? '<span style="color:#30b85a">●</span> In linea con il tuo obiettivo' : (pk < 1 ? '<span style="color:#ff9f0a">●</span> Un po’ sotto il tuo obiettivo' : '<span style="color:#ff9f0a">●</span> Un po’ sopra il tuo obiettivo');
-    function bar(l, v, tg, col){ return '<div><div class="l">' + l + '</div><div class="v">' + fmt(v) + ' di ' + fmt(tg) + ' g</div><div class="b"><i style="width:' + Math.min(100, tg ? v / tg * 100 : 0) + '%;background:' + col + '"></i></div></div>'; }
-    h += '<div class="pn-sum" id="pn-sum"><div class="top"><b>' + DAYN[di] + '</b><span>' + fmt(S.kcal) + ' di ' + fmt(T.kcal) + ' kcal</span></div>'
-      + '<div class="pn-st">' + st + '</div>'
-      + '<div class="pn-bars">' + bar('Proteine', S.pro, T.pro, 'var(--ios-pro,#0a84ff)') + bar('Carboidrati', S.cho, T.cho, 'var(--ios-cho,#30b85a)') + bar('Grassi', S.fat, T.fat, 'var(--ios-fat,#ff9f0a)') + '</div></div>';
-    h += '<div class="pn-train" id="pn-train"><div class="tt">Giorno di allenamento<small>' + (isT ? 'Oggi un po’ di energia in più per allenarti' : 'Accendilo se in questo giorno ti alleni') + '</small></div>'
-      + '<label class="tk-sw"><input type="checkbox" ' + (isT ? 'checked' : '') + ' onchange="toggleTrainingDay(' + di + ',this.checked)"><span></span></label></div>';
-    keys.forEach(function(k){
-      var foods = meals[k] || [], s = sumFoods(foods);
-      h += '<div class="pn-meal"><div class="mh"><b>' + esc(mealName(k)) + '</b><span>' + fmt(s.kcal) + ' kcal</span></div>'
-        + (foods.length ? foods.map(function(f){ return foodLine(f, dk, k); }).join('') : '<div class="ios-food" style="color:var(--ios-label2)">Nessun alimento</div>')
-        + '<div class="pn-btns"><button onclick="regenMealSection(\'' + dk + '\',\'' + k + '\')">' + IC.swap + ' Cambia</button><button onclick="tkEditMeal(\'' + dk + '\',\'' + k + '\')">' + IC.edit + ' Modifica</button></div>'
-        + (k.indexOf('extra_after_') === 0 ? '<div style="padding:0 16px 10px;"><button onclick="removeExtraSpuntino(\'' + dk + '\',\'' + k + '\')" style="border:none;background:none;color:#ff3b30;font-size:15px;cursor:pointer;font-family:var(--font-body);padding:0;">Togli questo spuntino</button></div>' : '')
-        + '</div>';
-    });
-    h += '<div class="ios-sec" style="margin-top:8px;">Altro</div><div class="ios-list" id="pn-more">'
-      + '<button class="ios-li" onclick="openAddSpuntino(\'' + dk + '\',' + di + ')"><span class="tt">Aggiungi uno spuntino<small>Le calorie del giorno restano le stesse</small></span></button>'
-      + '<button class="ios-li" onclick="tkRedoDay()"><span class="tt">Rifai il menù di ' + DAYN[di].toLowerCase() + '<small>Pasti nuovi, stessi obiettivi</small></span></button>'
-      + '<button class="ios-li" onclick="openModal(\'modal-pdf\');preparePDF()"><span class="tt">Stampa la settimana<small>Un foglio da tenere in cucina</small></span></button>'
-      + '</div><div style="height:16px"></div>';
-    el.innerHTML = h;
-  };
+  // (Piano: resta la versione precedente, scelta del proprietario)
   window.tkRedoDay = function(){
     var di = (typeof APP.currentWeekDay === 'number') ? APP.currentWeekDay : todayIdx();
     if(!confirm('Rifare tutti i pasti di ' + DAYN[di].toLowerCase() + '? Le modifiche fatte su questo giorno si perdono.')) return;
@@ -25669,11 +25628,11 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       { tab:'dashboard', el:function(){ return q('#dashboard-content .ios-tiles'); }, h:'Strumenti', p:'Registra il peso al mattino, guarda quanta acqua bere e attiva il digiuno, se lo fai.' }
     ]},
     piano: { t:'Piano', d:'La settimana, giorno per giorno', s:[
-      { tab:'settimana', el:function(){ return q('#pn-strip'); }, h:'La tua settimana', p:'Tocca un giorno per vedere cosa mangerai. Il puntino rosso indica i giorni di allenamento.' },
-      { tab:'settimana', el:function(){ return q('#pn-sum'); }, h:'Il totale del giorno', p:'Ti dice se il giorno è in linea con il tuo obiettivo. Il pallino verde vuol dire che va tutto bene.' },
-      { tab:'settimana', el:function(){ return q('#pn-train'); }, h:'Ti alleni?', p:'Accendilo nei giorni in cui ti alleni: l’app aggiunge un po’ di energia in più.' },
-      { tab:'settimana', el:function(){ return q('#settimana-content .pn-meal'); }, h:'I pasti', p:'“Cambia” propone un’alternativa. “Modifica” serve per cambiare le quantità, togliere o aggiungere un alimento.' },
-      { tab:'settimana', el:function(){ return q('#pn-more'); }, h:'Altro', p:'Puoi aggiungere uno spuntino, rifare il menù di un giorno o stampare la settimana.' }
+      { tab:'settimana', el:function(){ return q('#week-strip'); }, h:'La tua settimana', p:'Tocca un giorno per vedere i suoi pasti.' },
+      { tab:'settimana', el:function(){ return q('#week-macro-banner'); }, h:'Il colore del giorno', p:'Verde vuol dire che il giorno è in linea con il tuo obiettivo. Giallo: un po’ sotto. Rosso: un po’ sopra.' },
+      { tab:'settimana', el:function(){ var t = q('#settimana-content .toggle-row'); return t && t.closest('.card'); }, h:'Ti alleni?', p:'Accendilo nei giorni in cui ti alleni: l’app aggiunge un po’ di energia in più.' },
+      { tab:'settimana', el:function(){ var c = q('#week-day-content .meal-header'); return c && c.parentNode; }, h:'I pasti', p:'Tocca un pasto per aprirlo. Puoi togliere un alimento con la ×, aggiungerne uno o usare “Cambia” per un’alternativa.' },
+      { tab:'settimana', el:function(){ var b = q('#settimana-content .btn'); return b && b.parentNode; }, h:'Crea menù e stampa', p:'“Crea Menù” rifà i pasti del giorno scelto. “Stampa PDF” prepara il foglio della settimana.' }
     ]},
     ricette: { t:'Ricette', d:'Come prepararle passo passo', s:[
       { run: openSampleRecipe, el:function(){ var s = byText('#database-page-content', '.ios-sec', /^Ingredienti/); return s && s.nextElementSibling; }, h:'Gli ingredienti', p:'Le quantità sono già calcolate per la tua porzione.' },
@@ -25842,8 +25801,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         if(score(r.n, '', words) !== null && score(r.n, '', words) < 3) { rs[k] = 1; rec.push({ _isRecipeResult: true, n: r.n, kcal: r.kcal, cho: r.cho, pro: r.pro, fat: r.fat, _recipeDbDiet: dk, _recipeDbSec: sec }); }
       }); });
     }
+    window._tkFound = { foods: foods, rec: rec };
     renderSearchResults(foods, query, rec);
   };
+  window.tkFindFoods = function(q){ window._tkFound = { foods: [], rec: [] }; window.searchFood(q); return window._tkFound; };
   window.renderSearchResults = function(results, query, rec){
     var el = document.getElementById('search-results'); if(!el) return;
     function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -25868,6 +25829,352 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     }
     h += '<div style="text-align:center;padding:12px 0 4px;"><button class="btn btn-outline btn-sm" onclick="showCustomFoodForm(window._lastSearchQuery)">Non lo trovi? Aggiungilo tu</button></div>';
     el.innerHTML = h;
+  };
+})();
+</script>
+
+
+<!-- ============================================================
+     FINESTRE NUOVE E APP INSTALLABILE (v2.7)
+     - Aggiungi alimento: una sola finestra chiara (cerca, quantità, pasto).
+     - Aggiungi spuntino e Stampa la settimana nello stile nuovo.
+     - Installa l'app: pulsante su Android, istruzioni su iPhone.
+     - Promemoria per salvare una copia dei dati.
+     ============================================================ -->
+<style>
+.af-search { margin: 0 16px 8px; display: flex; align-items: center; gap: 8px; background: rgba(118,118,128,.12); border-radius: 10px; padding: 9px 10px; }
+.af-search input { flex: 1; border: none; outline: none; background: transparent; font-size: 17px; font-family: var(--font-body); color: var(--ios-label, #1c1c1e); min-width: 0; }
+.af-res { max-height: 52vh; overflow-y: auto; }
+.af-hd2 { font-size: 13px; color: var(--ios-label2, #6e6e73); text-transform: uppercase; letter-spacing: .3px; padding: 12px 32px 6px; }
+.af-name { font-size: 22px; font-weight: 700; letter-spacing: -.3px; padding: 0 20px; color: var(--ios-label, #1c1c1e); }
+.af-sub { font-size: 14px; color: var(--ios-label2, #6e6e73); padding: 2px 20px 0; }
+.af-qty { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 18px 16px 8px; }
+.af-qty button { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--ios-card, #fff); font-size: 26px; color: var(--ios-accent, #d32f2f); cursor: pointer; }
+.af-qty input { width: 110px; text-align: center; font-size: 30px; font-weight: 700; border: none; background: transparent; color: var(--ios-label, #1c1c1e); font-family: var(--font-body); }
+.af-qty span { font-size: 17px; color: var(--ios-label2, #6e6e73); }
+.af-prev { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin: 6px 16px 0; background: var(--ios-card, #fff); border-radius: 12px; padding: 12px 4px; }
+.af-prev b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ios-label, #1c1c1e); }
+.af-prev small { font-size: 12px; color: var(--ios-label2, #6e6e73); }
+.af-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+.af-chips button { border: none; border-radius: 99px; padding: 8px 14px; font-size: 15px; font-family: var(--font-body); cursor: pointer; background: var(--ios-card, #fff); color: var(--ios-label, #1c1c1e); }
+.af-chips button.on { background: var(--ios-label, #1c1c1e); color: var(--ios-bg, #fff); font-weight: 600; }
+.af-go { margin: 16px 16px 0; }
+.af-go .btn { width: 100%; padding: 15px; font-size: 17px; }
+.af-form { margin: 0 16px; background: var(--ios-card, #fff); border-radius: 12px; }
+.af-form div { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: .5px solid var(--ios-sep, rgba(60,60,67,.16)); }
+.af-form div:first-child { border-top: none; }
+.af-form label { flex: 1; font-size: 16px; color: var(--ios-label, #1c1c1e); }
+.af-form input { width: 45%; border: none; background: transparent; text-align: right; font-size: 16px; color: var(--ios-label2, #6e6e73); font-family: var(--font-body); }
+.af-form input:focus { outline: none; color: var(--ios-label, #1c1c1e); }
+
+#tk-print { position: fixed; inset: 0; z-index: 3600; background: #fff; color: #111; overflow-y: auto; font-family: var(--font-body); }
+#tk-print .bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: max(12px, env(safe-area-inset-top)) 16px 12px; background: rgba(255,255,255,.95); border-bottom: .5px solid #ddd; }
+#tk-print .bar button { border: none; border-radius: 99px; padding: 9px 16px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+#tk-print .bar .c { background: #f2f2f7; color: #111; }
+#tk-print .bar .p { background: #d32f2f; color: #fff; }
+#tk-print .doc { max-width: 760px; margin: 0 auto; padding: 18px 20px 40px; }
+#tk-print h1 { font-size: 24px; margin: 0; }
+#tk-print .meta { font-size: 13px; color: #666; margin: 4px 0 14px; }
+#tk-print .day { border: 1px solid #ddd; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
+#tk-print .day h2 { font-size: 18px; margin: 0 0 6px; display: flex; justify-content: space-between; }
+#tk-print .day h2 span { font-size: 13px; font-weight: 500; color: #666; }
+#tk-print .ml { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: #d32f2f; margin-top: 8px; }
+#tk-print .fd { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 2px 0; }
+#tk-print .fd span:last-child { color: #555; white-space: nowrap; }
+#tk-print .foot { font-size: 11px; color: #888; margin-top: 10px; }
+@media print {
+  body > *:not(#tk-print) { display: none !important; }
+  #tk-print { position: static; overflow: visible; }
+  #tk-print .bar { display: none; }
+  #tk-print .doc { padding: 0; }
+  @page { margin: 12mm; }
+}
+.tk-card-note { margin: 12px 16px 0; background: var(--ios-card, #fff); border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.tk-card-note .ic { width: 38px; height: 38px; border-radius: 10px; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tk-card-note .tx { flex: 1; font-size: 14px; line-height: 1.4; color: var(--ios-label2, #6e6e73); }
+.tk-card-note .tx b { display: block; font-size: 16px; color: var(--ios-label, #1c1c1e); margin-bottom: 2px; }
+.tk-card-note .go { border: none; border-radius: 99px; padding: 8px 14px; font-size: 15px; font-weight: 600; background: var(--ios-accent, #d32f2f); color: #fff; cursor: pointer; font-family: var(--font-body); }
+.tk-card-note .x { border: none; background: none; color: var(--ios-label3, #c7c7cc); font-size: 22px; cursor: pointer; padding: 0 2px; }
+.tk-steps-ios { margin: 0 16px; background: var(--ios-card, #fff); border-radius: 12px; }
+.tk-steps-ios div { display: flex; gap: 12px; align-items: center; padding: 12px 16px; font-size: 16px; color: var(--ios-label, #1c1c1e); border-top: .5px solid var(--ios-sep, rgba(60,60,67,.16)); }
+.tk-steps-ios div:first-child { border-top: none; }
+.tk-steps-ios i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: rgba(118,118,128,.14); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+</style>
+
+<script>
+(function(){
+  'use strict';
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+  var DAYN = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n){ return Math.round(n || 0).toLocaleString('it-IT'); }
+  function r1(v){ return String(Math.round((+v || 0) * 10) / 10).replace('.', ','); }
+  function clean(n){ return String(n || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, ''); }
+  function mealName(k){ return String(getMealLabel(k) || k).replace(/^[^A-Za-zÀ-ÿ]+/, '').replace(/ · OMAD$/, ''); }
+  function todayIdx(){ return (new Date().getDay() + 6) % 7; }
+  function rerender(){ try { if(currentTab === 'dashboard') renderDashboard(); else if(currentTab === 'settimana') renderSettimana(); } catch(e) {} }
+  function sheet(html){
+    var o = document.getElementById('tk-sheet'); if(o) o.remove();
+    var bg = document.createElement('div'); bg.className = 'tk-sheet-bg'; bg.id = 'tk-sheet';
+    bg.innerHTML = '<div class="tk-sheet" role="dialog" aria-modal="true">' + html + '</div>';
+    bg.addEventListener('click', function(e){ if(e.target === bg) bg.remove(); });
+    document.body.appendChild(bg);
+  }
+  function setSheet(html){ var el = document.querySelector('#tk-sheet .tk-sheet'); if(el) el.innerHTML = html; else sheet(html); }
+  function closeOnly(){ var o = document.getElementById('tk-sheet'); if(o) o.remove(); }
+  var SRCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  var CV = '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>';
+
+  // ═════════════ Aggiungi alimento ═════════════
+  var A = null; // { dk, mk, food, isRec, qty, q }
+  function isRecipe(f){ return !!(f && (f._isRecipe || f._isRecipeResult || f.unit === 'porzione' || f.cat === 'Ricette')); }
+  function per(f){ // valori per 100 g, o per porzione se ricetta
+    if(isRecipe(f) && f.portion === 1 && f.grams === 1) return f;
+    return f;
+  }
+  function activeKeys(di){ var dk = DAYS[di]; return getActiveMealKeys(!!APP.trainingDays[di], dk).filter(function(k){ return k.indexOf('extra_') !== 0 || ((APP.weekPlan || {})[dk] || {})[k]; }); }
+  function defaultMeal(di){
+    var h = new Date().getHours(), ks = activeKeys(di);
+    var pref = h < 10 ? 'colazione' : h < 12 ? 'spuntino_mattina' : h < 15 ? 'pranzo' : h < 18 ? 'spuntino_pomeriggio' : 'cena';
+    return ks.indexOf(pref) >= 0 ? pref : ks[0];
+  }
+  function drawSearch(){
+    var head = A.mk ? 'Aggiungi a ' + mealName(A.mk).toLowerCase() : 'Aggiungi al piano';
+    setSheet('<div class="grab"></div><div class="hd"><b>' + esc(head) + '</b><button onclick="tkAfClose()">Annulla</button></div>'
+      + '<div class="af-search">' + SRCH + '<input id="af-q" type="search" placeholder="Cerca un alimento o una ricetta" autocomplete="off" value="' + esc(A.q || '') + '" oninput="tkAfSearch(this.value)"></div>'
+      + '<div class="af-res" id="af-res"></div>');
+    tkAfSearch(A.q || '');
+    setTimeout(function(){ var i = document.getElementById('af-q'); if(i) i.focus(); }, 60);
+  }
+  window.tkAfSearch = function(q){
+    A.q = q; var box = document.getElementById('af-res'); if(!box) return;
+    if(!String(q).trim()) { box.innerHTML = '<div class="ios-foot" style="text-align:center;padding:18px 24px;">Scrivi il nome, per esempio “mela”, “pollo” o “pasta”.</div>'; return; }
+    var r = tkFindFoods(q); A.list = r.foods; A.recs = r.rec;
+    var h = '';
+    if(r.foods.length) h += '<div class="af-hd2">Alimenti</div><div class="ios-list">' + r.foods.slice(0, 15).map(function(f, i){
+      return '<button class="ios-li" onclick="tkAfPick(\'f\',' + i + ')"><span class="tt">' + esc(clean(f.n)) + (f._custom ? ' <span class="ios-tag">tuo</span>' : '') + '<small>' + fmt(f.kcal) + ' kcal per 100 g</small></span>' + CV + '</button>';
+    }).join('') + '</div>';
+    if(r.rec.length) h += '<div class="af-hd2">Ricette</div><div class="ios-list">' + r.rec.map(function(f, i){
+      return '<button class="ios-li" onclick="tkAfPick(\'r\',' + i + ')"><span class="tt">' + esc(clean(f.n)) + '<small>' + fmt(f.kcal) + ' kcal a porzione</small></span>' + CV + '</button>';
+    }).join('') + '</div>';
+    if(!h) h = '<div class="ios-foot" style="text-align:center;padding:18px 24px;">Nessun alimento trovato.</div>';
+    h += '<div class="tk-acts" style="padding-bottom:6px;"><button onclick="tkAfCustom()">Non lo trovi? Aggiungilo tu</button></div>';
+    box.innerHTML = h;
+  };
+  window.tkAfPick = function(t, i){
+    var f = t === 'r' ? A.recs[i] : A.list[i]; if(!f) return;
+    A.food = f; A.isRec = t === 'r'; A.qty = A.isRec ? 1 : (f.portion && f.portion !== 100 ? f.portion : 100);
+    drawDetail();
+  };
+  function vals(){ var f = A.food, k = A.isRec ? A.qty : A.qty / 100; return { kcal: f.kcal * k, pro: f.pro * k, cho: f.cho * k, fat: f.fat * k }; }
+  function drawDetail(){
+    var f = A.food, v = vals();
+    var di = (A.di != null) ? A.di : todayIdx();
+    var h = '<div class="grab"></div><div class="hd"><button onclick="' + (A.fromCibi ? 'tkAfClose()' : 'tkAfBack()') + '" style="font-weight:400;">' + (A.fromCibi ? 'Annulla' : '‹ Cerca') + '</button><span></span></div>'
+      + '<div class="af-name">' + esc(clean(f.n)) + '</div><div class="af-sub">' + (A.isRec ? fmt(f.kcal) + ' kcal a porzione' : fmt(f.kcal) + ' kcal per 100 g') + '</div>'
+      + '<div class="af-qty"><button aria-label="Meno" onclick="tkAfQty(-1)">−</button><input id="af-n" inputmode="decimal" value="' + String(A.qty).replace('.', ',') + '" oninput="tkAfQtyIn(this.value)"><span>' + (A.isRec ? (A.qty === 1 ? 'porzione' : 'porzioni') : 'g') + '</span><button aria-label="Più" onclick="tkAfQty(1)">+</button></div>'
+      + '<div class="af-prev" id="af-prev"><div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div></div>';
+    if(A.fromCibi) {
+      h += '<div class="af-hd2">Giorno</div><div class="af-chips">' + DAYS.map(function(_, i){ return '<button class="' + (i === di ? 'on' : '') + '" onclick="tkAfDay(' + i + ')">' + (i === todayIdx() ? 'Oggi' : DAYN[i].slice(0, 3)) + '</button>'; }).join('') + '</div>'
+        + '<div class="af-hd2">Pasto</div><div class="af-chips">' + activeKeys(di).map(function(k){ return '<button class="' + (k === A.mk ? 'on' : '') + '" onclick="tkAfMeal(\'' + k + '\')">' + esc(mealName(k)) + '</button>'; }).join('') + '</div>';
+    }
+    h += '<div class="af-go"><button class="btn btn-primary" onclick="tkAfAdd()">Aggiungi a ' + esc(mealName(A.mk).toLowerCase()) + '</button></div>'
+      + '<div class="ios-foot" style="text-align:center;">L’app sistema le altre quantità del giorno per restare nel tuo obiettivo.</div>';
+    setSheet(h);
+  }
+  function refreshPrev(){ var v = vals(), p = document.getElementById('af-prev'); if(p) p.innerHTML = '<div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div>'; }
+  window.tkAfQty = function(d){
+    var st = A.isRec ? 0.5 : (A.qty >= 100 ? 10 : 5);
+    A.qty = Math.max(A.isRec ? 0.5 : 5, Math.round((A.qty + d * st) * 10) / 10);
+    var i = document.getElementById('af-n'); if(i) i.value = String(A.qty).replace('.', ',');
+    var u = i && i.nextElementSibling; if(u && A.isRec) u.textContent = A.qty === 1 ? 'porzione' : 'porzioni';
+    refreshPrev();
+  };
+  window.tkAfQtyIn = function(v){ var n = parseFloat(String(v).replace(',', '.')); if(n > 0) { A.qty = n; refreshPrev(); } };
+  window.tkAfDay = function(i){ A.di = i; var ks = activeKeys(i); if(ks.indexOf(A.mk) < 0) A.mk = defaultMeal(i); drawDetail(); };
+  window.tkAfMeal = function(k){ A.mk = k; drawDetail(); };
+  window.tkAfBack = function(){ A.food = null; drawSearch(); };
+  window.tkAfClose = function(){ closeOnly(); A = null; };
+  window.tkAfAdd = function(){
+    var f = A.food; if(!f || !A.mk) return;
+    var di = (A.di != null) ? A.di : todayIdx(), dk = DAYS[di];
+    var item;
+    if(A.isRec) {
+      item = { n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, unit: 'porzione', portion: 100, cat: 'Ricette', _isRecipe: true, _recipeDbDiet: f._recipeDbDiet, _recipeDbSec: f._recipeDbSec, grams: Math.round(A.qty * 100) };
+    } else {
+      item = { id: f.id, n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, fiber: f.fiber || 0, cat: f.cat, unit: 'g', portion: 100, grams: Math.round(A.qty) };
+      if(f._custom) item._custom = true;
+    }
+    item.total = calcFoodMacros(item, item.grams); item._autoGen = false;
+    if(!APP.weekPlan) APP.weekPlan = {}; if(!APP.weekPlan[dk]) APP.weekPlan[dk] = {};
+    if(!APP.weekPlan[dk][A.mk]) APP.weekPlan[dk][A.mk] = [];
+    APP.weekPlan[dk][A.mk].push(item);
+    try { if(window.tkRebalanceDay) window.tkRebalanceDay(di); } catch(e) {}
+    saveState();
+    notify('Aggiunto a ' + mealName(A.mk).toLowerCase() + (di !== todayIdx() ? ' di ' + DAYN[di].toLowerCase() : ''));
+    var back = A.back; closeOnly(); A = null;
+    if(back) { try { back(); } catch(e) {} } else rerender();
+  };
+  window.tkAfCustom = function(){
+    setSheet('<div class="grab"></div><div class="hd"><button onclick="tkAfBack()" style="font-weight:400;">‹ Cerca</button><b>Alimento tuo</b><span style="width:50px"></span></div>'
+      + '<div class="ios-foot" style="padding-top:0;">Copia i valori dall’etichetta, quelli per 100 g.</div>'
+      + '<div class="af-form"><div><label for="cf2-n">Nome</label><input id="cf2-n" value="' + esc(A.q || '') + '" style="text-align:right"></div>'
+      + '<div><label for="cf2-k">Calorie (kcal)</label><input id="cf2-k" inputmode="decimal"></div>'
+      + '<div><label for="cf2-p">Proteine (g)</label><input id="cf2-p" inputmode="decimal"></div>'
+      + '<div><label for="cf2-c">Carboidrati (g)</label><input id="cf2-c" inputmode="decimal"></div>'
+      + '<div><label for="cf2-f">Grassi (g)</label><input id="cf2-f" inputmode="decimal"></div></div>'
+      + '<div class="af-go"><button class="btn btn-primary" onclick="tkAfSaveCustom()">Salva e continua</button></div>');
+  };
+  window.tkAfSaveCustom = function(){
+    var g = function(id){ return parseFloat(String((document.getElementById(id) || {}).value || '').replace(',', '.')); };
+    var n = ((document.getElementById('cf2-n') || {}).value || '').trim(), k = g('cf2-k'), p = g('cf2-p') || 0, c = g('cf2-c') || 0, f = g('cf2-f') || 0;
+    if(!n) { notify('Scrivi il nome'); return; }
+    if(!(k > 0 && k < 950)) { notify('Scrivi le calorie per 100 g (dall’etichetta)'); return; }
+    var food = { id: 'custom_' + Date.now(), n: n, cho: c, pro: p, fat: f, kcal: k, fiber: 0, unit: 'g', portion: 100, cat: 'I miei alimenti', _custom: true };
+    try { var cs = JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]'); cs.push(food); localStorage.setItem('tatanka_custom_foods', JSON.stringify(cs)); } catch(e) {}
+    A.food = food; A.isRec = false; A.qty = 100; drawDetail();
+  };
+  window.tkAddFood = function(dk, mk, preset, opts){
+    var di = dk ? DAYS.indexOf(dk) : (typeof APP.currentWeekDay === 'number' && currentTab === 'settimana' ? APP.currentWeekDay : todayIdx());
+    if(di < 0) di = todayIdx();
+    A = { dk: DAYS[di], di: di, mk: mk || defaultMeal(di), q: '', fromCibi: !mk, back: opts && opts.back };
+    if(preset) {
+      var rec = isRecipe(preset);
+      A.food = preset; A.isRec = rec;
+      A.qty = rec ? ((preset.grams > 10) ? Math.round(preset.grams / 10) / 10 : 1) : (preset._grams || (preset.portion && preset.portion !== 100 ? preset.portion : 100));
+      if(rec && !preset._recipeDbSec && preset._recipeDbSec !== undefined) {}
+      sheet(''); drawDetail();
+    } else { sheet(''); drawSearch(); }
+  };
+  // Tutti i punti dell'app che aggiungevano un alimento passano dalla finestra nuova
+  window.openAddFood = function(dk, mk){ tkAddFood(dk, mk); };
+  window._mapdOpen = function(food){
+    var f = Object.assign({}, food);
+    if(isRecipe(f) && f.grams === 1 && f.portion === 1) f.grams = 100;
+    tkAddFood(null, null, f, { back: function(){ /* resta su Cibi */ } });
+  };
+
+  // ═════════════ Aggiungi spuntino ═════════════
+  window.openAddSpuntino = function(dk, di){
+    var isT = !!APP.trainingDays[di], meals = (APP.weekPlan || {})[dk] || {};
+    var ks = getActiveMealKeys(isT, dk).filter(function(k){ return k.indexOf('extra_') !== 0; });
+    var rows = ks.map(function(k, i){
+      var has = !!meals['extra_after_' + k], nx = ks[i + 1];
+      return '<button class="ios-li"' + (has ? ' disabled style="opacity:.45"' : '') + ' onclick="tkSpuntino(\'' + dk + '\',' + di + ',\'' + k + '\')"><span class="tt">Dopo ' + esc(mealName(k).toLowerCase()) + '<small>' + (has ? 'C’è già uno spuntino qui' : (nx ? 'Tra ' + esc(mealName(k).toLowerCase()) + ' e ' + esc(mealName(nx).toLowerCase()) : 'A fine giornata')) + '</small></span>' + (has ? '' : CV) + '</button>';
+    }).join('');
+    sheet('<div class="grab"></div><div class="hd"><b>Aggiungi uno spuntino</b><button onclick="tkAfClose()">Annulla</button></div>'
+      + '<div class="ios-foot" style="padding-top:0;">Scegli quando. Le calorie del giorno restano le stesse: l’app riduce un po’ gli altri pasti.</div>'
+      + '<div class="ios-list">' + rows + '</div>');
+  };
+  window.tkSpuntino = function(dk, di, k){ closeOnly(); addSpuntinoAfter(dk, di, k); };
+
+  // ═════════════ Stampa la settimana ═════════════
+  window.tkPrint = function(){
+    var p = APP.profile || {}, plan = APP.weekPlan || {};
+    var t = new Date(), mon = new Date(t); mon.setDate(t.getDate() - todayIdx());
+    var days = DAYS.map(function(dk, i){
+      var isT = !!APP.trainingDays[i], meals = plan[dk] || {};
+      var ks = getActiveMealKeys(isT, dk).filter(function(k){ return (meals[k] || []).length; });
+      if(!ks.length) return '';
+      var tot = 0;
+      var body = ks.map(function(k){
+        return '<div class="ml">' + esc(mealName(k)) + '</div>' + meals[k].map(function(f){ var tt = getFoodTotal(f); tot += tt.kcal || 0; return '<div class="fd"><span>' + esc(clean(f.n)) + '</span><span>' + esc(getFoodQtyDisplay(f)) + '</span></div>'; }).join('');
+      }).join('');
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
+      return '<div class="day"><h2>' + DAYN[i] + ' ' + d.getDate() + '<span>' + (isT ? 'Allenamento · ' : '') + fmt(tot) + ' kcal</span></h2>' + body + '</div>';
+    }).join('');
+    var box = document.createElement('div'); box.id = 'tk-print';
+    box.innerHTML = '<div class="bar"><button class="c" onclick="tkPrintClose()">Chiudi</button><b>La tua settimana</b><button class="p" onclick="window.print()">Stampa</button></div>'
+      + '<div class="doc"><h1>Il piano di ' + esc(p.nome || '') + '</h1><div class="meta">Settimana dal ' + mon.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) + ' · TATANKA Nutrition Pro</div>'
+      + days + '<div class="foot">Piano indicativo per adulti in salute: non sostituisce il parere del medico o del dietista. Per salvarlo come file scegli “Salva come PDF” nella finestra di stampa.</div></div>';
+    tkPrintClose(); document.body.appendChild(box);
+  };
+  window.tkPrintClose = function(){ var b = document.getElementById('tk-print'); if(b) b.remove(); };
+  var _rs = window.renderSettimana;
+  window.renderSettimana = function(){
+    _rs.apply(this, arguments);
+    var b = document.querySelector('#pn-more [onclick*="modal-pdf"]'); if(b) b.setAttribute('onclick', 'tkPrint()');
+  };
+
+  // ═════════════ Installa l'app ═════════════
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; try { rerender(); } catch(x) {} });
+  window.addEventListener('appinstalled', function(){ deferred = null; try { localStorage.setItem('tatanka_install_no', 'done'); } catch(e) {} notify('App installata: la trovi tra le app del telefono'); rerender(); });
+  function standalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+  function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  window.tkInstallState = function(){ return { standalone: standalone(), ios: isIOS(), prompt: !!deferred }; };
+  window.tkInstall = function(){
+    if(deferred) { var d = deferred; deferred = null; d.prompt(); d.userChoice.then(function(c){ if(c && c.outcome === 'accepted') { try { localStorage.setItem('tatanka_install_no', 'done'); } catch(e) {} } rerender(); }); return; }
+    var SH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+    var steps = isIOS()
+      ? ['Apri questa pagina con <b>Safari</b>', 'Tocca il pulsante Condividi ' + SH + ' in basso', 'Scorri e tocca <b>Aggiungi alla schermata Home</b>', 'Tocca <b>Aggiungi</b>: l’icona TATANKA compare tra le tue app']
+      : ['Apri questa pagina con <b>Chrome</b>', 'Tocca il menu <b>⋮</b> in alto a destra', 'Tocca <b>Installa app</b> (o “Aggiungi a schermata Home”)', 'Conferma: l’icona TATANKA compare tra le tue app'];
+    sheet('<div class="grab"></div><div class="hd"><b>Installa TATANKA</b><button onclick="tkAfClose()">Fatto</button></div>'
+      + '<div class="ios-foot" style="padding-top:0;">Si apre a schermo intero come un’app, funziona anche senza internet e si aggiorna da sola.</div>'
+      + '<div class="tk-steps-ios">' + steps.map(function(s, i){ return '<div><i>' + (i + 1) + '</i><span>' + s + '</span></div>'; }).join('') + '</div>'
+      + '<div class="ios-foot">I tuoi dati restano su questo telefono anche nell’app installata.</div>');
+  };
+  window.tkInstallNo = function(){ try { localStorage.setItem('tatanka_install_no', String(Date.now())); } catch(e) {} rerender(); };
+
+  // ═════════════ Promemoria copia dei dati ═════════════
+  var _exp = window.exportProfile;
+  if(typeof _exp === 'function') window.exportProfile = function(){ var r = _exp.apply(this, arguments); try { localStorage.setItem('tatanka_last_backup', String(Date.now())); } catch(e) {} rerender(); return r; };
+  function backupDue(){
+    try {
+      if(!localStorage.getItem('tatanka_first_use')) localStorage.setItem('tatanka_first_use', String(Date.now()));
+      var first = +localStorage.getItem('tatanka_first_use'), last = +(localStorage.getItem('tatanka_last_backup') || 0), snooze = +(localStorage.getItem('tatanka_backup_snooze') || 0);
+      var now = Date.now(), day = 864e5;
+      if(snooze && now < snooze) return false;
+      if(!last) return now - first > 7 * day;
+      return now - last > 30 * day;
+    } catch(e) { return false; }
+  }
+  window.tkBackupLater = function(){ try { localStorage.setItem('tatanka_backup_snooze', String(Date.now() + 14 * 864e5)); } catch(e) {} rerender(); };
+
+  var _rd = window.renderDashboard;
+  window.renderDashboard = function(){
+    _rd.apply(this, arguments);
+    var el = document.getElementById('dashboard-content');
+    if(!el || !el.classList.contains('ios-today') || !APP.profile) return;
+    var hdr = el.querySelector('.ios-hdr'); if(!hdr) return;
+    var tourDone = false; try { tourDone = localStorage.getItem('tatanka_tour_done') === '1'; } catch(e) {}
+    if(!tourDone || document.getElementById('ios-hb-invite')) return;
+    var no = ''; try { no = localStorage.getItem('tatanka_install_no') || ''; } catch(e) {}
+    var hidden = no === 'done' || (no && Date.now() - (+no) < 21 * 864e5);
+    if(!standalone() && !hidden && !document.getElementById('tk-install-card')) {
+      hdr.insertAdjacentHTML('afterend', '<div class="tk-card-note" id="tk-install-card"><span class="ic" style="background:#d32f2f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="tx"><b>Installa l’app sul telefono</b>Si apre con un tocco, a schermo intero.</span><button class="go" onclick="tkInstall()">Installa</button><button class="x" aria-label="Chiudi" onclick="tkInstallNo()">×</button></div>');
+      return;
+    }
+    if(backupDue() && !document.getElementById('tk-backup-card')) {
+      hdr.insertAdjacentHTML('afterend', '<div class="tk-card-note" id="tk-backup-card"><span class="ic" style="background:#0a84ff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><span class="tx"><b>Salva una copia dei tuoi dati</b>Restano solo su questo telefono: con una copia non perdi niente.</span><button class="go" style="background:#0a84ff" onclick="exportProfile()">Salva</button><button class="x" aria-label="Più tardi" onclick="tkBackupLater()">×</button></div>');
+    }
+  };
+  // Io: riga "Installa l'app" se non è già installata
+  var _pv = window.renderProfiloView;
+  window.renderProfiloView = function(){
+    _pv.apply(this, arguments);
+    if(standalone()) return;
+    var el = document.getElementById('profilo-view-content'); if(!el || document.getElementById('io-install')) return;
+    var info = Array.prototype.find.call(el.querySelectorAll('.ios-sec'), function(s){ return s.textContent.trim() === 'Informazioni'; });
+    var list = info && info.nextElementSibling;
+    if(list) list.insertAdjacentHTML('afterbegin', '<button class="ios-li" id="io-install" onclick="tkInstall()"><span class="ios-ic" style="background:#d32f2f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="tt">Installa l’app<small>Sul telefono, come le altre app</small></span>' + CV + '</button>');
+  };
+})();
+</script>
+
+
+<!-- Scorciatoie dell'icona (tieni premuta l'icona: Oggi, Piano) -->
+<script>
+(function(){
+  var t = null; try { t = new URLSearchParams(location.search).get('tab'); } catch(e) {}
+  if(!t || ['dashboard','settimana'].indexOf(t) < 0) return;
+  var o = window.goToOnboarding;
+  if(typeof o !== 'function') return;
+  window.goToOnboarding = function(){
+    var r = o.apply(this, arguments);
+    var want = t; t = null;
+    if(want && APP && APP.profile && APP.profile.macros) setTimeout(function(){ try { showMainTab(want); } catch(e) {} }, 60);
+    return r;
   };
 })();
 </script>

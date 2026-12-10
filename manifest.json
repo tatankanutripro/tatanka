@@ -1,7 +1,7 @@
 {
   "name": "TATANKA Nutrition Pro",
   "short_name": "Tatanka",
-  "description": "Organizza alimentazione, macro e digiuno intermittente. Per adulti in salute: non sostituisce il medico o il dietista.",
+  "description": "Il tuo piano alimentare che parte da come mangi già: pasti di oggi, settimana, ricette passo passo. I dati restano sul tuo telefono. Per adulti in salute: non sostituisce il medico o il dietista.",
   "start_url": "/tatanka/",
   "scope": "/tatanka/",
   "display": "standalone",
@@ -27,8 +27,66 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon_maskable_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon_maskable_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "screenshots": [],
-  "shortcuts": []
+  "screenshots": [
+    {
+      "src": "screenshot_oggi.png",
+      "sizes": "975x2110",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Oggi: i pasti del giorno"
+    },
+    {
+      "src": "screenshot_piano.png",
+      "sizes": "975x2110",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Piano: la tua settimana"
+    },
+    {
+      "src": "screenshot_ricetta.png",
+      "sizes": "975x2110",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Ricette passo passo"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Oggi",
+      "short_name": "Oggi",
+      "url": "/tatanka/?tab=dashboard",
+      "icons": [
+        {
+          "src": "icon_192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Piano della settimana",
+      "short_name": "Piano",
+      "url": "/tatanka/?tab=settimana",
+      "icons": [
+        {
+          "src": "icon_192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "id": "/tatanka/"
 }

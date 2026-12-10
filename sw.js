@@ -5,13 +5,15 @@
 //  Icone e manifest: prima la copia salvata.
 // ═══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'tatanka-v3';
+const CACHE_NAME = 'tatanka-v4';
 const STATIC_ASSETS = [
   '/tatanka/',
   '/tatanka/index.html',
   '/tatanka/manifest.json',
   '/tatanka/icon_192.png',
   '/tatanka/icon_512.png',
+  '/tatanka/icon_maskable_192.png',
+  '/tatanka/icon_maskable_512.png',
 ];
 
 self.addEventListener('install', event => {
