@@ -24793,5 +24793,251 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 })();
 </script>
 
+
+<!-- ============================================================
+     GIORNATA SEMPRE IN TARGET (v2.5)
+     Dopo ogni modifica di un pasto (Cambia, togli, aggiungi, grammi,
+     spuntino, giorno di allenamento) l'app riadatta le quantità degli
+     alimenti proposti da lei, così il totale del giorno torna vicino
+     agli obiettivi. Quello che la persona sceglie o scrive a mano non
+     viene toccato, e nemmeno i pasti di oggi già segnati come mangiati.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+
+  function targetsFor(dayIdx){
+    var p = APP.profile; if(!p || !p.macros) return null;
+    var isT = !!(APP.trainingDays || [])[dayIdx];
+    var m = (typeof get52MacrosForDay === 'function') ? get52MacrosForDay(p.macros, dayIdx) : p.macros;
+    if(typeof isOmadActive === 'function' && isOmadActive()) return null; // OMAD: pasto unico, gestito a parte
+    return {
+      kcal: isT ? (m.kcalTraining || m.kcalActual) : m.kcalActual,
+      cho:  isT ? (m.choPlusTraining || m.cho) : m.cho,
+      pro:  m.pro, fat: m.fat
+    };
+  }
+  function hasHabits(p){
+    var a = p && p.abitudini; if(!a) return false;
+    return ['colazione','pranzo','cena','spuntino'].some(function(k){ return (a[k] || []).length; });
+  }
+  function isRecipe(f){ return !!f._isRecipe; }
+  function minG(f){ if(isRecipe(f)) return 50; return f._habit ? Math.max(3, f._gMin || 0) : Math.max(_minGramsFor(f), f._gMin || 0); }
+  function maxG(f){ if(isRecipe(f)) return 250; return Math.min(_maxGramsFor(f), f._gMax || 1e9); }
+  function per(f, m){ return (Number(f[m]) || 0) / 100; } // valore per grammo (ricette: per porzione/100)
+  function setG(f, g){ f.grams = Math.round(g); f.total = calcFoodMacros(f, f.grams); }
+
+  function dayFoods(dayIdx){
+    var dk = DAYS[dayIdx], meals = (APP.weekPlan || {})[dk] || {};
+    var isT = !!(APP.trainingDays || [])[dayIdx];
+    var keys = getActiveMealKeys(isT, dk);
+    var today = ((new Date().getDay() + 6) % 7) === dayIdx;
+    var eaten = {};
+    if(today && APP.dailyData && typeof getTodayKey === 'function') {
+      var dd = APP.dailyData[getTodayKey()]; eaten = (dd && dd.eaten) || {};
+    }
+    var all = [], levers = [];
+    keys.forEach(function(k){
+      (meals[k] || []).forEach(function(f){
+        if(!f) return;
+        all.push(f);
+        // leve: alimenti messi dall'app, con valori, in pasti non ancora mangiati
+        if(f._autoGen && !eaten[k] && Number(f.kcal) > 0 && f.grams > 0) levers.push(f);
+      });
+    });
+    return { dk: dk, meals: meals, keys: keys, all: all, levers: levers, eaten: eaten };
+  }
+  function sum(list){
+    return list.reduce(function(a, f){ var t = getFoodTotal(f); a.kcal += t.kcal; a.cho += t.cho; a.pro += t.pro; a.fat += t.fat; return a; }, {kcal:0,cho:0,pro:0,fat:0});
+  }
+
+  // Discesa per coordinate: cambia i grammi delle leve per avvicinare i quattro totali agli obiettivi,
+  // con una piccola penalità sui cambi grandi (il piano resta riconoscibile).
+  var W = { kcal: 1.6, pro: 1.6, cho: 1, fat: 1 }, M = ['kcal','pro','cho','fat'];
+  function fit(D, T){
+    var S = sum(D.all);
+    var start = new Map(); D.levers.forEach(function(f){ start.set(f, f.grams); });
+    // ogni porzione resta riconoscibile: da metà a poco meno del doppio di com'era
+    // frutta secca e semi messi dall'app (non abitudini) si possono anche togliere se i grassi sono troppi
+    var opt = function(f){ return !f._habit && !isRecipe(f) && (f.cat === 'Frutta secca' || /^semi /i.test(f.n || '')); };
+    var lo = function(f){ var g0 = start.get(f) || f.grams; if(opt(f)) return 0; return isRecipe(f) ? Math.max(50, g0 * 0.6) : Math.max(minG(f), Math.min(g0, g0 * 0.5)); };
+    var hi = function(f){ var g0 = start.get(f) || f.grams; return isRecipe(f) ? Math.min(250, g0 * 1.6) : Math.min(maxG(f), Math.max(g0, g0 * 1.8, g0 + 25)); };
+    for(var pass = 0; pass < 40; pass++) {
+      var moved = 0;
+      D.levers.forEach(function(f){
+        var num = 0, den = 0;
+        M.forEach(function(m){ var a = per(f, m), w = W[m] / (T[m] * T[m]); num += w * a * (T[m] - S[m]); den += w * a * a; });
+        var g0 = start.get(f) || 1, lam = 0.02 / (g0 * g0);
+        num -= lam * (f.grams - g0); den += lam;
+        if(den <= 0) return;
+        var g = Math.max(lo(f), Math.min(hi(f), f.grams + num / den));
+        if(Math.abs(g - f.grams) < 0.5) return;
+        var before = getFoodTotal(f); setG(f, g); var after = f.total;
+        M.forEach(function(m){ S[m] += (after[m] || 0) - (before[m] || 0); });
+        moved++;
+      });
+      if(!moved) break;
+    }
+    // via quello che è sceso sotto i 5 g (niente "2 g di mandorle")
+    D.keys.forEach(function(k){
+      var arr = D.meals[k]; if(!arr || D.eaten[k]) return;
+      for(var j = arr.length - 1; j >= 0; j--) {
+        var f = arr[j];
+        if(f && opt(f) && f._autoGen && f.grams < 5 && arr.length > 1 && D.levers.indexOf(f) >= 0) {
+          var t = getFoodTotal(f); M.forEach(function(m){ S[m] -= (t[m] || 0); });
+          arr.splice(j, 1);
+          if(D.all.indexOf(f) >= 0) D.all.splice(D.all.indexOf(f), 1);
+          D.levers.splice(D.levers.indexOf(f), 1);
+        }
+      }
+    });
+    return S;
+  }
+  function mainMeal(D, macro, T){
+    var main = D.keys.filter(function(k){ return (k === 'pranzo' || k === 'cena') && !D.eaten[k]; });
+    var pool = main.length ? main : D.keys.filter(function(k){ return !D.eaten[k]; });
+    if(!pool.length) return null;
+    var def = function(k){ return getMealShare(k, macro, D.keys) * T[macro] - sum(D.meals[k] || [])[macro]; };
+    return pool.reduce(function(a, k){ return def(k) > def(a) ? k : a; });
+  }
+  // Fonti proteiche semplici, dalla più magra; si alternano le prime tre per non ripetere sempre la stessa
+  var LEAN = [/^petto di pollo intero/, /^fesa di tacchino/, /^merluzzo \(crudo/, /^tonno.*(naturale|al vapore)/, /^seitan/, /^fiocchi di latte/, /^tofu al naturale/, /^lenticchie cotte/, /^ceci (cotti|lessati)/, /^uovo di gallina intero/];
+  var LEAN_SNACK = [/^skyr/, /^yogurt greco.*(0|magro)/, /^fiocchi di latte/, /^yogurt di soia(?!.*(frutta|cocco|vaniglia))/];
+  function leanProtein(dieta, all, seed, list){
+    var c = [];
+    (list || LEAN).forEach(function(re){ var b = _habitPick([re], dieta, all, 0, false); if(b && b[2] > 0 && b[4] > 0 && c.indexOf(b) < 0) c.push(b); });
+    if(!c.length) return null;
+    c.sort(function(a, b){ return (b[2] * 4 / b[4]) - (a[2] * 4 / a[4]); });
+    var top = c.slice(0, Math.min(3, c.length));
+    return top[Math.abs(seed || 0) % top.length];
+  }
+  function addFood(D, mk, b, grams, why, gMin, gMax){
+    var food = { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6], unit:'g', portion:100 };
+    var same = (D.meals[mk] || []).find(function(f){ return f.n === food.n && f._autoGen; });
+    if(same) { same._gMax = Math.max(same._gMax || 0, Math.min(_maxGramsFor(same), same.grams + grams)); setG(same, same._gMax); return; }
+    var it = Object.assign({}, food, { _autoGen:true, _side:true, _gMin:gMin, _gMax:gMax, _why:why });
+    setG(it, Math.max(gMin, Math.min(gMax, grams)));
+    if(!D.meals[mk]) D.meals[mk] = [];
+    D.meals[mk].push(it); D.all.push(it); D.levers.push(it);
+  }
+
+  window.tkRebalanceDay = function(dayIdx){
+    var T = targetsFor(dayIdx); if(!T || !T.kcal) return false;
+    var D = dayFoods(dayIdx); if(!D.levers.length) return false;
+    return balance(D, T, APP.profile, dayIdx);
+  };
+
+  // Anche il piano appena creato passa dallo stesso controllo
+  var _gen = window.generateMealPlanPrecise;
+  if(typeof _gen === 'function') window.generateMealPlanPrecise = function(profile, macros, dayIndex, isTraining, seed){
+    var meals = _gen.apply(this, arguments);
+    try {
+      if(!meals || !profile || !macros || (typeof isOmadActive === 'function' && isOmadActive())) return meals;
+      var m = get52MacrosForDay(macros, dayIndex);
+      var T = { kcal: isTraining ? (m.kcalTraining || m.kcalActual) : m.kcalActual,
+                cho: isTraining ? (m.choPlusTraining || m.cho) : m.cho, pro: m.pro, fat: m.fat };
+      if(!T.kcal) return meals;
+      var keys = Object.keys(meals), all = [], levers = [];
+      keys.forEach(function(k){ (meals[k] || []).forEach(function(f){ if(!f) return; all.push(f); if(f._autoGen && Number(f.kcal) > 0 && f.grams > 0) levers.push(f); }); });
+      if(levers.length) balance({ meals: meals, keys: keys, all: all, levers: levers, eaten: {} }, T, profile, dayIndex || 0);
+    } catch(e) {}
+    return meals;
+  };
+
+  function balance(D, T, p, dayIdx){
+    var dieta = p.dieta || 'onnivoro', all = p.allergie || 'nessuna', hab = hasHabits(p);
+    var snap = JSON.stringify(D.levers.map(function(f){ return f.grams; }));
+    var S = fit(D, T);
+    // Mancano proteine: aggiunge una fonte proteica semplice al pasto principale
+    for(var i = 0; i < 3; i++) {
+      var gap = T.pro - S.pro; if(gap <= T.pro * (hab ? 0.12 : 0.06)) break;
+      var mk = null, b = null;
+      if(i < 2) { mk = mainMeal(D, 'pro', T); b = leanProtein(dieta, all, dayIdx + i); }
+      // terzo tentativo: uno yogurt proteico o simili in colazione o spuntino
+      if(!mk || !b) {
+        var sn = D.keys.filter(function(k){ return k !== 'pranzo' && k !== 'cena' && !D.eaten[k]; });
+        mk = sn.length ? sn[0] : null; b = leanProtein(dieta, all, dayIdx, LEAN_SNACK);
+        if(D.keys.indexOf('spuntino_pomeriggio') >= 0 && !D.eaten.spuntino_pomeriggio) mk = 'spuntino_pomeriggio';
+      }
+      if(!mk || !b) break;
+      addFood(D, mk, b, gap / (b[2] / 100), 'Aggiunto per le proteine', i < 2 ? 60 : 100, i < 2 ? 200 : 250);
+      S = fit(D, T);
+    }
+    // Mancano grassi: un filo d'olio
+    var gapF = T.fat - S.fat;
+    if(gapF > T.fat * 0.10) {
+      var mkF = mainMeal(D, 'fat', T), o = _habitPick([/^olio extravergine/], dieta, all, 0, false);
+      if(mkF && o && o[3] > 0) { addFood(D, mkF, o, Math.max(5, gapF / (o[3] / 100)), 'Aggiunto per bilanciare la giornata', 5, 30); S = fit(D, T); }
+    }
+    // Mancano calorie: un po' di pane
+    var gapK = T.kcal - S.kcal;
+    if(gapK > T.kcal * 0.06) {
+      var mkK = mainMeal(D, 'kcal', T), pb = _habitPick([/^pane integrale \(100/, /^pane di grano tenero/, /^gallette di riso/], dieta, all, 0, false);
+      if(mkK && pb && pb[4] > 0) { addFood(D, mkK, pb, gapK / (pb[4] / 100), 'Aggiunto per arrivare alle calorie', 30, 150); S = fit(D, T); }
+    }
+    return JSON.stringify(D.levers.map(function(f){ return f.grams; })) !== snap;
+  }
+
+  var _ccm = window.calcConsumedMacros;
+  window.calcConsumedMacros = function(meals){
+    var i = DAYS.findIndex(function(dk){ return APP.weekPlan && APP.weekPlan[dk] === meals; });
+    if(i < 0 || !meals) return _ccm(meals);
+    var keys = getActiveMealKeys(!!(APP.trainingDays || [])[i], DAYS[i]), only = {};
+    keys.forEach(function(k){ if(meals[k]) only[k] = meals[k]; });
+    return _ccm(only);
+  };
+
+  // Giorno di allenamento ↔ riposo: il piano si adatta da solo, senza avvisi da gestire
+  var _ttd = window.toggleTrainingDay;
+  window.toggleTrainingDay = function(idx, val){
+    var was = !!APP.trainingDays[idx], dk = DAYS[idx];
+    if(was && !val && APP.weekPlan && APP.weekPlan[dk]) {
+      APP.trainingDays[idx] = false;
+      delete APP.weekPlan[dk].pre_workout; delete APP.weekPlan[dk].post_workout;
+      window.tkRebalanceDay(idx);
+      saveState();
+      notify('Giorno di riposo: menù aggiornato');
+      if(typeof renderSettimana === 'function' && currentTab === 'settimana') renderSettimana(); else rerender();
+      return;
+    }
+    return _ttd.apply(this, arguments);
+  };
+
+  function rerender(){
+    try {
+      if(typeof currentTab === 'undefined') return;
+      if(currentTab === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+      else if(currentTab === 'settimana' && typeof renderSettimana === 'function') renderSettimana();
+    } catch(e) {}
+  }
+  function snapDays(){ return DAYS.map(function(dk){ try { return JSON.stringify((APP.weekPlan || {})[dk] || {}); } catch(e) { return ''; } }); }
+
+  // Dopo la funzione originale: ribilancia i giorni che sono cambiati
+  function wrap(name, alwaysDay){
+    var orig = window[name]; if(typeof orig !== 'function' || orig._tkWrapped) return;
+    var w = function(){
+      var before = snapDays();
+      var res = orig.apply(this, arguments);
+      var args = arguments;
+      var after = snapDays(), changed = false;
+      DAYS.forEach(function(dk, i){
+        var force = alwaysDay && alwaysDay(args) === i;
+        if((before[i] !== after[i] || force) && window.tkRebalanceDay(i)) changed = true;
+      });
+      if(changed) { saveState(); rerender(); }
+      return res;
+    };
+    w._tkWrapped = true;
+    window[name] = w;
+  }
+  ['regenMealSection','removeFood','updateFoodGrams','updateFoodGramsSettimana','addSpuntinoAfter',
+   'removeExtraSpuntino','addFoodToMeal','addFoodFromBrowse','addFoodFromDatabasePage','addRecipeFromDatabase',
+   'addRicettaFromBrowse','_addRicettaBrowseToPasto','_addRicettaByKey','_addCurrentDbRecipeToPasto','_addRicettaDbToDiary'
+  ].forEach(function(n){ wrap(n); });
+
+})();
+</script>
+
 </body>
 </html>
