@@ -24717,5 +24717,81 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 })();
 </script>
 
+
+<!-- ============================================================
+     ALLENATI CON ME (v2.4): collegamenti ai canali di Mario.
+     Nessun prezzo e nessun acquisto dentro l'app (regole Google Play).
+     ============================================================ -->
+<style>
+.tk-coach { margin: 0 16px; background: var(--ios-card, #fff); border-radius: 16px; overflow: hidden; }
+.tk-coach .hd { display: flex; gap: 12px; align-items: center; padding: 14px 16px 12px; }
+.tk-coach .hd img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #1c1c1e; flex-shrink: 0; }
+.tk-coach .hd b { display: block; font-size: 17px; color: var(--ios-label, #1c1c1e); }
+.tk-coach .hd span { font-size: 13px; color: var(--ios-label2, #6e6e73); line-height: 1.35; }
+.tk-coach a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-decoration: none; color: var(--ios-label, #1c1c1e); border-top: .5px solid var(--ios-sep, rgba(60,60,67,0.16)); font-size: 16px; }
+.tk-coach a .ic { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+.tk-coach a .tt { flex: 1; }
+.tk-coach a small { display: block; font-size: 13px; color: var(--ios-label2, #6e6e73); }
+.tk-coach a .cv { color: var(--ios-label3, #c7c7cc); }
+</style>
+<script>
+(function(){
+  'use strict';
+  // Indirizzi dei canali di Mario. Una riga senza indirizzo non viene mostrata.
+  var TATANKA_LINKS = {
+    youtube:  'https://www.youtube.com/@TATANKAMotivationalTrainer',
+    whatsapp: ''   // link del canale WhatsApp (es. https://whatsapp.com/channel/...)
+  };
+  window.TATANKA_LINKS = TATANKA_LINKS;
+
+  var CV = '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>';
+  var YT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 15.5v-7l6 3.5z"/></svg>';
+  var WA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 2 2 3.8 4 4.4l1-1.2 2 .9-.4 1.6c-3.4.4-7.1-3.2-6.8-6.6L10.4 8l.9 2z" stroke-width="1.6"/></svg>';
+
+  function logoSrc(){
+    var im = document.querySelector('img.tatanka-logo-img');
+    return (im && im.getAttribute('src')) || (typeof TATANKA_LOGO_SRC !== 'undefined' ? TATANKA_LOGO_SRC : '');
+  }
+  function row(url, color, icon, title, sub){
+    if(!url) return '';
+    return '<a href="' + url + '" target="_blank" rel="noopener"><span class="ic" style="background:' + color + '">' + icon + '</span>'
+      + '<span class="tt">' + title + '<small>' + sub + '</small></span>' + CV + '</a>';
+  }
+  function card(){
+    var rows = row(TATANKA_LINKS.youtube, '#ff0000', YT, 'Video degli esercizi', 'Tecnica spiegata passo passo su YouTube')
+             + row(TATANKA_LINKS.whatsapp, '#25d366', WA, 'Canale WhatsApp', 'Schede gratuite e novità');
+    if(!rows) return '';
+    return '<div class="tk-coach"><div class="hd"><img src="' + logoSrc() + '" alt="">'
+      + '<div><b>Allenati con me</b><span>Sono Mario, personal trainer. Qui trovi i miei video e le schede di allenamento.</span></div></div>'
+      + rows + '</div>';
+  }
+  window.tkCoachCard = card;
+
+  // In Oggi, dopo "Strumenti"
+  var _rd = window.renderDashboard;
+  window.renderDashboard = function(){
+    _rd.apply(this, arguments);
+    var el = document.getElementById('dashboard-content');
+    if(!el || !el.classList.contains('ios-today') || document.getElementById('tk-coach-oggi')) return;
+    var secs = el.querySelectorAll('.ios-sec'), goal = null;
+    secs.forEach(function(s){ if(s.textContent.trim() === 'Obiettivo') goal = s; });
+    var html = card(); if(!html) return;
+    var wrap = '<div id="tk-coach-oggi"><div class="ios-sec">Allenamento</div>' + html + '</div>';
+    if(goal) goal.insertAdjacentHTML('beforebegin', wrap); else el.insertAdjacentHTML('beforeend', wrap);
+  };
+
+  // In Io, prima di "Informazioni"
+  var _pv = window.renderProfiloView;
+  window.renderProfiloView = function(){
+    _pv.apply(this, arguments);
+    var el = document.getElementById('profilo-view-content'); if(!el) return;
+    var info = null;
+    el.querySelectorAll('.ios-sec').forEach(function(s){ if(s.textContent.trim() === 'Informazioni') info = s; });
+    var html = card(); if(!html || !info) return;
+    info.insertAdjacentHTML('beforebegin', '<div class="ios-sec">Allenamento</div>' + html);
+  };
+})();
+</script>
+
 </body>
 </html>
