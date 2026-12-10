@@ -25039,5 +25039,838 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 })();
 </script>
 
+
+<!-- ============================================================
+     CHIAREZZA (v2.6)
+     - Io: tutti i dati modificabili (nome, età, altezza, massa grassa,
+       allenamenti, alimentazione, allergie, pasti) senza ricominciare.
+     - Piano: pagina semplice come Oggi, con Cambia e Modifica per ogni pasto.
+     - Oggi: azioni anche nei pasti aperti e due righe di spiegazione.
+     - Modifica pasto: quantità + e -, togli, aggiungi.
+     - Ricette: porzione del piano, passaggi chiari e "Cucina passo passo"
+       a tutto schermo con voce e timer.
+     - Guida: visita guidata sulla vera app (con voce), sempre aggiornata.
+     - Primo ingresso: "Ti mostro come funziona" su Oggi e Piano.
+     ============================================================ -->
+<style>
+.tk-sheet-bg { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.tk-sheet { background: var(--ios-bg, #f2f2f7); width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 8px 0 28px; }
+.tk-sheet .grab { width: 38px; height: 5px; border-radius: 3px; background: rgba(60,60,67,.3); margin: 4px auto 6px; }
+.tk-sheet .hd { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 10px; }
+.tk-sheet .hd b { font-size: 20px; letter-spacing: -.3px; color: var(--ios-label, #1c1c1e); }
+.tk-sheet .hd button { background: none; border: none; color: var(--ios-accent, #d32f2f); font-size: 17px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+.tk-ed { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-top: .5px solid var(--ios-sep, rgba(60,60,67,.16)); }
+.tk-ed:first-child { border-top: none; }
+.tk-ed .nm { flex: 1; min-width: 0; font-size: 16px; color: var(--ios-label, #1c1c1e); }
+.tk-ed .nm small { display: block; font-size: 13px; color: var(--ios-label2, #6e6e73); margin-top: 2px; }
+.tk-step { display: flex; align-items: center; background: rgba(118,118,128,.12); border-radius: 9px; }
+.tk-step button { width: 34px; height: 32px; border: none; background: none; font-size: 20px; color: var(--ios-label, #1c1c1e); cursor: pointer; }
+.tk-step span { min-width: 62px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ios-label, #1c1c1e); }
+.tk-del { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255,59,48,.12); color: #ff3b30; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+.tk-acts { display: flex; gap: 8px; padding: 10px 16px 0; }
+.tk-acts button { flex: 1; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: var(--ios-card, #fff); color: var(--ios-accent, #d32f2f); }
+.tk-acts button.pri { background: var(--ios-accent, #d32f2f); color: #fff; }
+.tk-mini { display: flex; gap: 8px; padding: 4px 16px 12px 52px; }
+.tk-mini button { border: none; border-radius: 99px; padding: 7px 14px; font-size: 14px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); display: inline-flex; align-items: center; gap: 6px; }
+
+/* Piano */
+.pn-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 12px 0; }
+.pn-day { border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; font-family: var(--font-body); color: var(--ios-label2, #6e6e73); }
+.pn-day .w { font-size: 12px; }
+.pn-day .d { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: var(--ios-label, #1c1c1e); }
+.pn-day.today .d { color: var(--ios-accent, #d32f2f); }
+.pn-day.on .d { background: var(--ios-label, #1c1c1e); color: var(--ios-bg, #fff); }
+.pn-day.on.today .d { background: var(--ios-accent, #d32f2f); color: #fff; }
+.pn-day i { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.pn-day.tr i { background: var(--ios-accent, #d32f2f); }
+.pn-sum { margin: 14px 16px 0; background: var(--ios-card, #fff); border-radius: 16px; padding: 14px 16px; }
+.pn-sum .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pn-sum .top b { font-size: 20px; letter-spacing: -.3px; color: var(--ios-label, #1c1c1e); }
+.pn-sum .top span { font-size: 15px; color: var(--ios-label2, #6e6e73); font-variant-numeric: tabular-nums; }
+.pn-st { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin-top: 4px; }
+.pn-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.pn-bars .l { font-size: 12px; color: var(--ios-label2, #6e6e73); }
+.pn-bars .v { font-size: 14px; font-weight: 600; color: var(--ios-label, #1c1c1e); font-variant-numeric: tabular-nums; margin: 2px 0 5px; }
+.pn-bars .b { height: 5px; border-radius: 3px; background: rgba(118,118,128,.14); overflow: hidden; }
+.pn-bars .b i { display: block; height: 100%; border-radius: 3px; }
+.pn-train { margin: 12px 16px 0; background: var(--ios-card, #fff); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.pn-train .tt { flex: 1; font-size: 16px; color: var(--ios-label, #1c1c1e); }
+.pn-train .tt small { display: block; font-size: 13px; color: var(--ios-label2, #6e6e73); margin-top: 2px; }
+.tk-sw { position: relative; width: 51px; height: 31px; flex-shrink: 0; }
+.tk-sw input { opacity: 0; width: 0; height: 0; }
+.tk-sw span { position: absolute; inset: 0; background: rgba(120,120,128,.32); border-radius: 31px; transition: .2s; cursor: pointer; }
+.tk-sw span::before { content: ''; position: absolute; width: 27px; height: 27px; left: 2px; top: 2px; background: #fff; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: .2s; }
+.tk-sw input:checked + span { background: #34c759; }
+.tk-sw input:checked + span::before { transform: translateX(20px); }
+.pn-meal { margin: 12px 16px 0; background: var(--ios-card, #fff); border-radius: 16px; padding: 12px 0 4px; }
+.pn-meal .mh { display: flex; align-items: baseline; justify-content: space-between; padding: 0 16px 4px; }
+.pn-meal .mh b { font-size: 17px; color: var(--ios-label, #1c1c1e); }
+.pn-meal .mh span { font-size: 14px; color: var(--ios-label2, #6e6e73); font-variant-numeric: tabular-nums; }
+.pn-meal .ios-food { padding-left: 16px; padding-right: 16px; }
+.pn-meal .pn-btns { display: flex; gap: 8px; padding: 8px 16px 10px; }
+.pn-meal .pn-btns button { flex: 1; border: none; border-radius: 10px; padding: 9px; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.pn-intro { font-size: 14px; color: var(--ios-label2, #6e6e73); padding: 6px 20px 0; line-height: 1.4; }
+
+/* Io: modulo dati */
+.tk-form { margin: 0 16px; background: var(--ios-card, #fff); border-radius: 12px; overflow: hidden; }
+.tk-fr { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 46px; border-top: .5px solid var(--ios-sep, rgba(60,60,67,.16)); }
+.tk-fr:first-child { border-top: none; }
+.tk-fr label { flex: 1; font-size: 16px; color: var(--ios-label, #1c1c1e); }
+.tk-fr input, .tk-fr select { border: none; background: transparent; font-size: 16px; text-align: right; color: var(--ios-label2, #6e6e73); font-family: var(--font-body); max-width: 55%; }
+.tk-fr input:focus, .tk-fr select:focus { outline: none; color: var(--ios-label, #1c1c1e); }
+.tk-seg { display: flex; background: rgba(118,118,128,.12); border-radius: 9px; padding: 2px; gap: 2px; }
+.tk-seg button { border: none; background: none; padding: 6px 10px; border-radius: 7px; font-size: 14px; font-family: var(--font-body); color: var(--ios-label, #1c1c1e); cursor: pointer; }
+.tk-seg button.on { background: var(--ios-card, #fff); box-shadow: 0 1px 3px rgba(0,0,0,.15); font-weight: 600; }
+
+/* Ricetta: cucina passo passo */
+.rc-cookbtn { margin: 0 16px; width: calc(100% - 32px); border: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 600; background: var(--ios-label, #1c1c1e); color: var(--ios-bg, #fff); cursor: pointer; font-family: var(--font-body); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.rc-timer { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; border: none; border-radius: 99px; padding: 4px 10px; font-size: 13px; font-weight: 600; background: rgba(255,149,0,.15); color: #c76a00; cursor: pointer; font-family: var(--font-body); }
+#tk-cook { position: fixed; inset: 0; z-index: 3500; background: #111; color: #fff; display: flex; flex-direction: column; }
+#tk-cook .top { display: flex; align-items: center; justify-content: space-between; padding: max(14px, env(safe-area-inset-top)) 16px 8px; }
+#tk-cook .top button { background: rgba(255,255,255,.14); border: none; color: #fff; border-radius: 99px; padding: 8px 14px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font-body); display: inline-flex; align-items: center; gap: 6px; }
+#tk-cook .top button.on { background: #fff; color: #111; }
+#tk-cook .prog { display: flex; gap: 4px; padding: 0 16px; }
+#tk-cook .prog i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); }
+#tk-cook .prog i.on { background: #fff; }
+#tk-cook .body { flex: 1; overflow-y: auto; padding: 24px 22px; display: flex; flex-direction: column; justify-content: center; }
+#tk-cook .lbl { font-size: 15px; color: rgba(255,255,255,.6); margin-bottom: 10px; }
+#tk-cook .txt { font-size: 27px; line-height: 1.35; font-weight: 600; letter-spacing: -.3px; }
+#tk-cook .ings { margin-top: 18px; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.85); }
+#tk-cook .tmr { margin-top: 22px; align-self: flex-start; border: none; border-radius: 16px; padding: 14px 20px; font-size: 20px; font-weight: 700; background: #ff9f0a; color: #111; cursor: pointer; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+#tk-cook .tmr.run { background: #fff; }
+#tk-cook .tmr.end { background: #34c759; }
+#tk-cook .nav { display: flex; gap: 10px; padding: 12px 16px max(18px, env(safe-area-inset-bottom)); }
+#tk-cook .nav button { flex: 1; border: none; border-radius: 16px; padding: 18px; font-size: 18px; font-weight: 700; cursor: pointer; font-family: var(--font-body); }
+#tk-cook .nav .b { background: rgba(255,255,255,.14); color: #fff; }
+#tk-cook .nav .f { background: #d32f2f; color: #fff; }
+
+/* Guida dal vivo */
+#tk-gblock { position: fixed; inset: 0; z-index: 4000; }
+#tk-gspot { position: fixed; z-index: 4001; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); pointer-events: none; transition: all .3s ease; }
+#tk-gbub { position: fixed; z-index: 4002; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; background: var(--ios-card, #fff); border-radius: 18px; padding: 16px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+#tk-gbub .ct { font-size: 12px; font-weight: 600; color: var(--ios-label2, #6e6e73); text-transform: uppercase; letter-spacing: .3px; }
+#tk-gbub h3 { font-size: 19px; margin: 4px 0 6px; letter-spacing: -.3px; color: var(--ios-label, #1c1c1e); }
+#tk-gbub p { font-size: 15px; line-height: 1.45; color: var(--ios-label, #1c1c1e); margin: 0; }
+#tk-gbub .row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+#tk-gbub .row .sp { flex: 1; }
+#tk-gbub button { border: none; border-radius: 99px; padding: 9px 16px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+#tk-gbub .x { background: none; color: var(--ios-label2, #6e6e73); padding: 9px 6px; }
+#tk-gbub .v { background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); padding: 8px 12px; display: inline-flex; align-items: center; gap: 5px; }
+#tk-gbub .v.on { background: #0a84ff; color: #fff; }
+#tk-gbub .b { background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); }
+#tk-gbub .f { background: var(--ios-accent, #d32f2f); color: #fff; }
+.gd-hero { margin: 8px 16px 0; background: var(--ios-card, #fff); border-radius: 16px; padding: 16px; font-size: 15px; line-height: 1.45; color: var(--ios-label, #1c1c1e); }
+.gd-hero b { display: block; font-size: 18px; margin-bottom: 4px; }
+</style>
+
+<script>
+(function(){
+  'use strict';
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+  var DAYN = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function jsq(s){ return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  function fmt(n){ return Math.round(n || 0).toLocaleString('it-IT'); }
+  function mealName(k){ return String(getMealLabel(k) || k).replace(/^[^A-Za-zÀ-ÿ]+/, '').replace(/ · OMAD$/, ''); }
+  function sumFoods(foods){ return (foods || []).reduce(function(a, f){ var t = getFoodTotal(f); a.kcal += t.kcal; a.cho += t.cho; a.pro += t.pro; a.fat += t.fat; return a; }, {kcal:0,cho:0,pro:0,fat:0}); }
+  function todayIdx(){ return (new Date().getDay() + 6) % 7; }
+  function rerender(){ try { if(currentTab === 'dashboard') renderDashboard(); else if(currentTab === 'settimana') renderSettimana(); } catch(e) {} }
+  var IC = {
+    swap: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>',
+    edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    spk: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+    tmr: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>',
+    chef: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.9V20h12v-6.1A4.5 4.5 0 0 0 17 5a5 5 0 0 0-10 0 4.5 4.5 0 0 0-1 8.9zM6 17h12"/></svg>'
+  };
+
+  // ═════════════ Voce (italiano) ═════════════
+  var Voice = {
+    say: function(text, onEnd){
+      try {
+        var s = window.speechSynthesis; if(!s) { if(onEnd) onEnd(); return; }
+        s.cancel();
+        var u = new SpeechSynthesisUtterance(String(text).replace(/\s*\([^)]*\)/g, function(m){ return /\d/.test(m) ? m.replace(/[()]/g, ' ') : m; }));
+        u.lang = 'it-IT'; u.rate = 1;
+        var v = (s.getVoices() || []).filter(function(x){ return /^it/i.test(x.lang); })[0]; if(v) u.voice = v;
+        u.onend = function(){ if(onEnd) onEnd(); };
+        s.speak(u);
+      } catch(e) { if(onEnd) onEnd(); }
+    },
+    stop: function(){ try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e) {} }
+  };
+
+  // ═════════════ Foglio in basso ═════════════
+  function sheet(html){
+    closeSheet();
+    var bg = document.createElement('div'); bg.className = 'tk-sheet-bg'; bg.id = 'tk-sheet';
+    bg.innerHTML = '<div class="tk-sheet" role="dialog" aria-modal="true">' + html + '</div>';
+    bg.addEventListener('click', function(e){ if(e.target === bg) closeSheet(); });
+    document.body.appendChild(bg);
+    return bg.firstChild;
+  }
+  function closeSheet(){ var o = document.getElementById('tk-sheet'); if(o) o.remove(); }
+  window.tkCloseSheet = function(){ closeSheet(); rerender(); };
+
+  // ═════════════ Modifica un pasto ═════════════
+  function stepOf(f){ return f._isRecipe ? 10 : (f.grams >= 100 ? 10 : 5); }
+  function drawEdit(dk, mk){
+    var foods = ((APP.weekPlan || {})[dk] || {})[mk] || [];
+    var s = sumFoods(foods);
+    var h = '<div class="grab"></div><div class="hd"><b>' + esc(mealName(mk)) + ' · ' + fmt(s.kcal) + ' kcal</b><button onclick="tkCloseSheet()">Fatto</button></div>'
+      + '<div class="ios-list">';
+    if(!foods.length) h += '<div class="tk-ed"><div class="nm" style="color:var(--ios-label2)">Nessun alimento in questo pasto</div></div>';
+    foods.forEach(function(f, i){
+      var t = getFoodTotal(f);
+      h += '<div class="tk-ed"><div class="nm">' + esc(String(f.n || 'Alimento').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '')) + '<small>' + fmt(t.kcal) + ' kcal</small></div>'
+        + '<div class="tk-step"><button aria-label="Meno" onclick="tkEdQty(\'' + dk + '\',\'' + mk + '\',' + i + ',-1)">−</button><span>' + esc(getFoodQtyDisplay(f)) + '</span><button aria-label="Più" onclick="tkEdQty(\'' + dk + '\',\'' + mk + '\',' + i + ',1)">+</button></div>'
+        + '<button class="tk-del" aria-label="Togli" onclick="tkEdDel(\'' + dk + '\',\'' + mk + '\',' + i + ')">×</button></div>';
+    });
+    h += '</div><div class="ios-foot">Le quantità che cambi tu restano come le scegli. L’app sistema le altre per tenere la giornata in linea con il tuo obiettivo.</div>'
+      + '<div class="tk-acts"><button onclick="tkEdAdd(\'' + dk + '\',\'' + mk + '\')">+ Aggiungi alimento</button><button onclick="tkEdSwap(\'' + dk + '\',\'' + mk + '\')">' + IC.swap + ' Cambia pasto</button></div>';
+    var el = document.querySelector('#tk-sheet .tk-sheet');
+    if(el) el.innerHTML = h; else sheet(h);
+  }
+  window.tkEditMeal = function(dk, mk){ drawEdit(dk, mk); };
+  window.tkEdQty = function(dk, mk, i, dir){
+    var f = (((APP.weekPlan || {})[dk] || {})[mk] || [])[i]; if(!f) return;
+    var g = Math.max(f._isRecipe ? 20 : 5, (f.grams || 0) + dir * stepOf(f));
+    updateFoodGrams(dk, mk, i, g); drawEdit(dk, mk);
+  };
+  window.tkEdDel = function(dk, mk, i){ removeFood(dk, mk, i); drawEdit(dk, mk); };
+  window.tkEdSwap = function(dk, mk){ regenMealSection(dk, mk); drawEdit(dk, mk); };
+  window.tkEdAdd = function(dk, mk){ closeSheet(); openAddFood(dk, mk); };
+
+  // ═════════════ Oggi: azioni nei pasti aperti + spiegazioni ═════════════
+  var _rd = window.renderDashboard;
+  window.renderDashboard = function(){
+    _rd.apply(this, arguments);
+    var el = document.getElementById('dashboard-content');
+    if(!el || !el.classList.contains('ios-today')) return;
+    var dk = DAYS[todayIdx()];
+    el.querySelectorAll('.ios-foods').forEach(function(box){
+      var row = box.previousElementSibling, m = row && (row.getAttribute('onclick') || '').match(/iosToggleOpen\('([^']+)'\)/);
+      if(!m || box.querySelector('.tk-mini')) return;
+      box.insertAdjacentHTML('beforeend', '<div class="tk-mini"><button onclick="regenMealSection(\'' + dk + '\',\'' + m[1] + '\')">' + IC.swap + ' Cambia</button><button onclick="tkEditMeal(\'' + dk + '\',\'' + m[1] + '\')">' + IC.edit + ' Modifica</button></div>');
+    });
+    var alt = el.querySelector('.ios-alt');
+    if(alt && !alt.querySelector('.tk-ed-l')) {
+      var nb = (alt.previousElementSibling && alt.previousElementSibling.querySelector('[onclick^="iosToggleEaten"]'));
+      var nk = nb && (nb.getAttribute('onclick').match(/iosToggleEaten\('([^']+)'\)/) || [])[1];
+      if(nk) alt.insertAdjacentHTML('beforeend', '<span style="color:var(--ios-label3,#c7c7cc)"> · </span><button class="tk-ed-l" onclick="tkEditMeal(\'' + dk + '\',\'' + nk + '\')">Modifica quantità</button>');
+    }
+    el.querySelectorAll('.ios-sec').forEach(function(s){
+      var t = s.childNodes[0] && s.childNodes[0].textContent;
+      if(t === 'Pasti di oggi' && !el.querySelector('.tk-hint-pasti')) {
+        var a = s.querySelector('a'); if(a) a.textContent = 'Settimana';
+        var card = s.nextElementSibling;
+        if(card) card.insertAdjacentHTML('afterend', '<div class="ios-foot tk-hint-pasti">Tocca il cerchio quando hai mangiato. Tocca un pasto per vedere cosa c’è, cambiarlo o modificarlo.</div>');
+      }
+    });
+    // primo ingresso: al posto delle tre schede, la visita guidata su Oggi e Piano
+    var old = document.getElementById('tk-tour');
+    if(old && !old.getAttribute('data-v26')) {
+      old.setAttribute('data-v26', '1');
+      old.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Benvenuto">'
+        + '<div class="ic" style="background:#d32f2f"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></div>'
+        + '<h2>Il tuo piano è pronto</h2><p>Ti mostro come funziona in un minuto: cosa trovi in Oggi e come leggere il Piano della settimana.</p>'
+        + '<div class="row"><button class="skip" onclick="tkTour(\'end\')">Più tardi</button><button class="go" onclick="tkTour(\'end\');tkGuide(\'primi\',true)">Mostrami</button></div></div>';
+    }
+  };
+
+  // ═════════════ Piano: pagina semplice ═════════════
+  function foodLine(f, dk, mk){
+    var t = getFoodTotal(f), name = esc(String(f.n || f.name || 'Alimento'));
+    var nameHtml = name;
+    if(f._isRecipe) nameHtml = '<a class="rec" href="javascript:void(0)" onclick="openRecipeFromMeal(\'' + jsq(f.n) + '\',\'' + jsq(f._recipeId || '') + '\',' + ((f.grams || 100) / 100) + ',\'' + jsq(f._recipeDbDiet || '') + '\',\'' + jsq(f._recipeDbSec || '') + '\',' + (t.kcal || 0) + ',' + (t.cho || 0) + ',' + (t.pro || 0) + ',' + (t.fat || 0) + ')">' + name + '</a>';
+    return '<div class="ios-food"><span>' + nameHtml + (f._why ? '<small class="why">' + esc(f._why) + '</small>' : '') + '</span><span class="q">' + esc(getFoodQtyDisplay(f)) + ' · ' + fmt(t.kcal) + ' kcal</span></div>';
+  }
+  window.selectWeekDay = function(i){ APP.currentWeekDay = i; renderSettimana(); };
+  window.renderSettimana = function(){
+    var el = document.getElementById('settimana-content'); if(!el) return;
+    var p = APP.profile;
+    el.style.background = '';
+    if(!p || !p.macros) { el.innerHTML = '<div class="pn-intro">Completa il profilo per vedere il piano.</div>'; return; }
+    var di = (typeof APP.currentWeekDay === 'number') ? APP.currentWeekDay : todayIdx();
+    var dk = DAYS[di], isT = !!APP.trainingDays[di];
+    var meals = getOrGenerateTodayMeals(di, isT) || {};
+    var keys = getActiveMealKeys(isT, dk).filter(function(k){ return (meals[k] || []).length || k.indexOf('extra_') !== 0; });
+    var m = get52MacrosForDay(p.macros, di);
+    var T = { kcal: isT ? (m.kcalTraining || m.kcalActual) : m.kcalActual, cho: isT ? (m.choPlusTraining || m.cho) : m.cho, pro: m.pro, fat: m.fat };
+    var S = keys.reduce(function(acc, k){ var x = sumFoods(meals[k]); acc.kcal += x.kcal; acc.cho += x.cho; acc.pro += x.pro; acc.fat += x.fat; return acc; }, {kcal:0,cho:0,pro:0,fat:0});
+    var t = new Date(), mon = new Date(t); mon.setDate(t.getDate() - todayIdx());
+    var h = '<div class="pn-intro">Qui vedi cosa mangiare ogni giorno della settimana. Tocca un giorno per aprirlo.</div>';
+    h += '<div class="pn-strip" id="pn-strip">' + DAYS.map(function(_, i){
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
+      return '<button class="pn-day' + (i === di ? ' on' : '') + (i === todayIdx() ? ' today' : '') + (APP.trainingDays[i] ? ' tr' : '') + '" onclick="selectWeekDay(' + i + ')" aria-label="' + DAYN[i] + '"><span class="w">' + DAYN[i].slice(0, 3) + '</span><span class="d">' + d.getDate() + '</span><i></i></button>';
+    }).join('') + '</div>';
+    var pk = T.kcal ? S.kcal / T.kcal : 1, ok = pk >= 0.94 && pk <= 1.06;
+    var st = ok ? '<span style="color:#30b85a">●</span> In linea con il tuo obiettivo' : (pk < 1 ? '<span style="color:#ff9f0a">●</span> Un po’ sotto il tuo obiettivo' : '<span style="color:#ff9f0a">●</span> Un po’ sopra il tuo obiettivo');
+    function bar(l, v, tg, col){ return '<div><div class="l">' + l + '</div><div class="v">' + fmt(v) + ' di ' + fmt(tg) + ' g</div><div class="b"><i style="width:' + Math.min(100, tg ? v / tg * 100 : 0) + '%;background:' + col + '"></i></div></div>'; }
+    h += '<div class="pn-sum" id="pn-sum"><div class="top"><b>' + DAYN[di] + '</b><span>' + fmt(S.kcal) + ' di ' + fmt(T.kcal) + ' kcal</span></div>'
+      + '<div class="pn-st">' + st + '</div>'
+      + '<div class="pn-bars">' + bar('Proteine', S.pro, T.pro, 'var(--ios-pro,#0a84ff)') + bar('Carboidrati', S.cho, T.cho, 'var(--ios-cho,#30b85a)') + bar('Grassi', S.fat, T.fat, 'var(--ios-fat,#ff9f0a)') + '</div></div>';
+    h += '<div class="pn-train" id="pn-train"><div class="tt">Giorno di allenamento<small>' + (isT ? 'Oggi un po’ di energia in più per allenarti' : 'Accendilo se in questo giorno ti alleni') + '</small></div>'
+      + '<label class="tk-sw"><input type="checkbox" ' + (isT ? 'checked' : '') + ' onchange="toggleTrainingDay(' + di + ',this.checked)"><span></span></label></div>';
+    keys.forEach(function(k){
+      var foods = meals[k] || [], s = sumFoods(foods);
+      h += '<div class="pn-meal"><div class="mh"><b>' + esc(mealName(k)) + '</b><span>' + fmt(s.kcal) + ' kcal</span></div>'
+        + (foods.length ? foods.map(function(f){ return foodLine(f, dk, k); }).join('') : '<div class="ios-food" style="color:var(--ios-label2)">Nessun alimento</div>')
+        + '<div class="pn-btns"><button onclick="regenMealSection(\'' + dk + '\',\'' + k + '\')">' + IC.swap + ' Cambia</button><button onclick="tkEditMeal(\'' + dk + '\',\'' + k + '\')">' + IC.edit + ' Modifica</button></div>'
+        + (k.indexOf('extra_after_') === 0 ? '<div style="padding:0 16px 10px;"><button onclick="removeExtraSpuntino(\'' + dk + '\',\'' + k + '\')" style="border:none;background:none;color:#ff3b30;font-size:15px;cursor:pointer;font-family:var(--font-body);padding:0;">Togli questo spuntino</button></div>' : '')
+        + '</div>';
+    });
+    h += '<div class="ios-sec" style="margin-top:8px;">Altro</div><div class="ios-list" id="pn-more">'
+      + '<button class="ios-li" onclick="openAddSpuntino(\'' + dk + '\',' + di + ')"><span class="tt">Aggiungi uno spuntino<small>Le calorie del giorno restano le stesse</small></span></button>'
+      + '<button class="ios-li" onclick="tkRedoDay()"><span class="tt">Rifai il menù di ' + DAYN[di].toLowerCase() + '<small>Pasti nuovi, stessi obiettivi</small></span></button>'
+      + '<button class="ios-li" onclick="openModal(\'modal-pdf\');preparePDF()"><span class="tt">Stampa la settimana<small>Un foglio da tenere in cucina</small></span></button>'
+      + '</div><div style="height:16px"></div>';
+    el.innerHTML = h;
+  };
+  window.tkRedoDay = function(){
+    var di = (typeof APP.currentWeekDay === 'number') ? APP.currentWeekDay : todayIdx();
+    if(!confirm('Rifare tutti i pasti di ' + DAYN[di].toLowerCase() + '? Le modifiche fatte su questo giorno si perdono.')) return;
+    generateCurrentDay();
+  };
+  ['generateCurrentDay','generateDayPlan'].forEach(function(n){
+    var o = window[n]; if(typeof o !== 'function') return;
+    window[n] = function(idx){
+      var r = o.apply(this, arguments);
+      var d = (n === 'generateDayPlan') ? idx : APP.currentWeekDay;
+      try { if(window.tkRebalanceDay && window.tkRebalanceDay(d)) { saveState(); rerender(); } } catch(e) {}
+      return r;
+    };
+  });
+
+  // ═════════════ Io: dati modificabili ═════════════
+  var TRAIN = [['nessuno','sedentario','Non mi alleno'],['2x_settimana','sedentario','1-2 volte a settimana'],['3x_settimana','leggero','3 volte a settimana'],['4x_settimana','moderato','4 volte a settimana'],['5x_settimana','molto_attivo','5 o più volte a settimana']];
+  var DIET = [['onnivoro','Mangio tutto'],['vegetariano','Vegetariano'],['vegano','Vegano'],['pescetariano','Pescetariano']];
+  var ALLG = [['nessuna','Nessuna'],['glutine','Glutine / Celiachia'],['lattosio','Lattosio'],['frutta_secca','Frutta secca'],['uova','Uova'],['pesce','Pesce'],['soia','Soia']];
+  var _form = null;
+  function seg(name, opts, val){ return '<div class="tk-seg" data-n="' + name + '">' + opts.map(function(o){ return '<button type="button" data-v="' + o[0] + '" class="' + (String(val) === String(o[0]) ? 'on' : '') + '" onclick="tkFormSeg(this)">' + o[1] + '</button>'; }).join('') + '</div>'; }
+  function sel(id, opts, val){ return '<select id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(val) === String(o[0]) ? ' selected' : '') + '>' + o[o.length - 1] + '</option>'; }).join('') + '</select>'; }
+  window.tkFormSeg = function(b){ var w = b.parentNode; w.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); }); _form[w.getAttribute('data-n')] = b.getAttribute('data-v'); };
+  window.tkOpenDati = function(){
+    var p = APP.profile; if(!p) return;
+    _form = { sesso: p.sesso || 'M', dieta: p.dieta || 'onnivoro', meal_freq: String(p.meal_freq || '5') };
+    var el = document.getElementById('profilo-view-content'); if(!el) return;
+    var h = '<div class="ios-wrap"><div class="ios-nav"><button onclick="renderProfiloView()"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9l7 7"/></svg> Io</button></div>'
+      + '<div class="ios-h2">I tuoi dati</div><div class="ios-h2sub">Cambia quello che serve. Il piano si aggiorna da solo.</div>'
+      + '<div class="ios-sec">Tu</div><div class="tk-form">'
+      + '<div class="tk-fr"><label for="tf-nome">Nome</label><input id="tf-nome" value="' + esc(p.nome || '') + '" maxlength="30"></div>'
+      + '<div class="tk-fr"><label for="tf-eta">Età</label><input id="tf-eta" type="number" inputmode="numeric" min="18" max="90" value="' + esc(p.eta || '') + '"></div>'
+      + '<div class="tk-fr"><label>Sesso</label>' + seg('sesso', [['M','Uomo'],['F','Donna']], _form.sesso) + '</div>'
+      + '<div class="tk-fr"><label for="tf-alt">Altezza (cm)</label><input id="tf-alt" type="number" inputmode="numeric" min="130" max="230" value="' + esc(p.altezza || '') + '"></div>'
+      + '<div class="tk-fr"><label for="tf-bf">Massa grassa (%)</label><input id="tf-bf" type="number" inputmode="decimal" min="4" max="60" step="0.5" value="' + esc(p.bf_attuale || '') + '"></div>'
+      + '</div><div class="ios-foot">Il peso si aggiorna da “Peso” nella pagina Io o da “Peso di oggi” in Oggi.</div>'
+      + '<div class="ios-sec">Allenamento</div><div class="tk-form">'
+      + '<div class="tk-fr"><label for="tf-all">Quanto ti alleni</label>' + sel('tf-all', TRAIN, p.allenamento || '3x_settimana') + '</div></div>'
+      + '<div class="ios-sec">Alimentazione</div><div class="tk-form">'
+      + '<div class="tk-fr"><label for="tf-diet">Tipo di alimentazione</label>' + sel('tf-diet', DIET, _form.dieta) + '</div>'
+      + '<div class="tk-fr"><label for="tf-allg">Allergie</label>' + sel('tf-allg', ALLG, p.allergie || 'nessuna') + '</div>'
+      + '<div class="tk-fr"><label>Pasti al giorno</label>' + seg('meal_freq', [['3','3 pasti'],['5','5 pasti']], _form.meal_freq) + '</div>'
+      + '</div><div class="ios-foot">Se cambi allenamento o alimentazione, il piano della settimana viene rifatto.</div>'
+      + '<div class="hb-save"><button class="btn btn-primary" onclick="tkSaveDati()">Salva</button></div></div>';
+    el.innerHTML = h; try { window.scrollTo(0, 0); } catch(e) {}
+  };
+  window.tkSaveDati = function(){
+    var p = APP.profile; if(!p) return;
+    var v = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
+    var nome = v('tf-nome').trim(), eta = parseInt(v('tf-eta'), 10), alt = parseFloat(v('tf-alt')), bf = parseFloat(String(v('tf-bf')).replace(',', '.'));
+    if(!nome) { notify('Scrivi il tuo nome'); return; }
+    if(!(eta >= 18 && eta <= 90)) { notify('L’età deve essere tra 18 e 90 anni'); return; }
+    if(!(alt >= 130 && alt <= 230)) { notify('Controlla l’altezza: tra 130 e 230 cm'); return; }
+    if(!(bf >= 4 && bf <= 60)) { notify('Controlla la massa grassa: tra 4 e 60%'); return; }
+    var tr = TRAIN.find(function(x){ return x[0] === v('tf-all'); }) || TRAIN[2];
+    var bmi = (p.peso || 70) / Math.pow(alt / 100, 2);
+    if(bmi < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(p.obiettivo) !== -1) { notify('Con questi dati il peso risulta sotto la norma: cambia prima l’obiettivo in “Mantenermi” e parlane con un medico.'); return; }
+    var before = JSON.stringify([p.sesso, p.eta, p.altezza, p.bf_attuale, p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
+    var planBefore = JSON.stringify([p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
+    p.nome = nome; p.eta = eta; p.altezza = alt; p.sesso = _form.sesso;
+    if(bf !== p.bf_attuale) { p.bf_attuale = bf; delete p.bf_obiettivo;
+      if(p.obiettivo === 'dimagrimento') p.bf_obiettivo = Math.max(bf - 15, p.sesso === 'M' ? 12 : 20);
+      else if(p.obiettivo === 'massa') p.bf_obiettivo = Math.min(bf + 3, 25);
+      else if(p.obiettivo === 'peaking') p.bf_obiettivo = Math.max(bf - 5, p.sesso === 'M' ? 10 : 18);
+      else if(p.obiettivo === 'recomposizione') p.bf_obiettivo = Math.max(bf - 10, p.sesso === 'M' ? 12 : 18);
+      else p.bf_obiettivo = bf;
+      if(p.bf_obiettivo > bf && p.obiettivo !== 'massa') p.bf_obiettivo = bf;
+    }
+    p.allenamento = tr[0]; p.attivita = tr[1];
+    p.dieta = v('tf-diet') || p.dieta; p.allergie = v('tf-allg') || p.allergie; p.meal_freq = _form.meal_freq;
+    var after = JSON.stringify([p.sesso, p.eta, p.altezza, p.bf_attuale, p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
+    var planChanged = planBefore !== JSON.stringify([p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
+    if(after !== before) {
+      p.macros = calcMacros(p);
+      if(planChanged) APP.trainingDays = autoSetTrainingDays(p.allenamento);
+      APP.weekPlan = generateWeekPlan(p, p.macros);
+      if(!APP.history) APP.history = [];
+      APP.history.push({ date: new Date().toISOString(), type: 'profilo', text: 'Dati aggiornati: piano ricalcolato' });
+    }
+    saveState();
+    notify(after !== before ? 'Dati salvati: piano aggiornato' : 'Dati salvati');
+    renderProfiloView();
+  };
+  var _pv = window.renderProfiloView;
+  window.renderProfiloView = function(){
+    _pv.apply(this, arguments);
+    var el = document.getElementById('profilo-view-content'); if(!el) return;
+    var p = APP.profile || {};
+    // riga per modificare i dati, sotto la foto
+    var prof = el.querySelector('.ios-profile');
+    if(prof && !document.getElementById('io-edit')) prof.insertAdjacentHTML('beforeend', '<button class="ph" id="io-edit" onclick="tkOpenDati()" style="font-weight:600;">Modifica i tuoi dati</button>');
+    // righe che prima non si potevano toccare
+    var tr = (TRAIN.find(function(x){ return x[0] === p.allenamento; }) || [])[2] || '—';
+    el.querySelectorAll('.ios-li').forEach(function(r){
+      var t = (r.querySelector('.tt') || {}).textContent || '';
+      if(/^Massa grassa|^Tipo di dieta|^Allergie e intolleranze|^Pasti al giorno/.test(t)) {
+        r.setAttribute('onclick', 'tkOpenDati()');
+        if(!r.querySelector('.cv')) r.insertAdjacentHTML('beforeend', '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>');
+      }
+      if(/^Pasti al giorno/.test(t) && !document.getElementById('io-train')) {
+        r.insertAdjacentHTML('afterend', '<button class="ios-li" id="io-train" onclick="tkOpenDati()"><span class="ios-ic" style="background:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span><span class="tt">Allenamento</span><span class="dt">' + esc(tr) + '</span><span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span></button>');
+      }
+      if(/^Massa grassa/.test(t)) { var sm = r.querySelector('.tt small'); if(sm) sm.textContent = 'Tocca per cambiarla'; }
+    });
+    el.querySelectorAll('.ios-foot').forEach(function(f){ if(/crea di nuovo il profilo/.test(f.textContent)) f.textContent = 'Tocca una riga per cambiarla. Il piano si aggiorna da solo.'; });
+  };
+
+  // ═════════════ Ricette: porzione del piano, passaggi chiari, cucina passo passo ═════════════
+  var _orm = window.openRecipeFromMeal;
+  window.openRecipeFromMeal = function(name, rid, scale, diet, sec, tk, tc, tp, tf){
+    if(!(typeof tk === 'number' && tk > 0) && diet && sec && scale > 0 && typeof RICETTE_PER_DIETA !== 'undefined') {
+      var d = RICETTE_PER_DIETA[diet], R = d && d[sec] && d[sec].find(function(r){ return r.n === name; });
+      if(R) { tk = R.kcal * scale; tc = R.cho * scale; tp = R.pro * scale; tf = R.fat * scale; }
+    }
+    return _orm.call(this, name, rid, scale, diet, sec, tk, tc, tp, tf);
+  };
+
+  var VERB = { rosolare:'Rosola', aggiungere:'Aggiungi', cuocere:'Cuoci', mescolare:'Mescola', frullare:'Frulla', servire:'Servi', tagliare:'Taglia', lessare:'Lessa', scolare:'Scola', condire:'Condisci', unire:'Unisci', versare:'Versa', lasciare:'Lascia', mettere:'Metti', scaldare:'Scalda', infornare:'Inforna', sbattere:'Sbatti', grigliare:'Griglia', saltare:'Salta', tostare:'Tosta', impastare:'Impasta', stendere:'Stendi', guarnire:'Guarnisci', completare:'Completa', disporre:'Disponi', trasferire:'Trasferisci', cospargere:'Cospargi', mantecare:'Manteca', sfumare:'Sfuma', coprire:'Copri', preriscaldare:'Preriscalda', amalgamare:'Amalgama', spremere:'Spremi', lavare:'Lava', pulire:'Pulisci', tritare:'Trita', affettare:'Affetta', bollire:'Fai bollire', marinare:'Marina', spalmare:'Spalma', farcire:'Farcisci', arrotolare:'Arrotola', decorare:'Decora', soffriggere:'Soffriggi', montare:'Monta', incorporare:'Incorpora', riposare:'Fai riposare', raffreddare:'Fai raffreddare', formare:'Forma', ricoprire:'Ricopri', distribuire:'Distribuisci', irrorare:'Irrora', insaporire:'Insaporisci', sciogliere:'Sciogli', filtrare:'Filtra', grattugiare:'Grattugia', schiacciare:'Schiaccia', spezzettare:'Spezzetta', sminuzzare:'Sminuzza', abbassare:'Abbassa', alzare:'Alza', togliere:'Togli', girare:'Gira', capovolgere:'Capovolgi', accendere:'Accendi', riempire:'Riempi', bagnare:'Bagna', ungere:'Ungi', foderare:'Fodera', passare:'Passa', ridurre:'Riduci', rimuovere:'Rimuovi', tenere:'Tieni', ottenere:'Ottieni', regolare:'Regola', aggiustare:'Aggiusta', salare:'Sala', pepare:'Pepa', preparare:'Prepara', bere:'Bevi', cucinare:'Cucina', adagiare:'Adagia', scottare:'Scotta', friggere:'Friggi', spolverare:'Spolvera', impanare:'Impana', assemblare:'Assembla', comporre:'Componi', chiudere:'Chiudi', riscaldare:'Riscalda', sfornare:'Sforna', pelare:'Pela', sgocciolare:'Sgocciola', sciacquare:'Sciacqua', aprire:'Apri', avvolgere:'Avvolgi', immergere:'Immergi', spennellare:'Spennella', conservare:'Conserva', gustare:'Gusta', consumare:'Consuma', ammorbidire:'Ammorbidisci', rompere:'Rompi', dividere:'Dividi', aggiustare:'Aggiusta', cuocerla:'Cuocila' };
+  var IMPS = {}; Object.keys(VERB).forEach(function(k){ var v = VERB[k].toLowerCase(); if(!/ /.test(v)) IMPS[v] = 1; });
+  function imperMid(s){
+    return s.replace(/(^|,\s*|\be\s+|\bpoi\s+|\bquindi\s+|\bed\s+)([a-zà-ÿ]+?)(lo|la|li|le|ne)?\b/gi, function(all, pre, w, pr){
+      var k = (w + (pr || '')).toLowerCase(), base = null, pron = '';
+      if(VERB[k]) base = VERB[k];
+      else if(pr && VERB[w.toLowerCase() + 'e']) { base = VERB[w.toLowerCase() + 'e']; pron = pr.toLowerCase(); }
+      else if(pr && VERB[w.toLowerCase()]) { base = VERB[w.toLowerCase()]; pron = pr.toLowerCase(); }
+      if(!base || / /.test(base) && pron) return all;
+      var out = base.toLowerCase() + pron;
+      if(!pre || /^,/.test(pre) && false) out = out.charAt(0).toUpperCase() + out.slice(1);
+      return pre + out;
+    });
+  }
+  function imper(s){
+    s = String(s || '').trim(); if(!s) return s;
+    s = imperMid(s);
+    var m = s.match(/^([A-Za-zÀ-ÿ']+)(.*)$/); if(!m) return s;
+    var w = m[1].toLowerCase(), rest = m[2];
+    if(VERB[w]) return VERB[w] + rest;
+    // "Rosolarla", "Cuocerli": verbo con pronome attaccato
+    var pm = w.match(/^(.+?)(la|lo|li|le|ne)$/);
+    if(pm && VERB[pm[1] + 'e']) return VERB[pm[1] + 'e'] + pm[2] + rest;
+    // altri verbi all'infinito: "Stratificare" → "Stratifica", "Fare" → "Fai"
+    if(w === 'fare') return 'Fai' + rest;
+    var g = w.match(/^(.{3,})(are|ere|ire)$/);
+    if(g) { var im = g[1] + (g[2] === 'are' ? 'a' : 'i'); return im.charAt(0).toUpperCase() + im.slice(1) + rest; }
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function hint(step){
+    var l = step.toLowerCase();
+    var nv = l.split(/[^a-zà-ÿ]+/).filter(function(w){ return IMPS[w]; }).length;
+    if(/,|;/.test(l) || nv > 1) return '';
+    if(/\bmin|minut|ore\b|°|fuoco|forno a/.test(l)) {
+      if(/^inforna/.test(l) && !/°/.test(l)) return ' a 180 °C (forno già caldo)';
+      return '';
+    }
+    if(/^rosol/.test(l)) return ' a fuoco medio per circa 5 minuti, mescolando spesso';
+    if(/^soffrigg/.test(l)) return ' a fuoco basso per 3-4 minuti';
+    if(/^salt/.test(l) && /padella/.test(l)) return ' a fuoco vivace per 3-4 minuti';
+    if(/^tost/.test(l)) return ' a fuoco medio per 2-3 minuti, finché diventa dorato';
+    if(/^grigl/.test(l)) return ' per 3-4 minuti per lato';
+    if(/^frull/.test(l)) return ' fino a ottenere un composto liscio';
+    if(/^sbatt/.test(l)) return ' con una forchetta per circa 1 minuto';
+    if(/^inforna/.test(l)) return ' a 180 °C (forno già caldo) per circa 20 minuti';
+    if(/^(cuoci|lessa).*\b(pasta|riso|spaghett|penne|fusill|quinoa|farro|orzo)/.test(l)) return ' in acqua bollente salata, per il tempo scritto sulla confezione';
+    return '';
+  }
+  function ingParts(x){
+    var q = String(x[0] || '').trim(), nm = String(x[1] || '').replace(/:\s*kcal.*$/i, '').trim();
+    if(/^\d/.test(nm) && !/^\d/.test(q)) { var t = q; q = nm; nm = t; }
+    var base = nm.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    return { q: q, nm: nm, base: base };
+  }
+  function scaleQ(q, sc){
+    if(sc === 1 || !q) return q;
+    var m = String(q).match(/^(\d+(?:[.,]\d+)?)(\s*)(.*)$/); if(!m) return q;
+    var v = parseFloat(m[1].replace(',', '.')) * sc, unit = (m[3] || '').trim();
+    if(!unit || /^(uov|spicch|fett|cucchia|bustin|tazz|vasett|scatolett|pz|pezz|foglie|rametti|panin|pane|banan|mel|pera|kiwi|arancia|limon|tortill|piadin)/i.test(unit)) {
+      var h = Math.max(0.5, Math.round(v * 2) / 2), w = Math.floor(h), half = h - w >= 0.5;
+      return (w ? String(w) : '') + (half ? '½' : '') + (unit ? ' ' + unit : '');
+    }
+    v = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+    return String(v).replace('.', ',') + m[2] + m[3];
+  }
+  window.tkRecipeSteps = function(R, sc){
+    sc = sc > 0 ? sc : 1;
+    var ings = (R.ing || []).map(ingParts), used = {};
+    var steps = (R.steps || []).map(function(s){ return String(s || '').trim().replace(/\.$/, ''); }).filter(Boolean);
+    var out = [];
+    var veg = ings.filter(function(i){ return /^(cipoll|aglio|scalogn|porro)/i.test(i.base); }).map(function(i){ return i.base.split(' ')[0].toLowerCase(); });
+    function uniq(a){ return a.filter(function(x, i){ return x && a.indexOf(x) === i; }); }
+    veg = uniq(veg);
+    var leaf = uniq(ings.filter(function(i){ return /^(spinac|insalat|lattug|rucol|valerian|songino|basilic|prezzemol)/i.test(i.base); }).map(function(i){ return i.base.split(' ')[0].toLowerCase(); }));
+    var cut = uniq(ings.filter(function(i){ return /^(carot|zucchin|peperon|melanzan|patat|sedano|funghi|pomodor|cetriol|finocch|broccol|cavol|asparag)/i.test(i.base); }).map(function(i){ return i.base.split(' ')[0].toLowerCase(); }));
+    function lst(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0]; }
+    var prep = 'Prima di iniziare, pesa e prepara tutti gli ingredienti';
+    if(cut.length) prep += '. Lava e taglia a pezzetti ' + lst(cut.slice(0, 3));
+    if(leaf.length) prep += (cut.length ? '; lava ' : '. Lava ') + lst(leaf.slice(0, 2));
+    if(veg.length) prep += (cut.length ? ', poi trita ' : '. Trita ') + veg.slice(0, 2).join(' e ');
+    out.push({ t: prep + '.', ing: true });
+    steps.forEach(function(s){
+      var txt = imper(s);
+      ings.forEach(function(i, k){
+        if(used[k] || !i.q || /q\.?b|piacere/i.test(i.q)) return;
+        var w = i.base.split(' ')[0]; if(!w || w.length < 4) return;
+        var stem = w.toLowerCase().slice(0, Math.max(4, w.length - 1));
+        var re = new RegExp('\\b(' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zà-ÿ]*)(?!\\s*\\()', 'i');
+        if(re.test(txt)) { txt = txt.replace(re, '$1 (' + scaleQ(i.q, sc).replace(/\s+/g, ' ') + ')'); used[k] = true; }
+      });
+      txt += hint(txt);
+      var mm = txt.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:min|minuti)\b/i);
+      var hm = txt.match(/(\d+)\s*or[ae]\b/i);
+      var mins = mm ? parseInt(mm[2] || mm[1], 10) : (hm ? parseInt(hm[1], 10) * 60 : 0);
+      out.push({ t: txt.replace(/\s+/g, ' ').trim() + '.', min: (mins > 0 && mins <= 240) ? mins : 0 });
+    });
+    var last = out[out.length - 1];
+    var drink = /frullat|smoothie|shake|centrifugat|bevanda|latte d|tisana|succo/i.test(R.n || '') && !/ciotola|bowl|coppa|crema|budino/i.test(R.n || '');
+    if(last && !/serv|gust|impiatt|consum|bevi|bicchier/i.test(last.t)) out.push({ t: drink ? 'Versa nel bicchiere e bevi subito.' : 'Impiatta e buon appetito.' });
+    return out;
+  };
+
+  var _cook = null;
+  function recipeFromPage(){
+    return window._tkCurRecipe || null;
+  }
+  function wrapRecipe(fnName){
+    var o = window[fnName]; if(typeof o !== 'function') return;
+    window[fnName] = function(){
+      var a = arguments, R = null, sc = 1;
+      if(fnName === '_renderRicettaDbDetail') {
+        var dd = (typeof RICETTE_PER_DIETA !== 'undefined') ? RICETTE_PER_DIETA[a[5]] : null;
+        R = (dd && dd[a[6]]) ? dd[a[6]].find(function(r){ return r.n === a[0]; }) : null;
+        sc = (typeof a[7] === 'number' && a[7] > 0) ? a[7] : 1;
+      } else { R = a[0]; sc = (a[3] > 0) ? a[3] : 1; }
+      var res = o.apply(this, a);
+      if(R && R.steps) setTimeout(function(){ enhanceRecipe(R, sc); }, 0);
+      return res;
+    };
+  }
+  function enhanceRecipe(R, sc){
+    var el = document.getElementById('database-page-content'); if(!el) return;
+    var steps = tkRecipeSteps(R, sc);
+    window._tkCurRecipe = { R: R, sc: sc, steps: steps };
+    // passaggi scritti per esteso, con timer dove c'è un tempo
+    var secs = el.querySelectorAll('.ios-sec'), prepSec = null, videoSec = null, ingSec = null;
+    secs.forEach(function(s){ var t = s.textContent.trim(); if(t === 'Preparazione') prepSec = s; if(t === 'Guida passo passo') videoSec = s; if(t === 'Ingredienti') ingSec = s; });
+    // ingredienti con quantità leggibili (mezze unità, mai "0,6")
+    if(ingSec && ingSec.nextElementSibling && (R.ing || []).length) {
+      ingSec.textContent = Math.abs(sc - 1) > 0.01 ? 'Ingredienti per la tua porzione' : 'Ingredienti per 1 porzione';
+      ingSec.nextElementSibling.innerHTML = R.ing.map(function(x){ var p = ingParts(x); return '<div class="rc-ing"><span>' + esc(p.nm) + '</span><span class="q">' + esc(scaleQ(p.q, sc)) + '</span></div>'; }).join('');
+    }
+    if(prepSec && prepSec.nextElementSibling) {
+      prepSec.nextElementSibling.innerHTML = steps.map(function(s, i){
+        return '<div class="rc-step"><span class="n">' + (i + 1) + '</span><span>' + esc(s.t)
+          + (s.min ? '<br><button class="rc-timer" onclick="tkCook(' + i + ',true)">' + IC.tmr + ' Timer ' + s.min + ' min</button>' : '') + '</span></div>';
+      }).join('');
+      prepSec.insertAdjacentHTML('beforebegin', '<div style="margin-top:18px;"></div><button class="rc-cookbtn" id="rc-cook" onclick="tkCook(0)">' + IC.chef + ' Cucina passo passo</button><div class="ios-foot">Un passaggio alla volta, scritto in grande, con la voce che legge e il timer.</div>');
+    }
+    // la vecchia animazione: sostituita dalla modalità cucina
+    if(videoSec) {
+      var v = videoSec.nextElementSibling, f = v && v.nextElementSibling;
+      if(f && f.classList.contains('ios-foot')) f.remove();
+      if(v) v.remove(); videoSec.remove();
+      try { if(typeof ricettaPause === 'function') ricettaPause(); } catch(e) {}
+      try { if(window.TTS && TTS.stop) TTS.stop(); } catch(e) {}
+    }
+    // aperta dal piano: è già nel pasto
+    if(typeof _goBackToPage !== 'undefined' && (_goBackToPage === 'dashboard' || _goBackToPage === 'settimana')) {
+      var cta = el.querySelector('.ios-cta'); if(cta) cta.remove();
+    }
+  }
+  wrapRecipe('_renderRicettaDbDetail');
+  wrapRecipe('_renderRicettaDbDetailWithPlanMacros');
+
+  var _tmr = null, _tmrLeft = 0, _wake = null, _voiceOn = false;
+  function beep(){
+    try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch(e) {}
+    try { var C = window.AudioContext || window.webkitAudioContext; var c = new C(); [0, .35, .7].forEach(function(t){ var o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.25, c.currentTime + t); o.start(c.currentTime + t); o.stop(c.currentTime + t + .22); }); } catch(e) {}
+  }
+  function drawCook(){
+    var c = _cook, s = c.steps[c.i], last = c.i === c.steps.length - 1;
+    var ingHtml = '';
+    if(s.ing) ingHtml = '<div class="ings">' + (c.R.ing || []).map(function(x){ var p = ingParts(x); return '· ' + esc(p.base) + (p.q ? ' — ' + esc(scaleQ(p.q, c.sc)) : ''); }).join('<br>') + '</div>';
+    var t = _tmr ? (Math.floor(_tmrLeft / 60) + ':' + String(_tmrLeft % 60).padStart(2, '0')) : null;
+    var box = document.getElementById('tk-cook');
+    box.innerHTML = '<div class="top"><button onclick="tkCookClose()">Chiudi</button><button class="' + (_voiceOn ? 'on' : '') + '" onclick="tkCookVoice()">' + IC.spk + (_voiceOn ? ' Voce attiva' : ' Leggi ad alta voce') + '</button></div>'
+      + '<div class="prog">' + c.steps.map(function(_, k){ return '<i class="' + (k <= c.i ? 'on' : '') + '"></i>'; }).join('') + '</div>'
+      + '<div class="body"><div class="lbl">' + esc(String(c.R.n || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '')) + ' · passo ' + (c.i + 1) + ' di ' + c.steps.length + '</div>'
+      + '<div class="txt">' + esc(s.t) + '</div>' + ingHtml
+      + (s.min ? '<button class="tmr' + (_tmr && c.tmrStep === c.i ? (_tmrLeft > 0 ? ' run' : ' end') : '') + '" onclick="tkCookTimer()">' + (_tmr && c.tmrStep === c.i ? (_tmrLeft > 0 ? 'Timer ' + t + ' · tocca per fermare' : 'Tempo finito') : 'Avvia timer ' + s.min + ' min') + '</button>' : '')
+      + (_tmr && c.tmrStep !== c.i ? '<div class="lbl" style="margin-top:18px;">Timer del passo ' + (c.tmrStep + 1) + ': ' + t + '</div>' : '')
+      + '</div><div class="nav"><button class="b" onclick="tkCookGo(-1)"' + (c.i === 0 ? ' style="visibility:hidden"' : '') + '>Indietro</button><button class="f" onclick="' + (last ? 'tkCookClose()' : 'tkCookGo(1)') + '">' + (last ? 'Finito' : 'Avanti') + '</button></div>';
+  }
+  window.tkCook = function(i, startTimer){
+    var cur = window._tkCurRecipe; if(!cur) return;
+    _cook = { R: cur.R, sc: cur.sc, steps: cur.steps, i: i || 0, tmrStep: -1 };
+    var box = document.getElementById('tk-cook'); if(!box) { box = document.createElement('div'); box.id = 'tk-cook'; document.body.appendChild(box); }
+    try { if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ _wake = w; }).catch(function(){}); } catch(e) {}
+    drawCook();
+    if(startTimer) tkCookTimer();
+    if(_voiceOn) Voice.say(_cook.steps[_cook.i].t);
+  };
+  window.tkCookGo = function(d){ if(!_cook) return; _cook.i = Math.max(0, Math.min(_cook.steps.length - 1, _cook.i + d)); drawCook(); if(_voiceOn) Voice.say(_cook.steps[_cook.i].t); };
+  window.tkCookVoice = function(){ _voiceOn = !_voiceOn; drawCook(); if(_voiceOn) Voice.say(_cook.steps[_cook.i].t); else Voice.stop(); };
+  window.tkCookTimer = function(){
+    if(!_cook) return;
+    if(_tmr && _cook.tmrStep === _cook.i) { clearInterval(_tmr); _tmr = null; _cook.tmrStep = -1; drawCook(); return; }
+    if(_tmr) clearInterval(_tmr);
+    _cook.tmrStep = _cook.i; _tmrLeft = (_cook.steps[_cook.i].min || 1) * 60;
+    _tmr = setInterval(function(){
+      _tmrLeft--;
+      if(_tmrLeft <= 0) { _tmrLeft = 0; clearInterval(_tmr); _tmr = 1; beep(); if(_voiceOn) Voice.say('Tempo finito.'); }
+      if(document.getElementById('tk-cook')) drawCook();
+    }, 1000);
+    drawCook();
+  };
+  window.tkCookClose = function(){
+    Voice.stop(); if(_tmr && _tmr !== 1) clearInterval(_tmr); _tmr = null;
+    try { _wake && _wake.release(); } catch(e) {} _wake = null;
+    var b = document.getElementById('tk-cook'); if(b) b.remove(); _cook = null;
+  };
+
+  // ═════════════ Guida dal vivo ═════════════
+  function q(s, root){ return (root || document).querySelector(s); }
+  function byText(root, sel, re){ root = typeof root === 'string' ? q(root) : root; if(!root) return null; return Array.prototype.find.call(root.querySelectorAll(sel), function(e){ return re.test(e.textContent); }) || null; }
+  function secCard(re){ var s = byText('#dashboard-content', '.ios-sec', re); return s && s.nextElementSibling; }
+  function openSampleRecipe(){
+    var dk = DAYS[todayIdx()], plan = APP.weekPlan || {}, found = null;
+    [dk].concat(DAYS).some(function(d){ return Object.keys(plan[d] || {}).some(function(k){ return (plan[d][k] || []).some(function(f){ if(f && f._isRecipe && f._recipeDbDiet && f._recipeDbSec) { found = f; return true; } }); }); });
+    showMainTab('dashboard');
+    if(found) { var t = getFoodTotal(found); openRecipeFromMeal(found.n, found._recipeId || '', (found.grams || 100) / 100, found._recipeDbDiet, found._recipeDbSec, t.kcal, t.cho, t.pro, t.fat); return; }
+    var dmap = { onnivoro:'onnivori', vegetariano:'vegetariani', vegano:'vegani', pescetariano:'pescetariani' };
+    var d = dmap[(APP.profile || {}).dieta] || 'onnivori', R = RICETTE_PER_DIETA[d].pranzo_cena[0];
+    showMainTab('database'); setTimeout(function(){ _renderRicettaDbDetail(R.n, R.kcal, R.cho, R.pro, R.fat, d, 'pranzo_cena', 1); }, 60);
+  }
+  var CH = {
+    oggi: { t:'Oggi', d:'Cosa mangiare adesso e come segnare i pasti', s:[
+      { tab:'dashboard', el:function(){ var r = q('#dashboard-content .ios-rings'); return r && r.closest('.ios-card'); }, h:'Il tuo giorno', p:'Questi anelli mostrano quanto hai mangiato oggi rispetto al tuo obiettivo. Si riempiono quando segni un pasto come mangiato.' },
+      { tab:'dashboard', el:function(){ var t = q('#dashboard-content .ios-next-title'); return t && t.closest('.ios-card'); }, h:'Il prossimo pasto', p:'Qui c’è cosa mangiare adesso, con le quantità. Quando hai finito, tocca “Mangiato”.' },
+      { tab:'dashboard', el:function(){ return q('#dashboard-content .ios-btns'); }, h:'Non ti va?', p:'Tocca “Cambia” per un’alternativa simile. L’app sistema da sola le quantità del resto della giornata.' },
+      { tab:'dashboard', el:function(){ return secCard(/^Pasti di oggi/); }, h:'Tutti i pasti di oggi', p:'Tocca un pasto per vedere cosa c’è, cambiarlo o modificare le quantità. Il cerchio a sinistra lo segna come mangiato.' },
+      { tab:'dashboard', el:function(){ return q('#dashboard-content .ios-tiles'); }, h:'Strumenti', p:'Registra il peso al mattino, guarda quanta acqua bere e attiva il digiuno, se lo fai.' }
+    ]},
+    piano: { t:'Piano', d:'La settimana, giorno per giorno', s:[
+      { tab:'settimana', el:function(){ return q('#pn-strip'); }, h:'La tua settimana', p:'Tocca un giorno per vedere cosa mangerai. Il puntino rosso indica i giorni di allenamento.' },
+      { tab:'settimana', el:function(){ return q('#pn-sum'); }, h:'Il totale del giorno', p:'Ti dice se il giorno è in linea con il tuo obiettivo. Il pallino verde vuol dire che va tutto bene.' },
+      { tab:'settimana', el:function(){ return q('#pn-train'); }, h:'Ti alleni?', p:'Accendilo nei giorni in cui ti alleni: l’app aggiunge un po’ di energia in più.' },
+      { tab:'settimana', el:function(){ return q('#settimana-content .pn-meal'); }, h:'I pasti', p:'“Cambia” propone un’alternativa. “Modifica” serve per cambiare le quantità, togliere o aggiungere un alimento.' },
+      { tab:'settimana', el:function(){ return q('#pn-more'); }, h:'Altro', p:'Puoi aggiungere uno spuntino, rifare il menù di un giorno o stampare la settimana.' }
+    ]},
+    ricette: { t:'Ricette', d:'Come prepararle passo passo', s:[
+      { run: openSampleRecipe, el:function(){ var s = byText('#database-page-content', '.ios-sec', /^Ingredienti/); return s && s.nextElementSibling; }, h:'Gli ingredienti', p:'Le quantità sono già calcolate per la tua porzione.' },
+      { el:function(){ return q('#rc-cook'); }, h:'Cucina passo passo', p:'Un passaggio alla volta, scritto in grande. Con “Leggi ad alta voce” la voce ti guida mentre cucini, e il timer ti avvisa quando è pronto.' },
+      { el:function(){ var s = byText('#database-page-content', '.ios-sec', /^Preparazione/); return s && s.nextElementSibling; }, h:'Tutti i passaggi', p:'Qui trovi anche la ricetta completa da leggere. Dove c’è un tempo di cottura, tocca “Timer”.' }
+    ]},
+    cibi: { t:'Cibi', d:'Cercare un alimento o una ricetta', s:[
+      { tab:'database', el:function(){ return q('#page-database .ios-search') || q('#database-page-content .ios-search'); }, h:'Cerca', p:'Scrivi il nome di un alimento o di una ricetta per vedere calorie e valori.' },
+      { tab:'database', el:function(){ return q('#database-page-content .ios-list'); }, h:'Sfoglia', p:'Oppure apri una categoria. Da ogni alimento puoi aggiungerlo a un pasto del tuo piano.' }
+    ]},
+    io: { t:'Io', d:'Profilo, abitudini e backup', s:[
+      { tab:'profilo-view', el:function(){ return q('#io-edit'); }, h:'I tuoi dati', p:'Qui cambi nome, età, altezza, allenamento, tipo di alimentazione, allergie e numero di pasti. Il piano si aggiorna da solo.' },
+      { tab:'profilo-view', el:function(){ return byText('#profilo-view-content', '.ios-li', /Cosa mangi di solito/); }, h:'Le tue abitudini', p:'Dicci cosa mangi di solito: il piano resta vicino a come mangi già.' },
+      { tab:'profilo-view', el:function(){ return byText('#profilo-view-content', '.ios-li', /^Peso/); }, h:'Peso e obiettivo', p:'Aggiorna il peso e, se vuoi, cambia obiettivo.' },
+      { tab:'profilo-view', el:function(){ return byText('#profilo-view-content', '.ios-li', /Esporta backup/); }, h:'Salva una copia', p:'I tuoi dati restano solo su questo telefono. Ogni tanto salva una copia, così non perdi niente.' }
+    ]}
+  };
+  CH.primi = { t:'Primi passi', s:[CH.oggi.s[0], CH.oggi.s[1], CH.oggi.s[2], CH.oggi.s[3], CH.piano.s[0], CH.piano.s[1], CH.piano.s[3]] };
+
+  var G = null;
+  function gEnd(){
+    Voice.stop();
+    ['tk-gblock','tk-gspot','tk-gbub'].forEach(function(id){ var e = document.getElementById(id); if(e) e.remove(); });
+    window.removeEventListener('resize', gPlace);
+    G = null;
+  }
+  function gPlace(){
+    if(!G) return;
+    var spot = document.getElementById('tk-gspot'), bub = document.getElementById('tk-gbub'); if(!spot || !bub) return;
+    var t = G.target, vh = window.innerHeight;
+    if(t && t.getBoundingClientRect) {
+      var r = t.getBoundingClientRect(), pad = 6;
+      spot.style.display = 'block';
+      spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
+      spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = Math.min(r.height + pad * 2, vh * 0.6) + 'px';
+      var below = r.top + r.height / 2 < vh / 2;
+      bub.style.top = below ? Math.min(vh - bub.offsetHeight - 16, r.top + Math.min(r.height, vh * 0.6) + 14) + 'px' : '';
+      bub.style.bottom = below ? '' : Math.max(16, vh - r.top + 14) + 'px';
+      if(!below && vh - r.top + 14 + bub.offsetHeight > vh - 10) { bub.style.bottom = '16px'; }
+    } else {
+      spot.style.display = 'block'; spot.style.left = '50%'; spot.style.top = '50%'; spot.style.width = '0'; spot.style.height = '0';
+      bub.style.top = ''; bub.style.bottom = '24px';
+    }
+  }
+  function gShow(){
+    var c = G.ch, s = c.s[G.i];
+    var go = function(){
+      var t = null; try { t = s.el && s.el(); } catch(e) {}
+      if(t && t.scrollIntoView) t.scrollIntoView({ block: 'center' });
+      setTimeout(function(){
+        if(!G) return;
+        G.target = t;
+        var last = G.i === c.s.length - 1;
+        var bub = document.getElementById('tk-gbub');
+        bub.innerHTML = '<div class="ct">' + esc(c.t) + ' · ' + (G.i + 1) + ' di ' + c.s.length + '</div><h3>' + esc(s.h) + '</h3><p>' + esc(s.p) + '</p>'
+          + '<div class="row"><button class="x" onclick="tkGuideEnd()">Esci</button><button class="v' + (G.voice ? ' on' : '') + '" onclick="tkGuideVoice()" aria-label="Voce">' + IC.spk + (G.voice ? ' Voce' : '') + '</button><span class="sp"></span>'
+          + (G.i > 0 ? '<button class="b" onclick="tkGuideGo(-1)">Indietro</button>' : '')
+          + '<button class="f" onclick="tkGuideGo(1)">' + (last ? 'Fine' : 'Avanti') + '</button></div>';
+        gPlace();
+        if(G.voice) { var my = G.i, myCh = G.ch; Voice.say(s.h + '. ' + s.p, function(){ if(G && G.auto && G.ch === myCh && G.i === my) setTimeout(function(){ if(G && G.i === my) tkGuideGo(1); }, 900); }); }
+      }, 380);
+    };
+    if(s.run) { s.run(); setTimeout(go, 450); }
+    else if(s.tab && (typeof currentTab === 'undefined' || currentTab !== s.tab)) { showMainTab(s.tab); setTimeout(go, 250); }
+    else if(s.tab === 'profilo-view' && !q('#io-edit')) { renderProfiloView(); setTimeout(go, 150); }
+    else go();
+  }
+  window.tkGuide = function(id, quiet){
+    var c = CH[id]; if(!c) return;
+    gEnd(); closeSheet();
+    G = { ch: c, i: 0, voice: !quiet, auto: !quiet, target: null };
+    var bl = document.createElement('div'); bl.id = 'tk-gblock'; document.body.appendChild(bl);
+    var sp = document.createElement('div'); sp.id = 'tk-gspot'; document.body.appendChild(sp);
+    var bu = document.createElement('div'); bu.id = 'tk-gbub'; bu.setAttribute('role', 'dialog'); document.body.appendChild(bu);
+    window.addEventListener('resize', gPlace);
+    gShow();
+  };
+  window.tkGuideGo = function(d){
+    if(!G) return; Voice.stop();
+    var n = G.i + d;
+    if(n >= G.ch.s.length) { var back = G.ch === CH.primi ? 'dashboard' : null; gEnd(); if(back) { showMainTab('dashboard'); try { window.scrollTo(0, 0); } catch(e) {} } return; }
+    G.i = Math.max(0, n); gShow();
+  };
+  window.tkGuideVoice = function(){ if(!G) return; G.voice = !G.voice; G.auto = G.voice; if(!G.voice) Voice.stop(); gShow(); };
+  window.tkGuideEnd = gEnd;
+
+  window.renderGuida = function(){
+    var el = document.getElementById('guida-content'); if(!el) return;
+    var rows = ['oggi','piano','ricette','cibi','io'].map(function(id, i){
+      var c = CH[id];
+      return '<button class="ios-li" onclick="tkGuide(\'' + id + '\')"><span class="ios-ic" style="background:#d32f2f">' + IC.play + '</span><span class="tt">' + (i + 1) + '. ' + esc(c.t) + '<small>' + esc(c.d) + ' · ' + c.s.length + ' passaggi</small></span><span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span></button>';
+    }).join('');
+    el.innerHTML = '<div class="ios-wrap"><div class="gd-hero"><b>Ti mostro l’app dal vivo</b>Scegli un argomento: la guida apre la schermata vera e ti indica cosa toccare. Con la voce attiva va avanti da sola, come un video.</div>'
+      + '<div class="ios-sec">Argomenti</div><div class="ios-list">' + rows + '</div>'
+      + '<div class="ios-sec">Consigli</div><div class="ios-list noicon">'
+      + ['Pesati al mattino, appena sveglio, prima di mangiare.','Segna “Mangiato” dopo ogni pasto: vedi subito a che punto sei.','Se un pasto non ti va, usa “Cambia”: il resto della giornata si sistema da solo.','Ogni tanto salva una copia dei dati da Io.'].map(function(t){ return '<div class="ios-li" style="cursor:default"><span class="tt">' + t + '</span></div>'; }).join('')
+      + '</div><div style="height:20px"></div></div>';
+  };
+  // se la pagina Guida è già aperta, ridisegnala
+  try { if(typeof currentTab !== 'undefined' && currentTab === 'guida') renderGuida(); } catch(e) {}
+})();
+</script>
+
+
+<!-- ============================================================
+     RICERCA ALIMENTI più intelligente (v2.6): "mela" trova le mele,
+     prima gli alimenti semplici, niente doppioni, ricette dopo.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function stem(w){ return w.length >= 4 ? w.replace(/[aeiou]$/, '') : w; }
+  var SIMPLE = { 'Frutta':0, 'Verdure':0, 'Carne':0, 'Pesce':0, 'Uova':0, 'Latticini':0, 'Legumi':0, 'Cereali':0, 'Pasta':0.2, 'Riso':0, 'Pane':0, 'Frutta secca':0, 'Condimenti':0.2, 'Vegetale':0.2, 'Bevande':0.8, 'Dolci':0.8, 'Pizze':0.6, 'Salumi':0.3 };
+  function score(name, cat, words){
+    var n = norm(name), ws = n.split(' '), sc = 0;
+    for(var i = 0; i < words.length; i++) {
+      var w = words[i], st = stem(w);
+      // parola intera (anche al plurale: mela/mele, uovo/uova)
+      var vars = st === w ? [w] : ['a','e','i','o'].map(function(v){ return st + v; });
+      if(ws.some(function(x){ return vars.indexOf(x) >= 0; })) sc -= (ws[0] && vars.indexOf(ws[0]) >= 0) ? 2 : 1.2;
+      if(n.indexOf(st) === 0) sc += 0;
+      else if(ws.some(function(x){ return x.indexOf(st) === 0; })) sc += 1;
+      else if(n.indexOf(st) >= 0) sc += 2.5;
+      else return null;
+    }
+    sc += (SIMPLE[cat] != null ? SIMPLE[cat] : 0.4);
+    sc += Math.min(1.5, n.length / 40);
+    // gli alimenti di tutti i giorni prima
+    if(/^(latte (parzialmente|intero|scremato)|olio extravergine|pane (integrale|di grano|comune)|uovo di gallina|riso (basmati|bianco|parboiled|arborio|carnaroli)|petto di pollo intero|pasta (di semola|integrale)|spaghetti|penne|tonno in scatola al naturale|yogurt greco|mozzarella vaccina|patate|pomodori|insalata|fesa di tacchino|merluzzo|salmone)/.test(n)) sc -= 0.8;
+    if(/\(|succo|spremut|centrifug|sciropp|confettur|marmellat|essiccat|disidrat|in polvere|liofilizz/.test(n) && !words.some(function(w){ return /succ|sprem|centrif|marmel|confet/.test(w); })) sc += 0.7;
+    return sc;
+  }
+  window.searchFood = function(query){
+    var el = document.getElementById('search-results'); if(!el) return;
+    clearTimeout(window.searchTimeout); try { clearTimeout(_offlineTimer); } catch(e) {}
+    var fd = document.getElementById('food-detail'); if(fd) fd.style.display = 'none';
+    window._lastSearchQuery = query;
+    var q = norm(query);
+    if(!q) { el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:14px;">Scrivi il nome di un alimento, per esempio “mela” o “pollo”.<br><button class="btn btn-outline btn-sm" onclick="browseDatabase()" style="margin-top:12px;">Sfoglia per categoria</button></div>'; return; }
+    var words = q.split(' ').filter(function(w){ return w.length >= 2 || q.length < 3; });
+    if(!words.length) words = [q];
+    var seen = {}, list = [];
+    function push(f, cat, custom){
+      var k = norm(f.n); if(!k || seen[k]) return;
+      var s = score(f.n, cat, words); if(s === null) return;
+      seen[k] = 1; list.push({ f: f, s: s - (custom ? 1 : 0) });
+    }
+    try { JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]').forEach(function(f){ push(Object.assign({}, f, { _custom: true }), f.cat, true); }); } catch(e) {}
+    (typeof LOCAL_FOODS !== 'undefined' ? LOCAL_FOODS : []).forEach(function(f){ push(f, f.cat); });
+    for(var i = 0; i < DB_BASES.length; i++) {
+      var b = DB_BASES[i];
+      if(!(b[4] > 0)) continue;
+      push({ id:'db_' + i, n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], unit:'g', portion:100, cat:b[6] }, b[6]);
+    }
+    if(/pizz|focacc|pinsa|calzon|panzer/.test(q) && typeof PIZZA_DB !== 'undefined') PIZZA_DB.forEach(function(f){ push(f, 'Pizze'); });
+    list.sort(function(a, b){ return a.s - b.s; });
+    var foods = list.slice(0, 20).map(function(x){ return x.f; });
+    currentSearchResults = foods;
+    var rec = [];
+    if(typeof RICETTE_PER_DIETA !== 'undefined' && q.length >= 3) {
+      var dmap = { onnivoro:'onnivori', pescetariano:'pescetariani', vegetariano:'vegetariani', vegano:'vegani' };
+      var dk = dmap[(APP.profile || {}).dieta] || 'onnivori', dd = RICETTE_PER_DIETA[dk] || {}, rs = {};
+      Object.keys(dd).forEach(function(sec){ (dd[sec] || []).forEach(function(r){
+        if(rec.length >= 4) return; var k = norm(r.n); if(rs[k]) return;
+        if(score(r.n, '', words) !== null && score(r.n, '', words) < 3) { rs[k] = 1; rec.push({ _isRecipeResult: true, n: r.n, kcal: r.kcal, cho: r.cho, pro: r.pro, fat: r.fat, _recipeDbDiet: dk, _recipeDbSec: sec }); }
+      }); });
+    }
+    renderSearchResults(foods, query, rec);
+  };
+  window.renderSearchResults = function(results, query, rec){
+    var el = document.getElementById('search-results'); if(!el) return;
+    function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function r1(v){ return String(Math.round((+v || 0) * 10) / 10).replace('.', ','); }
+    var h = '';
+    if(!(results || []).length && !(rec || []).length) {
+      el.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;font-size:14px;">Nessun alimento trovato.<br><br><button class="btn btn-outline btn-sm" onclick="showCustomFoodForm(window._lastSearchQuery)">Aggiungi un alimento tuo</button></div>';
+      return;
+    }
+    if((results || []).length) {
+      h += '<div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;padding:4px 0 6px;">Alimenti · valori per 100 g</div>';
+      h += results.map(function(f, i){
+        return '<div class="food-result" onclick="selectFood(' + i + ')"><div class="food-result-name">' + e(f.n || f.name || 'Alimento') + (f._custom ? ' <span style="background:#ff9f0a;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;">TUO</span>' : '') + '</div>'
+          + '<div class="food-result-macros">' + Math.round(f.kcal) + ' kcal · Proteine ' + r1(f.pro) + ' g · Carboidrati ' + r1(f.cho) + ' g · Grassi ' + r1(f.fat) + ' g</div></div>';
+      }).join('');
+    }
+    if((rec || []).length) {
+      h += '<div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;padding:12px 0 6px;">Ricette · valori per porzione</div>';
+      h += rec.map(function(r){
+        return '<div class="food-result" onclick="_openRecipeFromSearch(\'' + r._recipeDbDiet + '\',\'' + r._recipeDbSec + '\',\'' + String(r.n || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')"><div class="food-result-name">' + e(String(r.n || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '')) + '</div><div class="food-result-macros">' + Math.round(r.kcal) + ' kcal a porzione</div></div>';
+      }).join('');
+    }
+    h += '<div style="text-align:center;padding:12px 0 4px;"><button class="btn btn-outline btn-sm" onclick="showCustomFoodForm(window._lastSearchQuery)">Non lo trovi? Aggiungilo tu</button></div>';
+    el.innerHTML = h;
+  };
+})();
+</script>
+
 </body>
 </html>
