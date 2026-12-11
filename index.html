@@ -24932,6 +24932,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   var _gen = window.generateMealPlanPrecise;
   if(typeof _gen === 'function') window.generateMealPlanPrecise = function(profile, macros, dayIndex, isTraining, seed){
     var meals = _gen.apply(this, arguments);
+    try { if(meals && profile && window.tkSafeMeals) window.tkSafeMeals(meals, profile, null); } catch(e) {}
     try {
       if(!meals || !profile || !macros || (typeof isOmadActive === 'function' && isOmadActive())) return meals;
       var m = get52MacrosForDay(macros, dayIndex);
@@ -26211,6 +26212,631 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(want && APP && APP.profile && APP.profile.macros) setTimeout(function(){ try { showMainTab(want); } catch(e) {} }, 60);
     return r;
   };
+})();
+</script>
+
+<!-- ============================================================
+     SICUREZZA DEL PIANO E DEI DATI (v2.8)
+     1. Allergie e diete: un controllo unico, su nome e ingredienti,
+        per ogni alimento messo dall'app (abitudini comprese).
+     2. Peso di oggi: salva solo le misure, tiene i pasti segnati.
+     3. Limiti sui numeri (massa grassa, misure, 5:2, backup).
+     4. Nomi puliti, foto più leggere, avviso se la memoria è piena.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+
+  // ─────────── 1. ALLERGIE E DIETE ───────────
+  // Per ogni allergia: cosa la contiene (re) e le diciture che la rendono sicura (ok, tolte prima del controllo)
+  var RULES = {
+    glutine: {
+      re: /pasta|spaghett|penne|fusill|rigaton|tagliatell|fettuccin|linguin|orecchiett|maccheron|paccher|bucatin|trofie|pastina|strozzaprett|mezze maniche|farfall|conchigli|tortiglion|cannellon|pappardell|vermicell|capellini|ditalin|tagliolin|gnocc|raviol|tortell|cappellett|agnolott|lasagn|avena|farro|orzo|kamut|segale|spelt|grano|frumento|malto d|birra|semol|farin|crusca|bulgur|couscous|cous cous|seitan|pane|panin|pancarr|tramezzin|sandwich|toast|crostin|bruschett|frisell|fette biscott|grissin|cracker|tarall|piadin|focacc|pizz|wrap|tortill|bagel|crepe|crêpe|pancake|waffle|biscott|frollin|cornett|brioch|croissant|merendin|torta|tortin|crostat|plum ?cake|ciambell|muffin|ciald|wafer|pan di spagna|panetton|pandoro|colomba|strudel|sfogliat|pasta sfoglia|pasta frolla|crumble|muesli|granola|cereali|corn ?flakes|barrett|pangrattat|impanat|cotolett|polpett|besciamell|salsa di soia|shoyu/,
+      ok: /senza glutine|gluten.?free|farin\w* di (riso|mais|ceci|mandorl\w*|cocco|grano saraceno|castagne|lenticchie|quinoa)|pasta di (riso|mais|legumi|lenticchie|ceci|piselli|mandorl\w*)|grano saraceno|granoturco|farinata|tortill\w* di (mais|patate)|gallett\w* di (riso|mais)|cracker\w* di (riso|mais)|tamari/g
+    },
+    lattosio: {
+      re: /latte|yogurt|ricott|feta|formagg|fiocchi di latte|burro|mozzarell|parmigian|\bgrana\b|pecorin|mascarpon|panna|stracchin|burrat|scamorz|provol|gorgonzol|kefir|besciamell|caciott|fontina|emmental|philadelphia|skyr|quark|cappuccin|caffellatte|macchiat|gelat(o|i)\b|crema pasticc|budin|cioccolato (al latte|bianco)|tiramis|cheesecake|frapp|sottilett|crescenza|taleggio|asiago|gruy|brie|camembert|cheddar|edamer|robiola|primo ?sale|casatella|squacquerone|caprino|tomino|latticin|cornett|brioch|croissant|pizz|lasagn|carbonara|cacio|whey|siero del latte|proteine del latte|caseina|\blassi\b|ghee|tzatziki/,
+      ok: /senza lattosio|delattosat\w*|zero lattosio|lactose.?free|(latte|bevanda|yogurt|panna|gelato|formagg\w*|mozzarell\w*|ricott\w*|burro|crema) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|nocciol\w*|anacard\w*|vegetal\w*|vegan\w*)|burro di (arachid\w*|mandorl\w*|cacao|anacard\w*|frutta secca)|latte di cocco|pizza marinara|cioccolato fondente/g
+    },
+    uova: {
+      re: /uov|albume|tuorl|maiones|frittat|omelett|carbonara|tiramis|pan di spagna|plum ?cake|muffin|crepe|crêpe|pancake|waffle|meringh|zabaion|tagliatell|fettuccin|pappardell|tagliolin|lasagn|cotolett|impanat|polpett|flan|quiche|torta|crostat|ciambell|biscott|frollin|savoiard|brioch|cornett|croissant|french toast|pane dorato/,
+      ok: /senza uov\w*|frittat\w* (di ceci|vegan\w*)|maiones\w* vegan\w*|uova vegan\w*|tofu strapazzato|pancake vegan\w*|polpett\w* vegan\w*/g
+    },
+    pesce: {
+      re: /tonno|salmon|merluzz|gamber|pesce|\borata|sgombr|branzin|acciug|alici|calamar|polpo|cozz|vongol|seppi|baccal|stoccafiss|trota|spigol|frutti di mare|sardin|surimi|scampi|aragost|granchi|aring|anguill|cernia|dentic|nasell|platess|sogliol|rombo|pangasio|halibut|tilapia|persico|ostric|capesant|cappesant|astice|mazzancoll|crostace|mollusc|totan|moscardin|sushi|sashimi|nigiri|bottarg|caviale|colatura|ricciola|ventresca|olio di pesce|omega.?3 di pesce/,
+      ok: /(tonno|salmone|pesce|gamber\w*)( \w+)? (vegetal\w*|vegan\w*|di soia)|omega.?3 vegetal\w*/g
+    },
+    frutta_secca: {
+      re: /mandorl|noci\b|noce\b(?! di cocco| moscata)|arachid|anacard|nocciol|pinol|pistacch|pesto|nutella|frutta secca|frutta a guscio|pecan|macadamia|brasile|pralin|marzapan|gianduia|crema spalmabile|torron|amarett/,
+      ok: /noce di cocco|noce moscata|pesto (di|senza) \w+ senza frutta secca/g
+    },
+    soia: {
+      re: /soia|tofu|tempeh|edamam|\bmiso\b|shoyu|tamari\b|natto|yuba|lecitina/,
+      ok: /senza soia/g
+    }
+  };
+  var MEAT = /\bpollo|manzo|vitell|maial|tacchin|prosciutt|bresaol|speck|pancett|guancial|salam|salsicc|w[uü]rstel|mortadell|lard[oi]\b|agnell|capretto|conigli|anatr|faraon|cotechin|zampon|capocoll|nduja|carne|rag[uù]|hamburger|burger|polpett|cotolett|bistecc|fegat|trippa|brodo di (carne|pollo|manzo|gallina)|strutto|kebab|cervo|cinghial|struzz|roast ?beef|spezzatin|salumi|porchetta|fesa|lonza|bacon|chorizo|pastrami|gelatina animale|colla di pesce/;
+  var MEAT_OK = /(hamburger|burger|polpett\w*|cotolett\w*|rag[uù]|salsicc\w*|w[uü]rstel|bistecc\w*|carne|affettat\w*|bacon|spezzatin\w*|straccett\w*|salame|fesa)( \w+)? (vegetal\w*|vegan\w*|(di|al|alla|con) (soia|tofu|seitan|legumi|ceci|lenticchie|fagioli|verdur\w*|melanzan\w*|zucchin\w*|spinaci|patat\w*|quinoa|miglio|piselli|funghi|cavolfiore|broccoli|tempeh|lupini|cioccolato|pesce|tonno|salmone|merluzzo|gamberi|seppi\w*|polpo|sgombro|alici|acciughe|sardine))/g;
+  var ANIMAL = /uov|albume|tuorl|yogurt|ricott|formagg|mozzarell|parmigian|\bgrana\b|pecorin|burro|latte|panna|miele|gelat|whey|siero del latte|proteine del latte|caseina|besciamell|maiones|cappuccin|caffellatte|macchiat|cornett|brioch|croissant|biscott|frollin|tiramis|pan di spagna|crema pasticc|budin|meringh|zabaion|sottilett|crescenza|stracchin|burrat|scamorz|provol|gorgonzol|kefir|caciott|fontina|emmental|philadelphia|skyr|quark|feta|fiocchi di latte|ghee|frittat|omelett|carbonara|cheesecake|pizz|lasagn|tagliatell|fettuccin|cacio|cioccolato (al latte|bianco)|\blassi\b|tzatziki|mascarpon|lardo/;
+  var VEGAN_SEG = /vegan|vegetal|plant.?based|(latte|bevanda|yogurt|panna|gelato|burro|formagg\w*|mozzarell\w*|ricott\w*|maiones\w*) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|nocciol\w*|anacard\w*|arachid\w*|cacao)|latte di cocco|cioccolato fondente|tofu strapazzato/;
+
+  // Ingredienti delle ricette, per nome
+  var ING = null;
+  function ingIndex(){
+    if(ING) return ING;
+    ING = {};
+    try {
+      Object.keys(RICETTE_PER_DIETA || {}).forEach(function(dk){
+        var d = RICETTE_PER_DIETA[dk] || {};
+        Object.keys(d).forEach(function(sec){
+          (d[sec] || []).forEach(function(r){
+            if(!r || !r.n) return;
+            var list = (r.ing || []).map(function(x){ var s = Array.isArray(x) ? x[1] : x; return String(s || '').split(':')[0].toLowerCase().trim(); }).filter(Boolean);
+            var k = String(r.n).toLowerCase().trim();
+            ING[k] = (ING[k] || []).concat(list);
+          });
+        });
+      });
+    } catch(e) {}
+    return ING;
+  }
+  function segmentsOf(name){
+    var n = String(name || '').replace(/^📖\s*/, '').toLowerCase().trim();
+    var segs = [n], ing = ingIndex()[n];
+    if(ing && ing.length) segs = segs.concat(ing);
+    return segs;
+  }
+  var SAFE = { glutine:/senza glutine|gluten.?free/, lattosio:/senza lattosio|delattosat|zero lattosio|lactose.?free/, uova:/senza uov/, soia:/senza soia/, frutta_secca:/senza frutta secca/ };
+  function hitsAllergy(seg, a){
+    var r = RULES[a]; if(!r) return false;
+    if(SAFE[a] && SAFE[a].test(seg)) return false;
+    return r.re.test(seg.replace(r.ok, ' '));
+  }
+  function hitsDiet(seg, dieta){
+    if(dieta === 'onnivoro' || !dieta) return false;
+    var s = seg.replace(MEAT_OK, ' $3 ');
+    var fish = RULES.pesce.re.test(s.replace(RULES.pesce.ok, ' '));
+    var meat = MEAT.test(s);
+    if(dieta === 'pescetariano') return meat;
+    if(dieta === 'vegetariano') return meat || fish;
+    if(dieta === 'vegano') return meat || fish || (!VEGAN_SEG.test(seg) && ANIMAL.test(seg));
+    return false;
+  }
+  // Categorie del database che non vanno mai bene
+  var CAT_DIET = { vegano:['Carne','Pesce','Salumi','Uova','Latticini'], vegetariano:['Carne','Pesce','Salumi'], pescetariano:['Carne','Salumi'] };
+  var CAT_ALL = { lattosio:['Latticini'], uova:['Uova'], pesce:['Pesce'], frutta_secca:['Frutta secca'] };
+  var _cache = {};
+  // Motivo per cui un alimento non va bene (o '' se va bene)
+  function problem(name, cat, dieta, allergie){
+    dieta = dieta || 'onnivoro'; allergie = allergie || 'nessuna';
+    var key = dieta + '|' + allergie + '|' + (cat || '') + '|' + name;
+    if(key in _cache) return _cache[key];
+    var out = '', segs = segmentsOf(name), first = segs[0];
+    if(cat && (CAT_DIET[dieta] || []).indexOf(cat) >= 0 && !(dieta === 'vegano' && VEGAN_SEG.test(first))) out = dieta;
+    if(!out && cat && (CAT_ALL[allergie] || []).indexOf(cat) >= 0 && !RULES[allergie].ok.test(first) && !(SAFE[allergie] && SAFE[allergie].test(first))) out = allergie;
+    if(RULES[allergie]) RULES[allergie].ok.lastIndex = 0;
+    if(!out) for(var i = 0; i < segs.length; i++) {
+      if(allergie !== 'nessuna' && hitsAllergy(segs[i], allergie)) { out = allergie; break; }
+      if(hitsDiet(segs[i], dieta)) { out = dieta; break; }
+    }
+    _cache[key] = out;
+    return out;
+  }
+  window.tkFoodProblem = problem;
+
+  // Il controllo per nome usato da tutti i generatori ora guarda anche gli ingredienti delle ricette
+  window._allergyBlocks = function(name, allergie){
+    if(!allergie || allergie === 'nessuna') return false;
+    return problem(name, '', 'onnivoro', allergie) === allergie;
+  };
+  var _hfo = window._habitFoodOk;
+  if(typeof _hfo === 'function') window._habitFoodOk = function(b, dieta, allergie){
+    return _hfo.apply(this, arguments) && !problem(b[0], b[6], dieta, allergie);
+  };
+  // Ricetta proposta: se non va bene per dieta o ingredienti, ne prova un'altra
+  var _pmr = window.pickMealRecipe;
+  if(typeof _pmr === 'function') window.pickMealRecipe = function(mk, kcal, dieta, allergie, seed, tgt){
+    for(var s = 0; s < 8; s++) {
+      var r = _pmr.call(this, mk, kcal, dieta, allergie, (seed || 0) + s * 7, tgt);
+      if(!r || !r[0]) return r;
+      if(!problem(r[0].n, '', dieta, allergie)) return r;
+    }
+    return null;
+  };
+
+  var WHY = { glutine:'senza glutine', lattosio:'senza lattosio', uova:'senza uova', pesce:'senza pesce', frutta_secca:'senza frutta secca', soia:'senza soia', vegano:'per la dieta vegana', vegetariano:'per la dieta vegetariana', pescetariano:'per la dieta pescetariana' };
+  var SUB = {
+    P_light: [/^yogurt di soia(?!.*(frutta|cocco|vaniglia))/, /^skyr/, /^yogurt greco/, /^fiocchi di latte/, /^latte di soia/, /^uovo di gallina intero/, /^tofu al naturale/],
+    P_main:  [/^petto di pollo intero/, /^fesa di tacchino/, /^merluzzo \(crudo/, /^tonno.*(naturale|al vapore)/, /^uovo di gallina intero/, /^lenticchie cotte/, /^ceci (cotti|lessati)/, /^tofu al naturale/, /^seitan/, /^fiocchi di latte/],
+    C_light: [/^gallette di riso/, /^avena senza glutine/, /^fiocchi d.avena/, /^pane integrale \(100/, /^banane/, /^mele/],
+    C_main:  [/^riso basmati/, /^riso parboiled/, /^quinoa/, /^patate/, /^pane integrale \(100/, /^gallette di riso/],
+    F:       [/^olio extravergine/, /^avocado/, /^semi di zucca/, /^mandorle/]
+  };
+  function newItem(b, kcal, why){
+    var f = { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6], unit:'g', portion:100 };
+    var g = b[4] > 0 ? kcal / (b[4] / 100) : 100;
+    g = Math.max(_minGramsFor(f), Math.min(_maxGramsFor(f), g));
+    f.grams = Math.round(g); f.total = calcFoodMacros(f, f.grams);
+    f._autoGen = true; f._why = why;
+    return f;
+  }
+  function pick(list, p, seed){
+    try { return _habitPick(list, p.dieta || 'onnivoro', p.allergie || 'nessuna', seed || 0, true); } catch(e) { return null; }
+  }
+  // Uno o due alimenti al posto di quello che non va bene
+  function substitute(f, mk, p, seed, reason){
+    var t = getFoodTotal(f), kc = t.kcal || 0;
+    var light = !(mk === 'pranzo' || mk === 'cena');
+    var why = 'Al posto di ' + String(f.n || '').replace(/^📖\s*/, '').split(/[,(]/)[0].trim() + ' (' + (WHY[reason] || 'per le tue scelte') + ')';
+    if(f._isRecipe) {
+      var r = window.pickMealRecipe(mk, kc, p.dieta || 'onnivoro', p.allergie || 'nessuna', (seed || 0) + 3, { cho:t.cho || 0, pro:t.pro || 0, fat:t.fat || 0 });
+      if(r && r[0] && !problem(r[0].n, '', p.dieta, p.allergie)) { r[0]._why = why; return [r[0]]; }
+      var bp = pick(light ? SUB.P_light : SUB.P_main, p, seed), bc = pick(light ? SUB.C_light : SUB.C_main, p, seed);
+      var out = [];
+      if(bp) out.push(newItem(bp, Math.max(60, (t.pro || 20) * 4 * 1.6), why));
+      var left = kc - (out[0] ? getFoodTotal(out[0]).kcal : 0);
+      if(bc && left > 40) out.push(newItem(bc, left, why));
+      return out;
+    }
+    if(kc < 15) return []; // caffè, tè e simili: si toglie
+    var role = (t.pro * 4) / kc >= 0.25 ? 'P' : (t.fat * 9) / kc >= 0.55 ? 'F' : 'C';
+    var list = role === 'P' ? (light ? SUB.P_light : SUB.P_main) : role === 'F' ? SUB.F : (light ? SUB.C_light : SUB.C_main);
+    // stessa famiglia se possibile: la pasta diventa pasta senza glutine, il pane gallette o pane senza glutine
+    var fam = null;
+    if(p.allergie === 'glutine' && f.cat === 'Pasta') fam = [/^pasta senza glutine/, /^(?=.*senza glutine)(?=.*(spaghett|penne|fusill|rigaton|pasta|maccheron))/];
+    if(p.allergie === 'glutine' && f.cat === 'Pane') fam = [/^pane senza glutine/, /^gallette di riso/];
+    if(p.allergie === 'lattosio' && /^latte/i.test(f.n || '')) fam = [/^latte di soia/, /bevanda di (soia|avena|riso)/];
+    var b = (fam && _habitPick(fam, p.dieta || 'onnivoro', p.allergie || 'nessuna', 0, false)) || pick(list, p, seed) || pick(light ? SUB.C_light.concat(SUB.P_light) : SUB.C_main.concat(SUB.P_main), p, seed) || pick(SUB.F, p, seed);
+    return b ? [newItem(b, kc, why)] : [];
+  }
+  // Aggiunge al pasto: se lo stesso alimento c'è già, aumenta quello (niente doppioni)
+  function putInto(arr, at, subs){
+    var ins = [];
+    subs.forEach(function(nf){
+      var same = arr.find(function(x){ return x && x !== nf && x.n === nf.n && !x._isRecipe && !nf._isRecipe; });
+      if(same) { same.grams = Math.round(Math.min(_maxGramsFor(same), (same.grams || 0) + (nf.grams || 0))); same.total = calcFoodMacros(same, same.grams); if(!same._why) same._why = nf._why; }
+      else ins.push(nf);
+    });
+    Array.prototype.splice.apply(arr, [at, 0].concat(ins));
+  }
+  function eatenToday(dayIdx){
+    var today = ((new Date().getDay() + 6) % 7) === dayIdx;
+    if(!today || !APP.dailyData || typeof getTodayKey !== 'function') return {};
+    var dd = APP.dailyData[getTodayKey()];
+    return (dd && dd.eaten) || {};
+  }
+  // Controlla un giorno: sostituisce quello che l'app ha messo e che non va bene. Ritorna true se ha cambiato qualcosa
+  window.tkSafeMeals = function(meals, p, dayIdx){
+    p = p || APP.profile; if(!meals || !p) return false;
+    var dieta = p.dieta || 'onnivoro', allergie = p.allergie || 'nessuna';
+    if(dieta === 'onnivoro' && allergie === 'nessuna') return false;
+    var eaten = dayIdx == null ? {} : eatenToday(dayIdx), changed = false;
+    Object.keys(meals).forEach(function(mk){
+      var arr = meals[mk]; if(!Array.isArray(arr) || eaten[mk]) return;
+      for(var i = arr.length - 1; i >= 0; i--) {
+        var f = arr[i]; if(!f || !(f._autoGen || f._habit)) continue;
+        var why = problem(f.n, f._isRecipe ? '' : f.cat, dieta, allergie);
+        if(!why) continue;
+        var subs = substitute(f, mk, p, (dayIdx || 0) * 3 + i, why);
+        arr.splice(i, 1);
+        putInto(arr, i, subs);
+        changed = true;
+      }
+      // un pasto non resta mai vuoto: frutta o gallette
+      if(!arr.length && changed) {
+        var light = !(mk === 'pranzo' || mk === 'cena');
+        var b = pick(light ? [/^mele/, /^banane/, /^gallette di riso/] : SUB.C_main, p, dayIdx || 0);
+        if(b) arr.push(newItem(b, light ? 120 : 400, 'Aggiunto perché il pasto non restasse vuoto'));
+      }
+    });
+    return changed;
+  };
+  function safeWeek(){
+    if(!APP || !APP.weekPlan || !APP.profile) return false;
+    var any = false;
+    DAYS.forEach(function(dk, i){
+      var day = APP.weekPlan[dk]; if(!day || typeof day !== 'object') return;
+      if(window.tkSafeMeals(day, APP.profile, i)) { any = true; try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
+    });
+    return any;
+  }
+
+  // Abitudini scelte alla registrazione: si aggiornano quando cambiano allergia o dieta
+  function purgeHabits(p){
+    var a = p && p.abitudini; if(!a) return;
+    ['colazione','pranzo','cena','spuntino'].forEach(function(g){
+      var group = (g === 'pranzo' || g === 'cena') ? 'principale' : g;
+      a[g] = (a[g] || []).map(function(o){
+        if(!o) return null;
+        if(o.key) { var b = _habitBuild(group, o.key, p.dieta || 'onnivoro', p.allergie || 'nessuna'); return b; }
+        o.items = (o.items || []).filter(function(f){ return !problem(f.n, f.cat, p.dieta, p.allergie); });
+        return o.items.length ? o : null;
+      }).filter(Boolean);
+    });
+  }
+  window.tkPurgeHabits = purgeHabits;
+  document.addEventListener('change', function(e){
+    if(!e.target || e.target.id !== 'f-allergie' || !APP.profile) return;
+    APP.profile.allergie = e.target.value || 'nessuna';
+    purgeHabits(APP.profile);
+    if(typeof hbRenderAll === 'function') hbRenderAll();
+  });
+  var _sd = window.selectDieta;
+  if(typeof _sd === 'function') window.selectDieta = function(v){
+    var r = _sd.apply(this, arguments);
+    if(APP.profile) { var s = document.getElementById('f-allergie'); if(s) APP.profile.allergie = s.value || 'nessuna'; purgeHabits(APP.profile); if(typeof hbRenderAll === 'function') hbRenderAll(); }
+    return r;
+  };
+  var _c4 = window.collectStep4;
+  if(typeof _c4 === 'function') window.collectStep4 = function(){
+    var r = _c4.apply(this, arguments);
+    if(r !== false && APP.profile) purgeHabits(APP.profile);
+    return r;
+  };
+
+  // ─────────── 2. TESTI PULITI (niente codice nei nomi) ───────────
+  function cleanName(s){ return String(s == null ? '' : s).replace(/[<>"`\\]/g, '').replace(/'/g, '’').replace(/\s+/g, ' ').trim().slice(0, 60); }
+  function cleanText(s){ return String(s == null ? '' : s).replace(/[<>`]/g, ''); }
+  window.tkCleanName = cleanName;
+  // mentre si scrive: nessun < > " ` nei campi di testo; negli spazi del nome anche l'apostrofo diventa ’
+  document.addEventListener('input', function(e){
+    var t = e.target; if(!t || !(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if(t.type && ['text','search',''].indexOf(t.type) < 0 && t.tagName === 'INPUT') return;
+    var v = t.value, nv = v.replace(/[<>"`\\]/g, '');
+    if(/^(f-nome|tf-nome)$/.test(t.id)) nv = nv.replace(/'/g, '’');
+    if(nv !== v) { var pos = t.selectionStart; t.value = nv; try { t.setSelectionRange(pos - (v.length - nv.length), pos - (v.length - nv.length)); } catch(_) {} }
+  }, true);
+  function cleanAll(){
+    var p = APP && APP.profile; if(!p) return;
+    if(p.nome != null) p.nome = cleanName(p.nome) || 'Atleta';
+    if(APP.weekPlan) DAYS.forEach(function(dk){
+      var d = APP.weekPlan[dk]; if(!d || typeof d !== 'object') return;
+      Object.keys(d).forEach(function(k){ if(Array.isArray(d[k])) d[k].forEach(function(f){ if(f && typeof f.n === 'string' && /[<>`]/.test(f.n)) f.n = cleanText(f.n); }); });
+    });
+    if(APP.dailyData) Object.keys(APP.dailyData).forEach(function(k){ var d = APP.dailyData[k]; if(d && typeof d.note === 'string') d.note = cleanText(d.note); });
+    (APP.history || []).forEach(function(h){ if(h && typeof h.text === 'string' && /[<>`]/.test(h.text)) h.text = cleanText(h.text); });
+    (APP.controlloHistory || []).forEach(function(h){ if(h && typeof h.note === 'string') h.note = cleanText(h.note); });
+  }
+  // Alimenti personalizzati: il nome viene pulito ogni volta che si salvano
+  function cleanCustoms(json){
+    try {
+      var arr = JSON.parse(json); if(!Array.isArray(arr)) return '[]';
+      return JSON.stringify(arr.filter(function(f){ return f && typeof f === 'object'; }).map(function(f){
+        f.n = cleanName(f.n) || 'Alimento';
+        ['cho','pro','fat','kcal','fiber'].forEach(function(m){ var x = Number(f[m]); f[m] = isFinite(x) && x >= 0 ? Math.min(x, 900) : 0; });
+        if(f.cat != null) f.cat = cleanName(f.cat);
+        return f;
+      }));
+    } catch(e) { return '[]'; }
+  }
+  try {
+    var _setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v){
+      if(k === 'tatanka_custom_foods') v = cleanCustoms(v);
+      return _setItem.call(this, k, v);
+    };
+    var cf = localStorage.getItem('tatanka_custom_foods');
+    if(cf) { var cc = cleanCustoms(cf); if(cc !== cf) localStorage.setItem('tatanka_custom_foods', cc); }
+  } catch(e) {}
+
+  // ─────────── 3. SALVATAGGIO: controllo del piano e avviso se la memoria è piena ───────────
+  var _warned = false;
+  function storageFull(){
+    if(_warned) return; _warned = true;
+    var d = document.createElement('div');
+    d.id = 'tk-store-full';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:99999;background:#c62828;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+    d.innerHTML = '<div style="margin-bottom:8px">La memoria del telefono per l’app è piena: le ultime modifiche non sono state salvate.</div><div style="font-weight:400;font-size:13px;margin-bottom:10px">Togli qualche foto dei progressi o la foto profilo, poi riprova. Puoi anche salvare una copia dei dati da Io.</div><button style="background:#fff;color:#c62828;border:0;border-radius:10px;padding:8px 14px;font-weight:700" onclick="this.parentNode.remove()">Ho capito</button>';
+    document.body.appendChild(d);
+  }
+  var _busy = false;
+  window.saveState = function(){
+    if(!_busy) {
+      _busy = true;
+      try { if(safeWeek()) setTimeout(rerender, 0); } catch(e) {}
+      try { cleanAll(); } catch(e) {}
+      _busy = false;
+    }
+    try {
+      localStorage.setItem('tatanka_state', JSON.stringify(APP));
+      _warned = false; var w = document.getElementById('tk-store-full'); if(w) w.remove();
+    } catch(e) { storageFull(); }
+  };
+  function rerender(){
+    try {
+      if(typeof currentTab === 'undefined') return;
+      if(currentTab === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+      else if(currentTab === 'settimana' && typeof renderSettimana === 'function') renderSettimana();
+    } catch(e) {}
+  }
+
+  // ─────────── 4. PESO DI OGGI ───────────
+  function num(id){
+    var el = document.getElementById(id); if(!el) return null;
+    var v = String(el.value || '').replace(',', '.').trim();
+    if(v === '') return null;
+    var n = parseFloat(v);
+    return isFinite(n) ? n : NaN;
+  }
+  function decimalInputs(){
+    ['input-peso-oggi','input-temp-oggi','input-vita-oggi','input-fianchi-oggi'].forEach(function(id){
+      var el = document.getElementById(id); if(!el || el.type === 'text') return;
+      el.type = 'text'; el.inputMode = 'decimal'; el.autocomplete = 'off';
+      if(el.placeholder) el.placeholder = el.placeholder.replace('.', ',');
+    });
+  }
+  var _odg = window.openDatiGiornalieri;
+  if(typeof _odg === 'function') window.openDatiGiornalieri = function(){
+    decimalInputs();
+    var r = _odg.apply(this, arguments);
+    var d = (APP.dailyData || {})[getTodayKey()] || {};
+    [['input-peso-oggi','peso'],['input-temp-oggi','temp'],['input-vita-oggi','vita'],['input-fianchi-oggi','fianchi']].forEach(function(x){
+      var el = document.getElementById(x[0]); if(el) el.value = d[x[1]] ? String(d[x[1]]).replace('.', ',') : '';
+    });
+    return r;
+  };
+  window.saveDatiGiornalieri = function(){
+    var peso = num('input-peso-oggi'), temp = num('input-temp-oggi'), vita = num('input-vita-oggi'), fi = num('input-fianchi-oggi');
+    var bad = function(v, lo, hi){ return v !== null && !(v >= lo && v <= hi); };
+    if(bad(peso, 30, 300)) { notify('⚠️ Controlla il peso: scrivi un numero tra 30 e 300 kg (per esempio 70,5)'); return; }
+    if(bad(temp, 34, 42)) { notify('⚠️ Controlla la temperatura: tra 34 e 42 °C'); return; }
+    if(bad(vita, 40, 200)) { notify('⚠️ Controlla la vita: tra 40 e 200 cm'); return; }
+    if(bad(fi, 50, 200)) { notify('⚠️ Controlla i fianchi: tra 50 e 200 cm'); return; }
+    var today = getTodayKey();
+    if(!APP.dailyData) APP.dailyData = {};
+    var d = APP.dailyData[today] || (APP.dailyData[today] = {}); // i pasti segnati restano
+    var r1 = function(v){ return v === null ? null : Math.round(v * 10) / 10; };
+    d.peso = r1(peso); d.temp = r1(temp); d.vita = r1(vita); d.fianchi = r1(fi);
+    var noteEl = document.getElementById('input-note-oggi');
+    d.note = noteEl ? cleanText(noteEl.value || '') : (d.note || '');
+    d.timestamp = new Date().toISOString();
+    if(!APP.history) APP.history = [];
+    APP.history.push({ date: new Date().toISOString(), type: 'misurazione',
+      text: 'Peso: ' + (d.peso ? String(d.peso).replace('.', ',') + ' kg' : '--') + (d.temp ? ', temperatura ' + String(d.temp).replace('.', ',') + ' °C' : '') + (d.note ? ' — ' + d.note : '') });
+    saveState(); closeModal('modal-dati-giornalieri'); notify('Dati salvati');
+    rerender();
+  };
+
+  // ─────────── 5. LIMITI SUI NUMERI ───────────
+  var _c1 = window.collectStep1;
+  if(typeof _c1 === 'function') window.collectStep1 = function(){
+    var ne = document.getElementById('f-nome'); if(ne) ne.value = cleanName(ne.value);
+    var ok = _c1.apply(this, arguments);
+    if(!ok) return ok;
+    var p = APP.profile;
+    if(p.eta > 90) { notify('⚠️ L’app è pensata per persone dai 18 ai 90 anni'); return false; }
+    if(p.altezza < 130) { notify('⚠️ Altezza non valida: inserisci un valore tra 130 e 230 cm'); return false; }
+    return ok;
+  };
+  var _c2 = window.collectStep2;
+  if(typeof _c2 === 'function') window.collectStep2 = function(){
+    var p = APP.profile || {}, m = p.misura_method || 'visiva';
+    var v = function(id){ var e = document.getElementById(id); return e ? parseFloat(String(e.value).replace(',', '.')) || 0 : 0; };
+    if(m === 'circonferenze') {
+      var vi = v('c-vita'), fi = v('c-fianchi'), co = v('c-collo');
+      if(vi && !(vi >= 40 && vi <= 200)) { notify('⚠️ Controlla la vita: tra 40 e 200 cm'); return false; }
+      if(fi && !(fi >= 50 && fi <= 200)) { notify('⚠️ Controlla i fianchi: tra 50 e 200 cm'); return false; }
+      if(co && !(co >= 20 && co <= 70)) { notify('⚠️ Controlla il collo: tra 20 e 70 cm'); return false; }
+    }
+    if(m === 'plicometria') {
+      var bad = ['p-tricipite','p-sottoscapolare','p-addome','p-sovrailiaca','p-coscia','p-pettorale'].some(function(id){ var x = v(id); return x && !(x >= 3 && x <= 80); });
+      if(bad) { notify('⚠️ Controlla le pliche: ogni misura va da 3 a 80 mm'); return false; }
+    }
+    if(m === 'bia') {
+      var b = v('bia-bf');
+      if(b && !(b >= 4 && b <= 60)) { notify('⚠️ La massa grassa della bilancia va da 4 a 60%'); return false; }
+    }
+    var ok = _c2.apply(this, arguments);
+    if(!ok) return ok;
+    var bf = Number(APP.profile.bf_attuale), min = APP.profile.sesso === 'F' ? 10 : 4;
+    if(!(bf >= min && bf <= 60)) {
+      notify('⚠️ Con queste misure la massa grassa risulta ' + (isFinite(bf) ? Math.round(bf) + '%' : 'impossibile da calcolare') + ', un valore non realistico. Controlla le misure.');
+      return false;
+    }
+    return ok;
+  };
+  // Il calcolo dei macro non parte mai da valori impossibili
+  var _cm = window.calcMacros;
+  if(typeof _cm === 'function') window.calcMacros = function(p){
+    if(p) {
+      var min = p.sesso === 'F' ? 10 : 4, bf = Number(p.bf_attuale);
+      if(isFinite(bf) && bf > 0 && (bf < min || bf > 60)) p.bf_attuale = Math.max(min, Math.min(60, bf));
+      if(p.bf_obiettivo != null && Number(p.bf_obiettivo) > 60) p.bf_obiettivo = 60;
+    }
+    var m = _cm.apply(this, arguments);
+    if(m && p) {
+      var w = Number(p.peso) || 70;
+      if(!(m.pro > 0)) m.pro = Math.round(w * 1.6);
+      if(!(m.fat > 0)) m.fat = Math.round(w * 0.8);
+      if(!(m.cho > 0)) m.cho = 100;
+      if(m.tbw != null && !(m.tbw > 0)) m.tbw = Math.round(w * 0.75 * 10) / 10;
+    }
+    return m;
+  };
+  var _sc = window.saveControllo;
+  if(typeof _sc === 'function') window.saveControllo = function(){
+    var g = function(id){ var e = document.getElementById(id); if(!e || e.value === '') return null; return parseFloat(String(e.value).replace(',', '.')); };
+    var peso = g('ctrl-peso'), bia = g('ctrl-bia-bf'), vita = g('ctrl-vita'), fi = g('ctrl-fianchi');
+    if(peso !== null && !(peso >= 30 && peso <= 300)) { notify('⚠️ Controlla il peso: tra 30 e 300 kg'); return; }
+    if(bia !== null && !(bia >= 4 && bia <= 60)) { notify('⚠️ La massa grassa va da 4 a 60%'); return; }
+    if(vita !== null && !(vita >= 40 && vita <= 200)) { notify('⚠️ Controlla la vita: tra 40 e 200 cm'); return; }
+    if(fi !== null && !(fi >= 50 && fi <= 200)) { notify('⚠️ Controlla i fianchi: tra 50 e 200 cm'); return; }
+    return _sc.apply(this, arguments);
+  };
+
+  // 5:2: da 400 a 800 kcal, al massimo 2 giorni e non uno dopo l'altro
+  function adjacent(a, b){ var d = Math.abs(a - b); return d === 1 || d === 6; }
+  function norm52(f){
+    if(!f) return;
+    var k = parseInt(f.fiveTwoCalories, 10);
+    if(!(k >= 400 && k <= 800)) f.fiveTwoCalories = !(k > 0) ? 500 : Math.max(400, Math.min(800, k));
+    var days = (Array.isArray(f.fiveTwoDays) ? f.fiveTwoDays : [1,4]).filter(function(x){ return x >= 0 && x <= 6; });
+    var out = [];
+    days.forEach(function(x){ if(out.length < 2 && out.indexOf(x) < 0 && !out.some(function(y){ return adjacent(x, y); })) out.push(x); });
+    f.fiveTwoDays = out.length ? out : [1,4];
+  }
+  var _s52 = window.fastSet52Kcal;
+  if(typeof _s52 === 'function') window.fastSet52Kcal = function(val){
+    var k = parseInt(String(val).replace(/[^\d]/g, ''), 10);
+    if(!(k >= 400 && k <= 800)) {
+      var c = !(k > 0) ? 500 : Math.max(400, Math.min(800, k));
+      notify('Nel 5:2 i giorni ridotti vanno da 400 a 800 kcal: impostato ' + c);
+      var el = document.getElementById('fast-52-kcal'); if(el) el.value = c;
+      k = c;
+    }
+    return _s52.call(this, String(k));
+  };
+  var _t52 = window.fastToggle52Day;
+  if(typeof _t52 === 'function') window.fastToggle52Day = function(idx){
+    var f = getFasting(); if(!f.fiveTwoDays) f.fiveTwoDays = [1,4];
+    if(f.fiveTwoDays.indexOf(idx) < 0) {
+      if(f.fiveTwoDays.length >= 2) { notify('Nel 5:2 i giorni ridotti sono 2 a settimana: togline uno prima di sceglierne un altro'); return; }
+      if(f.fiveTwoDays.some(function(y){ return adjacent(idx, y); })) { notify('Scegli due giorni non consecutivi, per esempio lunedì e giovedì'); return; }
+    }
+    return _t52.apply(this, arguments);
+  };
+
+  // ─────────── 6. BACKUP: completo in uscita, controllato in entrata ───────────
+  window.exportProfile = function(){
+    var customs = []; try { customs = JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]'); } catch(e) {}
+    var backup = { app:'TATANKA', version:'2.0', exportDate:new Date().toISOString(),
+      profile:APP.profile, dailyData:APP.dailyData, weekPlan:APP.weekPlan, trainingDays:APP.trainingDays,
+      history:APP.history, controlloHistory:APP.controlloHistory, photos:APP.photos,
+      fasting:APP.fasting || null, customFoods:customs };
+    var blob = new Blob([JSON.stringify(backup, null, 2)], { type:'application/json' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'TATANKA_backup_' + String((APP.profile && APP.profile.nome) || 'profilo').replace(/[^\wÀ-ÿ’]+/g, '_') + '_' + getTodayKey() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    try { localStorage.setItem('tatanka_last_backup', String(Date.now())); } catch(e) {}
+    var card = document.getElementById('tk-backup-card'); if(card) card.remove();
+    notify('📤 Copia dei dati salvata');
+  };
+  var DIETE = ['onnivoro','vegetariano','vegano','pescetariano'];
+  var ALLERGIE = ['nessuna','glutine','lattosio','frutta_secca','uova','pesce','soia'];
+  var OBIETTIVI = ['dimagrimento','massa','peaking','recomposizione','mantenimento','reset'];
+  function checkBackup(b){
+    if(!b || typeof b !== 'object' || Array.isArray(b)) return 'il file non è una copia dei dati di TATANKA';
+    var p = b.profile;
+    if(!p || typeof p !== 'object' || Array.isArray(p)) return 'nel file manca il profilo';
+    var n = function(x){ return Number(x); };
+    if(!(n(p.eta) >= 18 && n(p.eta) <= 90)) return 'l’età deve essere tra 18 e 90 anni';
+    if(!(n(p.altezza) >= 130 && n(p.altezza) <= 230)) return 'l’altezza deve essere tra 130 e 230 cm';
+    if(!(n(p.peso) >= 35 && n(p.peso) <= 300)) return 'il peso deve essere tra 35 e 300 kg';
+    if(p.sesso !== 'M' && p.sesso !== 'F') return 'manca il sesso';
+    if(p.idoneo === false) return 'il profilo indica una condizione per cui serve il medico o un dietista';
+    if(p.bf_attuale != null && !(n(p.bf_attuale) >= 4 && n(p.bf_attuale) <= 60)) return 'la massa grassa deve essere tra 4 e 60%';
+    if(p.obiettivo && OBIETTIVI.indexOf(p.obiettivo) < 0) return 'l’obiettivo non è riconosciuto';
+    var bmi = n(p.peso) / Math.pow(n(p.altezza) / 100, 2);
+    if(bmi < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(p.obiettivo) >= 0) return 'con questo peso non si può scegliere un obiettivo per dimagrire';
+    return '';
+  }
+  window.importProfile = function(input){
+    var file = input && input.files && input.files[0]; if(!file) return;
+    if(file.size > 40 * 1024 * 1024) { notify('❌ Il file è troppo grande per essere una copia dei dati'); input.value = ''; return; }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var b;
+      try { b = JSON.parse(e.target.result); } catch(err) { notify('❌ Il file non si legge: non è una copia dei dati di TATANKA'); return; }
+      var why = checkBackup(b);
+      if(why) { notify('❌ Non posso usare questo file: ' + why); return; }
+      var p = b.profile;
+      p.nome = cleanName(p.nome) || 'Atleta';
+      if(DIETE.indexOf(p.dieta) < 0) p.dieta = 'onnivoro';
+      if(ALLERGIE.indexOf(p.allergie) < 0) p.allergie = 'nessuna';
+      if(!confirm('Vuoi usare i dati di ' + p.nome + '? Quelli che hai ora su questo telefono verranno sostituiti.')) return;
+      var obj = function(x){ return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
+      var arr = function(x){ return Array.isArray(x) ? x : []; };
+      APP.profile = p;
+      APP.dailyData = obj(b.dailyData);
+      APP.weekPlan = obj(b.weekPlan);
+      APP.trainingDays = (Array.isArray(b.trainingDays) && b.trainingDays.length === 7) ? b.trainingDays.map(Boolean) : [false,false,false,false,false,true,false];
+      APP.history = arr(b.history); APP.controlloHistory = arr(b.controlloHistory);
+      APP.photos = arr(b.photos).filter(function(f){ return f && typeof f.data === 'string' && /^data:image\//.test(f.data); });
+      if(p.photo && !(typeof p.photo === 'string' && /^data:image\//.test(p.photo))) p.photo = null;
+      if(b.fasting && typeof b.fasting === 'object') { APP.fasting = b.fasting; norm52(APP.fasting); }
+      if(Array.isArray(b.customFoods) && b.customFoods.length) {
+        try {
+          var cur = JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]');
+          var names = cur.map(function(f){ return String(f.n).toLowerCase(); });
+          b.customFoods.forEach(function(f){ if(f && f.n && names.indexOf(String(f.n).toLowerCase()) < 0) cur.push(f); });
+          localStorage.setItem('tatanka_custom_foods', JSON.stringify(cur));
+        } catch(err) {}
+      }
+      try { _sanitizeHealthData(); } catch(err) {}
+      // i macro si ricalcolano se nel file non sono credibili
+      var m = p.macros, floor = p.sesso === 'F' ? 1200 : 1500;
+      if(!m || !(m.kcalActual >= floor) || !(m.kcalActual <= 6000) || !(m.pro > 0) || !(m.fat > 0) || !(m.cho > 0)) p.macros = calcMacros(p);
+      if(!Object.keys(APP.weekPlan).some(function(k){ return DAYS.indexOf(k) >= 0; })) APP.weekPlan = generateWeekPlan(p, p.macros);
+      purgeHabits(p);
+      saveState(); notify('✅ Dati di ' + p.nome + ' pronti'); showMainDashboard();
+    };
+    reader.readAsText(file); input.value = '';
+  };
+
+  // ─────────── 7. FOTO PIÙ LEGGERE ───────────
+  function shrink(dataUrl, max, cb){
+    var img = new Image();
+    img.onload = function(){
+      var s = Math.min(1, max / Math.max(img.width, img.height));
+      if(s >= 1 && dataUrl.length < 400000) { cb(dataUrl); return; }
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      try { cb(c.toDataURL('image/jpeg', 0.78)); } catch(e) { cb(dataUrl); }
+    };
+    img.onerror = function(){ cb(null); };
+    img.src = dataUrl;
+  }
+  function readImage(input, max, cb){
+    var file = input && input.files && input.files[0]; if(!file) return;
+    if(!/^image\//.test(file.type)) { notify('Scegli una foto'); input.value = ''; return; }
+    var r = new FileReader();
+    r.onload = function(e){ shrink(e.target.result, max, function(d){ if(d) cb(d); else notify('Questa foto non si apre: provane un’altra'); }); };
+    r.readAsDataURL(file); input.value = '';
+  }
+  window.uploadProfilePhoto = function(input){
+    readImage(input, 480, function(d){
+      if(!APP.profile) APP.profile = {};
+      APP.profile.photo = d; saveState();
+      if(typeof renderProfiloView === 'function') renderProfiloView();
+      notify('✅ Foto profilo aggiornata');
+    });
+  };
+  window.addFoto = function(input){
+    readImage(input, 1100, function(d){
+      if(!APP.photos) APP.photos = [];
+      APP.photos.push({ data:d, date:new Date().toISOString(), label:'Settimana ' + (APP.photos.length + 1) });
+      if(!APP.history) APP.history = [];
+      APP.history.push({ date:new Date().toISOString(), type:'foto', text:'Foto progresso aggiunta' });
+      saveState();
+      try { renderFotoModal(); } catch(e) {}
+      if(currentTab === 'grafici' && typeof renderGrafici === 'function') renderGrafici();
+      if(currentTab === 'profilo-view' && typeof renderProfiloView === 'function') renderProfiloView();
+      notify('📸 Foto aggiunta');
+    });
+  };
+
+  // ─────────── 8. ALL'APERTURA: sistema i dati già salvati ───────────
+  function startup(){
+    try {
+      if(!APP || !APP.profile) return;
+      if(APP.fasting) norm52(APP.fasting);
+      var p = APP.profile, min = p.sesso === 'F' ? 10 : 4;
+      if(isFinite(Number(p.bf_attuale)) && (p.bf_attuale < min || p.bf_attuale > 60) && p.peso) { p.macros = calcMacros(p); }
+      purgeHabits(p);
+      safeWeek(); cleanAll();
+      // foto già salvate molto pesanti: si alleggeriscono
+      var jobs = [];
+      if(typeof p.photo === 'string' && p.photo.length > 300000) jobs.push(function(done){ shrink(p.photo, 480, function(d){ if(d) p.photo = d; done(); }); });
+      (APP.photos || []).forEach(function(f){ if(f && typeof f.data === 'string' && f.data.length > 500000) jobs.push(function(done){ shrink(f.data, 1100, function(d){ if(d) f.data = d; done(); }); }); });
+      var left = jobs.length;
+      jobs.forEach(function(j){ j(function(){ if(--left === 0) saveState(); }); });
+      saveState(); rerender();
+    } catch(e) {}
+  }
+  if(document.readyState === 'complete') setTimeout(startup, 300);
+  else window.addEventListener('load', function(){ setTimeout(startup, 300); });
 })();
 </script>
 
