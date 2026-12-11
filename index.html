@@ -18203,7 +18203,10 @@ function _drawDigiunoPage(el) {
     if(el2) { el2.setAttribute('stroke', sc); el2.setAttribute('stroke-dashoffset', off.toFixed(2)); }
     const td = document.getElementById('fast-time-display');
     if(td) {
-      if(getFasting().protocol === '5:2') {
+      if(!getFasting().enabled) {
+        td.textContent = 'Non attivo';
+        if(el2) { el2.setAttribute('stroke', '#8e8e93'); el2.setAttribute('stroke-dashoffset', circ.toFixed(2)); }
+      } else if(getFasting().protocol === '5:2') {
         td.textContent = fastIs52RestrictedToday() ? 'Restrizione' : 'Normale';
       } else {
         td.textContent = inF ? (mL > 0 ? fastFormatTime(mL) : '🎉 Aperta!') : (mL !== null ? fastFormatTime(Math.abs(mL)) : '--');
@@ -23164,7 +23167,7 @@ function _mapdConfirm() {
     // Obiettivo
     var objLbl = {dimagrimento:'Perdere grasso', massa:'Aumentare la massa', recomposizione:'Ricomposizione', mantenimento:'Mantenermi', reset:'Pausa dalla dieta', peaking:'Definizione'}[p.obiettivo] || 'Il tuo obiettivo';
     var lean = (p.peso || 70) * (1 - (p.bf_attuale || 20) / 100);
-    var tPeso = Math.round(lean / (1 - (p.bf_obiettivo || p.bf_attuale || 15) / 100) * 10) / 10;
+    var tPeso = p.peso_obiettivo > 0 ? p.peso_obiettivo : Math.round(lean / (1 - (p.bf_obiettivo || p.bf_attuale || 15) / 100) * 10) / 10;
     var start = new Date(p.weekStart || new Date());
     var wEl = Math.floor((new Date() - start) / (7*24*3600*1000));
     var wLeft = Math.max(0, (m.weeksToGoal || 0) - wEl);
@@ -23172,7 +23175,7 @@ function _mapdConfirm() {
     var showTarget = ['dimagrimento','peaking','massa','recomposizione'].indexOf(p.obiettivo) !== -1;
     h += '<div class="ios-sec">Obiettivo</div><div class="ios-card ios-pad" onclick="showMainTab(\'profilo-view\')" style="cursor:pointer;">'
        + '<div class="ios-goal"><b>' + esc(objLbl) + '</b><span style="color:var(--ios-label2);">' + (wLeft ? 'ancora ' + wLeft + (wLeft === 1 ? ' settimana' : ' settimane') : 'periodo concluso') + '</span></div>'
-       + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg</div>' : '')
+       + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg' + (p._tappa ? ' · prima tappa' : '') + '</div>' : '')
        + '<div class="ios-bar" style="margin-top:12px;"><i style="width:' + pct + '%;background:var(--ios-accent)"></i></div></div>';
 
     el.innerHTML = h;
@@ -26837,6 +26840,329 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   if(document.readyState === 'complete') setTimeout(startup, 300);
   else window.addEventListener('load', function(){ setTimeout(startup, 300); });
+})();
+</script>
+
+<!-- ============================================================
+     OBIETTIVI REALISTICI E DIGIUNO CHE FUNZIONA (v2.9)
+     1. Calorie: formula di Mifflin-St Jeor (la più affidabile).
+     2. Obiettivo: peso di arrivo sensato per ogni scelta e settimane
+        calcolate sul deficit (o surplus) vero del piano.
+     3. Digiuno 16:8, 18:6, 20:4: i pasti stanno nella finestra.
+     4. 5:2: due pasti piccoli e proteici nei giorni ridotti.
+     5. OMAD: un pasto vero, con porzioni normali.
+     6. Cambiando il digiuno, il menù della settimana si adatta.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+  var WEEK = 7 * 24 * 3600 * 1000;
+  var EFF = 0.8; // nella vita reale il corpo si adatta e non tutti i giorni sono precisi
+
+  // ─────────── 1. CALORIE ───────────
+  window.calcRMR = function(p){
+    var w = Number(p && p.peso) || 70, h = Number(p && p.altezza) || 170, a = Number(p && p.eta) || 30;
+    return Math.round(10 * w + 6.25 * h - 5 * a + ((p && p.sesso) === 'F' ? -161 : 5));
+  };
+
+  function trainingCount(p){
+    if(APP && Array.isArray(APP.trainingDays) && APP.trainingDays.length === 7 && APP.profile === p) return APP.trainingDays.filter(Boolean).length;
+    return { nessuno:0, '1x_settimana':1, '2x_settimana':2, '3x_settimana':3, '4x_settimana':4, '5x_settimana':5, '6x_settimana':6 }[p && p.allenamento] || 3;
+  }
+  function r1(x){ return Math.round(x * 10) / 10; }
+
+  // Peso di arrivo (fissato una volta per obiettivo) e settimane (dal punto in cui si è)
+  function goalPlan(p, m){
+    if(!p || !m || !(Number(p.peso) > 0)) return;
+    var obj = p.obiettivo || 'mantenimento', w = Number(p.peso), bf = Number(p.bf_attuale) || 20, F = p.sesso === 'F';
+    var lean = w * (1 - bf / 100), fat = w - lean;
+    var nT = trainingCount(p);
+    var avg = ((m.kcalActual || 0) * (7 - nT) + (m.kcalTraining || m.kcalActual || 0) * nT) / 7;
+    var bal = avg - (m.tdee || avg);                 // < 0 deficit, > 0 surplus
+    var perWeek = Math.abs(bal) * 7 / 7700 * EFF;    // kg di grasso a settimana
+
+    // tappa raggiunta: si calcola la successiva
+    if(p._tappa && p._goalV === 2 && (obj === 'dimagrimento' || obj === 'peaking') && w <= p.peso_obiettivo + 0.3) p._goalV = 0;
+    if(p._goalFor !== obj || p._goalV !== 2 || !(p.peso_obiettivo > 0)) {
+      var bfT = bf, pT = w;
+      if(obj === 'dimagrimento' || obj === 'peaking') {
+        bfT = obj === 'peaking' ? Math.max(bf - 5, F ? 18 : 10) : Math.max(bf - 10, F ? 20 : 12);
+        if(bfT >= bf - 1) bfT = Math.max(F ? 15 : 8, bf - 3);
+        if(bfT >= bf) bfT = bf - 1;
+        pT = lean / (1 - bfT / 100);
+        // traguardo lontano: prima tappa raggiungibile in 24 settimane
+        p._tappa = false;
+        if((w - pT) / Math.max(0.05, perWeek) > 24) { pT = w - Math.max(0.05, perWeek) * 24; bfT = (fat - (w - pT)) / pT * 100; p._tappa = true; }
+      } else if(obj === 'massa') {
+        var gain = Math.min(w * 0.005, Math.max(0.15, perWeek)) * 16;  // 16 settimane di fase
+        pT = w + gain; bfT = (fat + gain * 0.5) / pT * 100;
+      } else if(obj === 'recomposizione') {
+        var loss = Math.max(0.05, perWeek) * 16, mus = (nT >= 3 ? 0.08 : 0.05) * 16;
+        pT = w - loss + mus; bfT = (fat - loss) / pT * 100;
+      }
+      p.bf_obiettivo = r1(bfT); p.peso_obiettivo = r1(pT);
+      p._goalFor = obj; p._goalV = 2;
+    }
+    var left, weeks;
+    if(obj === 'dimagrimento' || obj === 'peaking') {
+      left = Math.max(0, w - p.peso_obiettivo);
+      weeks = Math.max(4, Math.ceil(left / Math.max(0.05, perWeek) - 0.15));
+    } else if(obj === 'massa') {
+      left = Math.max(0, p.peso_obiettivo - w);
+      weeks = Math.max(4, Math.ceil(left / Math.max(0.1, Math.min(w * 0.005, perWeek))));
+    } else if(obj === 'recomposizione') {
+      weeks = 16;
+    } else {
+      weeks = 12;
+    }
+    // il conto parte dall'inizio: chi è già avanti vede le settimane giuste
+    var elapsed = p.weekStart ? Math.max(0, Math.floor((Date.now() - new Date(p.weekStart)) / WEEK)) : 0;
+    m.weeksToGoal = (obj === 'recomposizione' || obj === 'mantenimento' || obj === 'reset') ? Math.max(weeks, elapsed + 4) : elapsed + weeks;
+    m.kgPerWeek = r1(perWeek * (bal < 0 ? -1 : 1));
+    m.pesoObiettivo = p.peso_obiettivo;
+    m.avvisoMassa = (obj === 'massa' && bf >= (F ? 32 : 22)) ? 1 : 0;
+  }
+  window.tkGoalPlan = goalPlan;
+
+  var _cm = window.calcMacros;
+  window.calcMacros = function(p){
+    var m = _cm.apply(this, arguments);
+    if(!m || !p) return m;
+    // 100 g di carboidrati minimi: se fanno sforare le calorie, si riducono i grassi (mai sotto 0,6 g per kg)
+    var w = Number(p.peso) || 70;
+    // Dimagrimento: deficit proporzionale al peso (0,5-0,75% a settimana), mai oltre il 25% e mai sotto le soglie minime
+    if(p.obiettivo === 'dimagrimento' && m.tdee > 0) {
+      var bfa = Number(p.bf_attuale) || 20, rate = bfa >= 30 ? 0.0075 : bfa >= 20 ? 0.006 : 0.005;
+      var def = Math.max(400, Math.min(m.tdee * 0.25, w * rate * 1100));
+      var kc = Math.max(p.sesso === 'F' ? 1200 : 1500, Math.round(m.tdee * 0.75), Math.round(m.tdee - def));
+      if(Math.abs(kc - m.kcalTarget) > 20) {
+        m.kcalTarget = kc;
+        m.fat = Math.max(Math.round(w * 0.8), Math.round(kc * 0.25 / 9));
+        m.cho = Math.max(100, Math.round((kc - m.pro * 4 - m.fat * 9) / 4));
+        m.choPlusTraining = m.cho + 30;
+        m.kcalActual = Math.round(m.pro * 4 + m.fat * 9 + m.cho * 4);
+        m.kcalTraining = Math.round(m.pro * 4 + m.fat * 9 + m.choPlusTraining * 4);
+      }
+    }
+    if(m.kcalActual > m.kcalTarget + 40 && m.cho <= 100) {
+      var fatNew = Math.max(Math.round(w * 0.6), Math.round((m.kcalTarget - m.pro * 4 - m.cho * 4) / 9));
+      if(fatNew < m.fat) {
+        m.fat = fatNew;
+        m.kcalActual = Math.round(m.pro * 4 + m.fat * 9 + m.cho * 4);
+        m.kcalTraining = Math.round(m.pro * 4 + m.fat * 9 + m.choPlusTraining * 4);
+      }
+    }
+    goalPlan(p, m);
+    return m;
+  };
+
+  // Sotto peso (BMI < 18,5) anche per mantenere o aumentare: avviso chiaro
+  var _c3 = window.collectStep3;
+  if(typeof _c3 === 'function') window.collectStep3 = function(){
+    var ok = _c3.apply(this, arguments);
+    if(!ok) return ok;
+    var p = APP.profile, bmi = (p.peso && p.altezza) ? p.peso / Math.pow(p.altezza / 100, 2) : 22;
+    if(bmi < 18.5 && !p._bmiOk) {
+      if(!confirm('Il tuo peso risulta sotto la norma (BMI ' + bmi.toFixed(1).replace('.', ',') + '). Il piano può aiutarti a mangiare in modo regolare, ma ti consigliamo di parlarne anche con un medico. Vuoi continuare?')) return false;
+      p._bmiOk = true;
+    }
+    if(p.obiettivo === 'massa' && p.bf_attuale >= (p.sesso === 'F' ? 32 : 22) && !p._massaOk) {
+      if(!confirm('Con questa massa grassa, per aumentare il muscolo di solito funziona meglio la “Ricomposizione”: migliori il fisico senza prendere grasso. Vuoi restare su “Aumentare la massa”?')) return false;
+      p._massaOk = true;
+    }
+    return ok;
+  };
+
+  // ─────────── 2. DIGIUNO ───────────
+  var TIMES = { colazione:8, spuntino_mattina:10.5, pranzo:13, spuntino_pomeriggio:16.5, cena:19.5, spuntino_sera:21.5 };
+  var WINDOW = { '16:8':8, '18:6':6, '20:4':4 };
+  var ctxDay = null;
+  function fast(){ try { return getFasting(); } catch(e) { return null; } }
+  function windowOn(f){ f = f || fast(); return !!(f && f.enabled && WINDOW[f.protocol]); }
+  function r52(day, f){ f = f || fast(); return !!(f && f.enabled && f.protocol === '5:2' && day != null && (f.fiveTwoDays || [1,4]).indexOf(day) >= 0); }
+  function startHour(f){ var s = String(f.windowStart || '12:00').split(':'); return (Number(s[0]) || 0) + (Number(s[1]) || 0) / 60; }
+  // Pasti dentro la finestra alimentare
+  function windowMeals(f){
+    var eat = WINDOW[f.protocol], st = startHour(f), en = st + eat;
+    var keep = Object.keys(TIMES).filter(function(k){ var t = TIMES[k]; if(t < st - 0.5) t += 24; return t >= st - 0.25 && t <= en - 0.25; });
+    if(eat <= 6) keep = keep.filter(function(k){ return !/^spuntino/.test(k); });
+    if(keep.filter(function(k){ return !/^spuntino/.test(k); }).length < 2) keep = ['pranzo','cena'];
+    return keep;
+  }
+  window.tkFastWindowMeals = function(){ var f = fast(); return windowOn(f) ? windowMeals(f) : null; };
+
+  var _sk = window._skippedMeals;
+  window._skippedMeals = function(profile){
+    var out = (typeof _sk === 'function' ? _sk(profile) : {}) || {};
+    var f = fast();
+    if(windowOn(f)) {
+      var keep = windowMeals(f);
+      Object.keys(TIMES).forEach(function(k){ if(keep.indexOf(k) < 0) out[k] = true; else delete out[k]; });
+    } else if(r52(ctxDay, f)) {
+      out.colazione = out.spuntino_mattina = out.spuntino_pomeriggio = out.spuntino_sera = true;
+      delete out.pranzo; delete out.cena;
+    }
+    return out;
+  };
+
+  var _gak = window.getActiveMealKeys;
+  window.getActiveMealKeys = function(isT, dk){
+    var idx = DAYS.indexOf(dk || getDayKey(APP.currentWeekDay || 0)), prev = ctxDay; ctxDay = idx;
+    var keys;
+    try { keys = _gak.apply(this, arguments); } finally { ctxDay = prev; }
+    var f = fast();
+    if(keys && (windowOn(f) || r52(idx, f))) keys = keys.filter(function(k){ return k !== 'pre_workout' && k !== 'post_workout'; });
+    return keys;
+  };
+
+  // 5:2: nei giorni ridotti più proteine (sazia e protegge il muscolo)
+  window.get52MacrosForDay = function(macros, dayIndex){
+    var f = fast();
+    if(!macros || !r52(dayIndex, f)) return macros;
+    var k = Math.max(400, Math.min(800, parseInt(f.fiveTwoCalories, 10) || 500));
+    var pro = Math.min(macros.pro || 999, Math.round(k * 0.40 / 4));
+    var fat = Math.round(k * 0.30 / 9);
+    var cho = Math.max(0, Math.round((k - pro * 4 - fat * 9) / 4));
+    return Object.assign({}, macros, { kcalActual:k, kcalTraining:k, kcalTarget:k, cho:cho, choPlusTraining:cho, pro:pro, fat:fat, _is52Restricted:true, _kcalRestrict:k });
+  };
+
+  // Generatore: giorni a finestra senza pasti pre e post allenamento (le calorie dell'allenamento restano);
+  // giorni ridotti del 5:2 con due pasti semplici, senza le porzioni abituali
+  var _g = window.generateMealPlanPrecise;
+  window.generateMealPlanPrecise = function(profile, macros, dayIndex, isTraining, seed){
+    var f = fast();
+    if(!profile || !macros || !f || !f.enabled || f.protocol === 'OMAD') return _g.apply(this, arguments);
+    var restr = r52(dayIndex, f);
+    if(!windowOn(f) && !restr) return _g.apply(this, arguments);
+    var m = macros;
+    if(isTraining) m = Object.assign({}, macros, { kcalActual: macros.kcalTraining || macros.kcalActual, cho: macros.choPlusTraining || macros.cho });
+    var prev = ctxDay, hab = profile.abitudini; ctxDay = dayIndex;
+    if(restr && hab) profile.abitudini = { skip: {} };
+    try { return _g.call(this, profile, m, dayIndex, false, seed); }
+    finally { ctxDay = prev; profile.abitudini = hab; }
+  };
+  // anche il ribilanciamento conosce il giorno (5:2)
+  var _rb = window.tkRebalanceDay;
+  if(typeof _rb === 'function') window.tkRebalanceDay = function(i){ var prev = ctxDay; ctxDay = i; try { return _rb.apply(this, arguments); } finally { ctxDay = prev; } };
+
+  // OMAD: un pasto vero, fatto con i pasti principali del giorno uniti (porzioni normali, niente polveri)
+  window.generateOmadMeal = function(profile, macros, dayIndex, isTraining, seed){
+    var f = fast(), was = f && f.enabled, mf = profile.meal_freq;
+    var full = profile.macros || macros;
+    if(f) f.enabled = false;
+    profile.meal_freq = '3';
+    var day;
+    try { day = window.generateMealPlanPrecise(profile, full, dayIndex, isTraining, seed); }
+    finally { if(f) f.enabled = was; profile.meal_freq = mf; }
+    var out = [];
+    ['pranzo','cena','colazione'].forEach(function(k){
+      (day && day[k] || []).forEach(function(x){
+        if(!x) return;
+        if(x.cat === 'Bevande' && (Number(x.kcal) || 0) < 60) return; // caffè, tè: si prendono a parte
+        var FAM = ['Pasta','Riso','Pane','Carne','Pesce','Legumi','Uova','Cereali','Condimenti'];
+        var same = !x._isRecipe && out.find(function(y){ return !y._isRecipe && (y.n === x.n || (y.cat === x.cat && FAM.indexOf(x.cat) >= 0)); });
+        if(same) {
+          var add = same.n === x.n ? x.grams : (Number(same.kcal) > 0 ? getFoodTotal(x).kcal / (same.kcal / 100) : x.grams);
+          same.grams = Math.round(Math.min(_maxGramsFor(same) * 1.5, same.grams + add)); same.total = calcFoodMacros(same, same.grams);
+        }
+        else out.push(Object.assign({}, x, { _omad: true, unit: x._isRecipe ? x.unit : 'g', _unit: x._isRecipe ? x._unit : 'g' }));
+      });
+    });
+    return { omad_meal: out };
+  };
+
+  // Segnare "mangiato" nelle ore di digiuno: si può, ma con un avviso
+  var _te = window.iosToggleEaten;
+  if(typeof _te === 'function') window.iosToggleEaten = function(k){
+    try {
+      var f = fast(), e = ((APP.dailyData || {})[getTodayKey()] || {}).eaten || {};
+      if(!e[k] && windowOn(f) && fastIsActiveNow()) {
+        var st = String(f.windowStart || '12:00'), en = Math.floor((startHour(f) + WINDOW[f.protocol]) % 24);
+        notify('Ora sei nelle ore di digiuno: si mangia tra le ' + st + ' e le ' + (en < 10 ? '0' : '') + en + ':' + (st.split(':')[1] || '00'));
+      }
+    } catch(err) {}
+    return _te.apply(this, arguments);
+  };
+
+  // Massa e digiuno forte: prima di attivare, un avviso
+  var _tog = window.fastToggleEnabled;
+  if(typeof _tog === 'function') window.fastToggleEnabled = function(){
+    var f = fast(), p = APP.profile || {};
+    if(f && !f.enabled && p.obiettivo === 'massa' && ['5:2','OMAD','20:4','18:6'].indexOf(f.protocol) >= 0) {
+      if(!confirm('Il tuo obiettivo è aumentare la massa: con il digiuno ' + f.protocol + ' è difficile mangiare abbastanza e i risultati arrivano più lenti. Vuoi attivarlo lo stesso?')) return;
+    }
+    return _tog.apply(this, arguments);
+  };
+
+  // Quando cambia il digiuno, il menù della settimana si rifà da solo
+  function sig(){
+    var f = fast(); if(!f || !f.enabled) return 'off';
+    if(f.protocol === '5:2') return '5:2|' + (f.fiveTwoDays || []).slice().sort().join(',') + '|' + f.fiveTwoCalories;
+    if(WINDOW[f.protocol]) return f.protocol + '|' + (f.windowStart || '12:00');
+    return f.protocol;
+  }
+  function refreshWeek(silent){
+    var s = sig();
+    if(APP._fastSig === s) return false;
+    APP._fastSig = s;
+    if(!APP.profile || !APP.profile.macros) return false;
+    try {
+      var v = APP.weekPlan && APP.weekPlan._version;
+      APP.weekPlan = generateWeekPlan(APP.profile, APP.profile.macros);
+      if(v && !APP.weekPlan._version) APP.weekPlan._version = v;
+    } catch(e) { return false; }
+    saveState();
+    if(!silent) notify('Menù della settimana adattato al digiuno');
+    return true;
+  }
+  ['fastToggleEnabled','fastSetProtocol','fastSetWindowStart','fastToggle52Day','fastSet52Kcal'].forEach(function(n){
+    var o = window[n]; if(typeof o !== 'function') return;
+    window[n] = function(){
+      var r = o.apply(this, arguments);
+      if(refreshWeek(false)) { try { if(currentTab === 'dashboard') renderDashboard(); else if(currentTab === 'settimana') renderSettimana(); else if(typeof renderDigiunoPage === 'function' && currentTab === 'digiuno') renderDigiunoPage(); } catch(e) {} }
+      return r;
+    };
+  });
+
+  // Pagina Digiuno: se non è attivo, lo dice (prima mostrava "FINESTRA" anche nelle ore di digiuno)
+  var _rdp = window.renderDigiunoPage;
+  if(typeof _rdp === 'function') window.renderDigiunoPage = function(){
+    var r = _rdp.apply(this, arguments);
+    try {
+      var f = fast();
+      if(f && !f.enabled) {
+        var c = document.querySelector('.fast-ring-center'); if(c) {
+          var t = document.getElementById('fast-time-display'); if(t) t.textContent = 'Non attivo';
+          var subs = c.querySelectorAll('div'); if(subs[2]) subs[2].textContent = 'scegli un protocollo e attivalo';
+          var sp = c.querySelector('span'); if(sp) { sp.textContent = 'NON ATTIVO'; sp.style.color = '#8e8e93'; }
+        }
+      } else if(f && windowOn(f)) {
+        var c2 = document.querySelector('.fast-ring-center');
+        if(c2 && !document.getElementById('tk-fast-meals')) {
+          var names = { colazione:'colazione', spuntino_mattina:'spuntino', pranzo:'pranzo', spuntino_pomeriggio:'spuntino', cena:'cena', spuntino_sera:'spuntino' };
+          var list = windowMeals(f).map(function(k){ return names[k]; });
+          c2.insertAdjacentHTML('beforeend', '<div id="tk-fast-meals" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:6px;">Nel piano: ' + list.join(', ') + '</div>');
+        }
+      }
+    } catch(e) {}
+    return r;
+  };
+
+  // ─────────── 3. ALL'APERTURA ───────────
+  function startup(){
+    try {
+      var p = APP && APP.profile; if(!p || !p.macros) return;
+      if(p._goalV !== 2) { goalPlan(p, p.macros); saveState(); }
+      if(APP._fastSig === undefined) {
+        var s = sig();
+        if(s === 'off') APP._fastSig = s; else refreshWeek(true);
+        saveState();
+      }
+    } catch(e) {}
+  }
+  if(document.readyState === 'complete') setTimeout(startup, 400);
+  else window.addEventListener('load', function(){ setTimeout(startup, 400); });
 })();
 </script>
 
