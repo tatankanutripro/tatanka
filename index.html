@@ -24977,6 +24977,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var dieta = p.dieta || 'onnivoro', all = p.allergie || 'nessuna', hab = hasHabits(p);
     var snap = JSON.stringify(D.levers.map(function(f){ return f.grams; }));
     var S = fit(D, T);
+    if(window._tkNoAdd) return JSON.stringify(D.levers.map(function(f){ return f.grams; })) !== snap;
     // Mancano proteine: aggiunge una fonte proteica semplice al pasto principale
     for(var i = 0; i < 3; i++) {
       var gap = T.pro - S.pro; if(gap <= T.pro * (hab ? 0.12 : 0.06)) break;
@@ -26272,7 +26273,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       ok: /senza uov\w*|frittat\w* (di ceci|vegan\w*)|maiones\w* vegan\w*|uova vegan\w*|tofu strapazzato|pancake vegan\w*|polpett\w* vegan\w*/g
     },
     pesce: {
-      re: /tonno|salmon|merluzz|gamber|pesce|\borata|sgombr|branzin|acciug|alici|calamar|polpo|cozz|vongol|seppi|baccal|stoccafiss|trota|spigol|frutti di mare|sardin|surimi|scampi|aragost|granchi|aring|anguill|cernia|dentic|nasell|platess|sogliol|rombo|pangasio|halibut|tilapia|persico|ostric|capesant|cappesant|astice|mazzancoll|crostace|mollusc|totan|moscardin|sushi|sashimi|nigiri|bottarg|caviale|colatura|ricciola|ventresca|olio di pesce|omega.?3 di pesce/,
+      re: /tonno|tonnat|salmon|merluzz|gamber|pesce|\borata|sgombr|branzin|acciug|alici|calamar|polpo|cozz|vongol|seppi|baccal|stoccafiss|trota|spigol|frutti di mare|sardin|surimi|scampi|aragost|granchi|aring|anguill|cernia|dentic|nasell|platess|sogliol|rombo|pangasio|halibut|tilapia|persico|ostric|capesant|cappesant|astice|mazzancoll|crostace|mollusc|totan|moscardin|sushi|sashimi|nigiri|bottarg|caviale|colatura|ricciola|ventresca|olio di pesce|omega.?3 di pesce/,
       ok: /(tonno|salmone|pesce|gamber\w*)( \w+)? (vegetal\w*|vegan\w*|di soia)|omega.?3 vegetal\w*/g
     },
     frutta_secca: {
@@ -26446,7 +26447,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       for(var i = arr.length - 1; i >= 0; i--) {
         var f = arr[i]; if(!f || !(f._autoGen || f._habit)) continue;
         var why = (dieta === 'onnivoro' && allergie === 'nessuna') ? '' : problem(f.n, f._isRecipe ? '' : f.cat, dieta, allergie);
-        if(!why && !f._habit && window.tkOddFood && window.tkOddFood(f, mk)) why = 'odd';
+        if(!why && window.tkOddFood && window.tkOddFood(f, mk)) why = 'odd';
         if(!why) continue;
         var subs = substitute(f, mk, p, (dayIdx || 0) * 3 + i, why);
         arr.splice(i, 1);
@@ -26507,7 +26508,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 
   // ─────────── 2. TESTI PULITI (niente codice nei nomi) ───────────
   function cleanName(s){ return String(s == null ? '' : s).replace(/[<>"`\\]/g, '').replace(/'/g, '’').replace(/\s+/g, ' ').trim().slice(0, 60); }
-  function cleanText(s){ return String(s == null ? '' : s).replace(/[<>`]/g, ''); }
+  function cleanText(s){ return String(s == null ? '' : s).replace(/[<>`]/g, '').slice(0, 600); }
   window.tkCleanName = cleanName;
   // mentre si scrive: nessun < > " ` nei campi di testo; negli spazi del nome anche l'apostrofo diventa ’
   document.addEventListener('input', function(e){
@@ -26544,7 +26545,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var _setItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function(k, v){
       if(k === 'tatanka_custom_foods') v = cleanCustoms(v);
-      return _setItem.call(this, k, v);
+      if(k === 'tatanka_state') return _setItem.call(this, k, v);
+      try { return _setItem.call(this, k, v); } catch(err) { try { storageFull(); } catch(e2) {} }
     };
     var cf = localStorage.getItem('tatanka_custom_foods');
     if(cf) { var cc = cleanCustoms(cf); if(cc !== cf) localStorage.setItem('tatanka_custom_foods', cc); }
@@ -26571,7 +26573,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     try {
       localStorage.setItem('tatanka_state', JSON.stringify(APP));
       _warned = false; var w = document.getElementById('tk-store-full'); if(w) w.remove();
-    } catch(e) { storageFull(); }
+      return true;
+    } catch(e) { storageFull(); return false; }
   };
   function rerender(){
     try {
@@ -26624,7 +26627,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(!APP.history) APP.history = [];
     APP.history.push({ date: new Date().toISOString(), type: 'misurazione',
       text: 'Peso: ' + (d.peso ? String(d.peso).replace('.', ',') + ' kg' : '--') + (d.temp ? ', temperatura ' + String(d.temp).replace('.', ',') + ' °C' : '') + (d.note ? ' — ' + d.note : '') });
-    saveState(); closeModal('modal-dati-giornalieri'); notify('Dati salvati');
+    var ok = saveState(); closeModal('modal-dati-giornalieri'); if(ok !== false) notify('Dati salvati');
     rerender();
   };
 
@@ -26708,7 +26711,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   var _s52 = window.fastSet52Kcal;
   if(typeof _s52 === 'function') window.fastSet52Kcal = function(val){
-    var k = parseInt(String(val).replace(/[^\d]/g, ''), 10);
+    var k = Math.round(parseFloat(String(val).replace(',', '.').replace(/[^\d.]/g, '')));
     if(!(k >= 400 && k <= 800)) {
       var c = !(k > 0) ? 500 : Math.max(400, Math.min(800, k));
       notify('Nel 5:2 i giorni ridotti vanno da 400 a 800 kcal: impostato ' + c);
@@ -26834,7 +26837,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     });
   };
   window.addFoto = function(input){
-    readImage(input, 1100, function(d){
+    readImage(input, 800, function(d){
       if(!APP.photos) APP.photos = [];
       APP.photos.push({ data:d, date:new Date().toISOString(), label:'Settimana ' + (APP.photos.length + 1) });
       if(!APP.history) APP.history = [];
@@ -27040,11 +27043,19 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   // Pasti dentro la finestra alimentare
   function windowMeals(f){
     var eat = WINDOW[f.protocol], st = startHour(f), en = st + eat;
-    var keep = Object.keys(TIMES).filter(function(k){ var t = TIMES[k]; if(t < st - 0.5) t += 24; return t >= st - 0.25 && t <= en - 0.25; });
-    if(eat <= 6) keep = keep.filter(function(k){ return !/^spuntino/.test(k); });
-    if(keep.filter(function(k){ return !/^spuntino/.test(k); }).length < 2) keep = ['pranzo','cena'];
+    var SLOT = { colazione:[6,10.75], spuntino_mattina:[9.5,11.5], pranzo:[11.5,15], spuntino_pomeriggio:[15,18], cena:[18,22.5], spuntino_sera:[20.5,23.5] };
+    var ov = function(a, b){ var x = Math.max(a[0], b[0]), y = Math.min(a[1], b[1]); return y - x; };
+    var win = [st, en], win2 = [st - 24, en - 24];
+    var inW = Object.keys(SLOT).filter(function(k){ return Math.max(ov(SLOT[k], win), ov(SLOT[k], win2)) >= 0.25; });
+    var mains = inW.filter(function(k){ return !/^spuntino/.test(k); }), snacks = inW.filter(function(k){ return /^spuntino/.test(k); });
+    var maxN = eat >= 8 ? 3 : 2, keep = mains.slice(0, maxN);
+    for(var i = 0; i < snacks.length && keep.length < maxN; i++) keep.push(snacks[i]);
+    if(keep.length < 2) keep = inW.length ? inW.slice(0, 2) : ['pranzo','cena'];
+    if(keep.length < 2) keep = keep.concat(['pranzo','cena'].filter(function(k){ return keep.indexOf(k) < 0; })).slice(0, 2);
+    var order = Object.keys(SLOT); keep.sort(function(a, b){ return order.indexOf(a) - order.indexOf(b); });
     return keep;
   }
+  window.tkFastSig = function(){ return sig(); };
   window.tkFastWindowMeals = function(){ var f = fast(); return windowOn(f) ? windowMeals(f) : null; };
 
   var _sk = window._skippedMeals;
@@ -27249,8 +27260,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   // ─────────── 1. CIBI POCO REALISTICI ───────────
   var EXOTIC = /alphonso|papaya|maracuj|frutto della passione|litchi|lychee|rambutan|durian|guava|carambola|pitaya|dragon ?fruit|feijoa|tamarillo|mangostan|fico d.india|jackfruit|kumquat|physalis|tepary|mungo|chapati|naan|riso (da|per) sushi|tapioca|\bteff\b|okra|yuca|manioca|platano|plantain|baobab|acerola|goji|camu|cherimoya|noni\b/;
   window.tkOddFood = function(f, mk){
-    if(!f || f._habit) return false;
+    if(!f) return false;
     var n = String(f.n || '').toLowerCase().replace(/^📖\s*/, ''), c = f.cat || '';
+    if(!f._isRecipe && /in polvere|polvere di|liofilizz|disidratat/.test(n)) return true;   // anche nelle abitudini
+    if(f._habit) return false;
     var main = mk === 'pranzo' || mk === 'cena' || mk === 'omad_meal', col = mk === 'colazione';
     if(f._isRecipe) {
       if(col && /polpett|burger|hamburger|lenticch|\bceci\b|fagiol|\bfave\b|zuppa|minestr|risotto|spaghett|sushi|curry|stufato|spezzatin/.test(n)) return true;
@@ -27264,6 +27277,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(col && /fagiol|acciug|alici|tonno|\bceci\b|burger|tempeh|lenticch|rancheros|capperi/.test(n)) return true;
     if(EXOTIC.test(n)) return true;
     if(!main && /bottarg|caviale/.test(n)) return true;
+    if(/fegat|rognon|trippa|cervell|animelle|lampredott|milza/.test(n)) return true;
+    if(!main && c === 'Frutta' && /^limon|^lime\b|^cedr|^pompelm|^bergamott/.test(n)) return true;
+    if(col && /piselli|pasta di (lenticchie|ceci|fagioli|piselli)/.test(n)) return true;
     if(!main && (c === 'Carne' || c === 'Pesce' || /bottarg|vongol|cozz|ostric|macinat|kebab/.test(n)) && !/bresaola|prosciutt|a fette|affettat|tonno (al naturale|in scatola|sott)|salmone affumicato|sgombro in scatola|sardine in scatola/.test(n)) return true;
     if(col && c === 'Legumi' && !/soia|bevanda|tofu|edamame/.test(n)) return true;
     if(col && (c === 'Pasta' || c === 'Riso')) return true;
@@ -27285,7 +27301,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       if(c === 'Verdure' && k < 60) return 80;
     } else {
       if(c === 'Latticini' && k < 150) return 80;
-      if(c === 'Frutta') return 80;
+      if(c === 'Frutta') return 120;
       if(c === 'Uova') return 50;
     }
     return 0;
@@ -27305,9 +27321,11 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       }
       // briciole: via (niente 3 g di burro di mandorle)
       for(var q = arr.length - 1; q >= 0; q--) { var z = arr[q]; if(z && z._autoGen && !z._habit && !z._isRecipe && (z.cat === 'Condimenti' || z.cat === 'Frutta secca' || /^semi /i.test(z.n || '')) && z.grams < 5 && arr.length > 1) { arr.splice(q, 1); changed = true; } }
+      // salumi e carne negli spuntini: al massimo 70 g
+      if(!(mk === 'pranzo' || mk === 'cena' || mk === 'omad_meal')) arr.forEach(function(f){ if(f && f._autoGen && !f._isRecipe && (f.cat === 'Salumi' || f.cat === 'Carne') && f.grams > 70) { f.grams = 70; f.total = calcFoodMacros(f, 70); changed = true; } });
       // porzioni troppo piccole per essere un piatto vero
       arr.forEach(function(f){
-        if(!f || !f._autoGen || f._isRecipe || f._habit) return;
+        if(!f || !f._autoGen || f._isRecipe || (f._habit && f.cat !== 'Frutta')) return;
         var mn = light ? 0 : minFor(f, mk);
         if(mn && f.grams < mn) { f.grams = mn; f._gMin = Math.max(f._gMin || 0, mn); f.total = calcFoodMacros(f, f.grams); changed = true; }
         else if(mn) f._gMin = Math.max(f._gMin || 0, mn);
@@ -27330,7 +27348,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     { re:[/^merluzzo \(crudo/, /^orata/, /^branzino/, /^nasello/, /^platessa/, /^salmone atlantico/], cats:['Pesce'], tol:1.6, protect:true },
     { re:[/^prosciutto crudo di (parma|san daniele)/, /^prosciutto cotto/, /^bresaola della valtellina/, /^fesa di tacchino a fette/], cats:['Carne','Salumi'], tol:0.8, protect:true },
     { re:[/^yogurt greco intero/, /^yogurt greco 0%/, /^skyr/, /^yogurt bianco/], cats:['Latticini'], tol:1.2 },
-    { re:FRUIT, cats:['Frutta'], tol:2 }
+    { re:FRUIT, cats:['Frutta'], tol:2 },
+    { re:[/^mandorle sgusciate/, /^noci sgusciate/, /^nocciole sgusciate/, /^anacardi/, /^pistacchi sgusciati/, /^noci pecan/], cats:['Frutta secca'], tol:0.3 },
+    { re:[/^gallette di riso$/, /^gallette di mais/, /^gallette di riso integrale/, /^crackers integrali/], cats:['Cereali','Pane','Riso'], tol:0.35 }
   ];
   var _g = window.generateMealPlanPrecise;
   window.generateMealPlanPrecise = function(profile, macros, dayIndex, isTraining, seed){
@@ -27398,9 +27418,23 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         }
       });
       if(changed && window.tkBalanceMeals) window.tkBalanceMeals(meals, profile, macros, dayIndex, isTraining);
+      capDay(meals, macros, dayIndex, isTraining);
     } catch(e) {}
     return meals;
   };
+  // Rete di sicurezza: se il giorno resta oltre il 10% sopra le calorie, si riducono le porzioni proposte dall'app
+  function capDay(meals, macros, dayIndex, isTraining){
+    var m = get52MacrosForDay(macros, dayIndex), T = isTraining ? (m.kcalTraining || m.kcalActual) : m.kcalActual;
+    if(!(T > 0)) return;
+    for(var pass = 0; pass < 4; pass++) {
+      var tot = 0, lev = [], levK = 0;
+      Object.keys(meals).forEach(function(k){ (meals[k] || []).forEach(function(f){ if(!f) return; var kc = getFoodTotal(f).kcal || 0; tot += kc; if(f._autoGen && kc > 0) { lev.push(f); levK += kc; } }); });
+      if(tot <= T * 1.10 || !levK) return;
+      var r = Math.max(0.5, 1 - (tot - T * 1.04) / levK);
+      lev.forEach(function(f){ var g = Math.round(f.grams * r); f.grams = f._isRecipe ? Math.max(50, g) : Math.max(Math.min(f.grams, _minGramsFor(f)), g); f.total = calcFoodMacros(f, f.grams); });
+    }
+  }
+  window.tkCapDay = capDay;
 
   // OMAD: della colazione si tengono solo frutta e yogurt; le porzioni si adattano alle calorie del giorno
   var _om = window.generateOmadMeal;
@@ -27445,6 +27479,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     } catch(e) {}
   }
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') newWeekCheck(); });
+  window.tkNewWeekCheck = newWeekCheck;
+  setInterval(newWeekCheck, 60000);
 
   // ─────────── 4. "CREA MENÙ" E ALLENAMENTO TENGONO LE TUE AGGIUNTE ───────────
   function todayIdx(){ return (new Date().getDay() + 6) % 7; }
@@ -27620,6 +27656,328 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     } catch(e) {}
     return r;
   };
+})();
+</script>
+
+<!-- ============================================================
+     SOLIDITÀ (v3.2)
+     1. Backup e dati salvati: ogni campo viene controllato e pulito
+        (niente codice nascosto, niente valori che rompono l'app).
+     2. Quantità sempre sensate (da 1 g a 2 kg).
+     3. "Togli" toglie davvero; "Cambia" cambia davvero, anche
+        sugli spuntini aggiunti e sulle colazioni con una sola abitudine.
+     4. I tuoi dati: cambiare allergia non sposta gli allenamenti
+        e non tocca i pasti già mangiati.
+     5. Peso molto diverso: l'app chiede conferma; sotto peso il
+        dimagrimento si ferma da solo.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+  var MEAL_RE = /^(colazione|spuntino_mattina|pranzo|spuntino_pomeriggio|cena|spuntino_sera|pre_workout|post_workout|omad_meal|extra_after_(colazione|spuntino_mattina|pranzo|spuntino_pomeriggio|cena|spuntino_sera))$/;
+  var IMG_RE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
+  function todayIdx(){ return (new Date().getDay() + 6) % 7; }
+  function num(x, lo, hi){ var n = Number(x); return (isFinite(n) && n >= lo && n <= hi) ? n : null; }
+
+  // ─────────── 1. PULIZIA PROFONDA ───────────
+  function deep(v, d){
+    if(d > 12) return null;
+    if(typeof v === 'string') return IMG_RE.test(v) ? v : v.replace(/[<>"`\\]/g, '').slice(0, 2000);
+    if(typeof v === 'number') return isFinite(v) ? v : null;
+    if(typeof v === 'boolean' || v == null) return v;
+    if(Array.isArray(v)) return v.slice(0, 5000).map(function(x){ return deep(x, d + 1); });
+    if(typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k){ if(k.length <= 80 && !/[<>"'`\\]/.test(k)) o[k] = deep(v[k], d + 1); }); return o; }
+    return null;
+  }
+  function cleanItem(f){
+    if(!f || typeof f !== 'object' || typeof f.n !== 'string' || !f.n.trim()) return null;
+    ['kcal','cho','pro','fat','fiber'].forEach(function(m){ var x = Number(f[m]); f[m] = isFinite(x) && x >= 0 ? Math.min(x, 1000) : 0; });
+    if(!(Number(f.kcal) > 0) && !(Number(f.cho) > 0) && !(Number(f.pro) > 0)) return null;
+    var g = Number(f.grams);
+    if(!isFinite(g) || g <= 0) g = Number(f.portion) || 100;
+    g = f._isRecipe ? Math.max(10, Math.min(500, g)) : Math.max(1, Math.min(2000, g));
+    f.grams = Math.round(g); f.total = calcFoodMacros(f, f.grams);
+    if(f.portion != null && !(Number(f.portion) > 0)) f.portion = 100;
+    return f;
+  }
+  function cleanPlan(wp){
+    var out = {};
+    if(!wp || typeof wp !== 'object' || Array.isArray(wp)) return out;
+    if(typeof wp._version === 'number') out._version = wp._version;
+    DAYS.forEach(function(dk){
+      var d = wp[dk]; if(!d || typeof d !== 'object' || Array.isArray(d)) return;
+      var nd = {};
+      Object.keys(d).forEach(function(k){ if(MEAL_RE.test(k) && Array.isArray(d[k])) nd[k] = d[k].map(cleanItem).filter(Boolean); });
+      out[dk] = nd;
+    });
+    return out;
+  }
+  function cleanDaily(dd){
+    var out = {};
+    if(!dd || typeof dd !== 'object' || Array.isArray(dd)) return out;
+    Object.keys(dd).forEach(function(k){
+      var v = dd[k]; if(!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object' || Array.isArray(v)) return;
+      var o = { peso: num(v.peso, 30, 300), temp: num(v.temp, 34, 42), vita: num(v.vita, 40, 200), fianchi: num(v.fianchi, 50, 200), note: typeof v.note === 'string' ? v.note.slice(0, 600) : '' };
+      if(v.timestamp) o.timestamp = String(v.timestamp).slice(0, 40);
+      if(v.eaten && typeof v.eaten === 'object' && !Array.isArray(v.eaten)) { o.eaten = {}; Object.keys(v.eaten).forEach(function(m){ if(MEAL_RE.test(m) && v.eaten[m] === true) o.eaten[m] = true; }); }
+      Object.keys(v).forEach(function(x){ if(!(x in o) && x.length <= 40 && !/[<>"'`\\]/.test(x)) o[x] = deep(v[x], 2); });
+      out[k] = o;
+    });
+    return out;
+  }
+  function cleanList(a, fields){
+    return (Array.isArray(a) ? a : []).filter(function(x){ return x && typeof x === 'object' && !Array.isArray(x); }).slice(0, 2000).map(function(x){
+      var o = {}; Object.keys(x).forEach(function(k){ var v = x[k]; if(typeof v === 'string') o[k] = v.slice(0, 600); else if(typeof v === 'number' && isFinite(v)) o[k] = v; else if(typeof v === 'boolean') o[k] = v; });
+      if(fields) fields.forEach(function(k){ if(k in o && typeof o[k] !== 'number') { var n = Number(o[k]); o[k] = isFinite(n) ? n : null; } });
+      return o;
+    });
+  }
+  function cleanFasting(f){
+    if(!f || typeof f !== 'object' || Array.isArray(f)) return null;
+    var P = ['16:8','18:6','20:4','OMAD','5:2'];
+    var o = { enabled: f.enabled === true, protocol: P.indexOf(f.protocol) >= 0 ? f.protocol : '16:8',
+      windowStart: /^\d{1,2}:\d{2}$/.test(String(f.windowStart)) && Number(String(f.windowStart).split(':')[0]) < 24 ? String(f.windowStart) : '12:00',
+      startTime: typeof f.startTime === 'string' ? f.startTime.slice(0, 40) : null,
+      streak: num(f.streak, 0, 100000) || 0, longestStreak: num(f.longestStreak, 0, 100000) || 0,
+      history: cleanList(f.history, ['hoursCompleted']),
+      fiveTwoCalories: Math.round(num(f.fiveTwoCalories, 400, 800) || 500),
+      fiveTwoDays: (Array.isArray(f.fiveTwoDays) ? f.fiveTwoDays : [1,4]).map(Number).filter(function(x){ return x >= 0 && x <= 6; }).slice(0, 2) };
+    if(!o.fiveTwoDays.length) o.fiveTwoDays = [1,4];
+    return o;
+  }
+  // Pulisce tutto lo stato (dopo un import e all'apertura)
+  function sanitizeState(S){
+    var p = S.profile;
+    if(p && typeof p === 'object') {
+      p = S.profile = deep(p, 0);
+      if(p.meal_freq != null) p.meal_freq = String(p.meal_freq) === '3' ? '3' : '5';
+      ['peso','altezza','eta','bf_attuale','bf_obiettivo','peso_obiettivo'].forEach(function(k){ if(p[k] != null && !isFinite(Number(p[k]))) delete p[k]; else if(p[k] != null) p[k] = Number(p[k]); });
+      if(typeof p.photo === 'string' && !IMG_RE.test(p.photo)) p.photo = null;
+      if(p.macros && typeof p.macros === 'object') {
+        var m = p.macros, w = Number(p.peso) || 70, floor = p.sesso === 'F' ? 1200 : 1500;
+        var bad = !(m.kcalActual >= floor && m.kcalActual <= 6000) || !(m.pro >= w * 0.8 && m.pro <= w * 3.5) || !(m.fat >= 20) || !(m.cho >= 50);
+        if(bad && p.peso && p.altezza && p.eta) { try { p.macros = calcMacros(p); } catch(e) {} }
+      }
+    }
+    S.weekPlan = cleanPlan(S.weekPlan);
+    S.dailyData = cleanDaily(S.dailyData);
+    S.trainingDays = (Array.isArray(S.trainingDays) && S.trainingDays.length === 7) ? S.trainingDays.map(function(x){ return x === true || x === 'true'; }) : [false,false,false,false,false,true,false];
+    S.history = cleanList(S.history);
+    S.controlloHistory = cleanList(S.controlloHistory, ['peso','bf','vita']);
+    S.photos = (Array.isArray(S.photos) ? S.photos : []).filter(function(f){ return f && typeof f.data === 'string' && IMG_RE.test(f.data); }).map(function(f){ return { data: f.data, date: String(f.date || '').slice(0, 40), label: String(f.label || '').replace(/[<>"`\\]/g, '').slice(0, 60) }; });
+    if(S.fasting != null) S.fasting = cleanFasting(S.fasting);
+    return S;
+  }
+  window.tkSanitizeState = sanitizeState;
+
+  // Import: tutto pulito, e se qualcosa va storto si torna ai dati di prima
+  var _imp = window.importProfile;
+  window.importProfile = function(input){
+    var file = input && input.files && input.files[0]; if(!file) return;
+    if(file.size > 25 * 1024 * 1024) { notify('❌ Il file è troppo grande per essere una copia dei dati'); input.value = ''; return; }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var raw;
+      try { raw = JSON.parse(e.target.result); } catch(err) { notify('❌ Il file non si legge: non è una copia dei dati di TATANKA'); return; }
+      try { raw = deep(raw, 0); } catch(err) { notify('❌ Il file non è valido'); return; }
+      var cleaned = JSON.stringify(raw);
+      var before = JSON.stringify(APP);
+      var fake = { files: [new File([cleaned], 'backup.json', { type: 'application/json' })], value: '' };
+      var _ss = window.showMainDashboard, done = false;
+      window.showMainDashboard = function(){ done = true; };
+      try { _imp.call(this, fake); } catch(err) {}
+      // l'import originale legge il file in modo asincrono: si aspetta che finisca
+      var tries = 0;
+      (function wait(){
+        if(!done && tries++ < 40) { setTimeout(wait, 50); return; }
+        window.showMainDashboard = _ss;
+        if(!done) return; // rifiutato dai controlli (il messaggio l'ha già dato)
+        try {
+          sanitizeState(APP);
+          if(APP.profile) { APP.profile._goalV = 0; APP.profile.macros = calcMacros(APP.profile); }
+          if(!Object.keys(APP.weekPlan).length && APP.profile && APP.profile.macros) APP.weekPlan = generateWeekPlan(APP.profile, APP.profile.macros);
+          APP._fastSig = window.tkFastSig ? window.tkFastSig() : undefined;
+          APP._planWeek = undefined;
+          if(saveState() === false) { notify('⚠️ La memoria del telefono è piena: i dati importati non sono stati salvati'); return; }
+          _ss();
+        } catch(err) {
+          try { var old = JSON.parse(before); Object.keys(APP).forEach(function(k){ delete APP[k]; }); Object.assign(APP, old); saveState(); } catch(e2) {}
+          notify('❌ Il file ha dati non validi: ho rimesso i tuoi dati di prima');
+          try { _ss(); } catch(e3) {}
+        }
+      })();
+    };
+    reader.readAsText(file); input.value = '';
+  };
+
+  // ─────────── 2. QUANTITÀ SEMPRE SENSATE ───────────
+  var _save = window.saveState;
+  window.saveState = function(){
+    try {
+      if(APP.weekPlan) DAYS.forEach(function(dk){
+        var d = APP.weekPlan[dk]; if(!d || typeof d !== 'object') return;
+        Object.keys(d).forEach(function(k){ if(!Array.isArray(d[k])) { if(MEAL_RE.test(k)) d[k] = []; return; }
+          for(var i = d[k].length - 1; i >= 0; i--) {
+            var f = d[k][i];
+            if(!f || typeof f !== 'object' || typeof f.n !== 'string') { d[k].splice(i, 1); continue; }
+            var g = Number(f.grams), lo = f._isRecipe ? 10 : 1, hi = f._isRecipe ? 500 : 2000;
+            if(!isFinite(g) || g < lo || g > hi) { f.grams = Math.round(Math.max(lo, Math.min(hi, isFinite(g) ? g : 100))); f.total = calcFoodMacros(f, f.grams); }
+          }
+        });
+      });
+    } catch(e) {}
+    return _save.apply(this, arguments);
+  };
+
+  // Semi: al massimo 30 g (sono un condimento, non un piatto)
+  var _mgf = window._maxGramsFor;
+  if(typeof _mgf === 'function') window._maxGramsFor = function(f){ var m = _mgf.apply(this, arguments); return (f && /^semi\b/i.test(String(f.n || ''))) ? Math.min(m, 30) : m; };
+
+  // ─────────── 3. TOGLI E CAMBIA ───────────
+  var _rf = window.removeFood;
+  if(typeof _rf === 'function') window.removeFood = function(){
+    window._tkNoAdd = true;
+    try { return _rf.apply(this, arguments); } finally { window._tkNoAdd = false; }
+  };
+  var SNACKS = [
+    [/^yogurt greco.*(0|magro)/, /^yogurt di soia(?!.*(frutta|cocco|vaniglia))/, /^skyr/],
+    [/^mele/, /^pere/, /^banane/, /^arance/, /^kiwi/, /^pesche/, /^mandarin/, /^fragole/],
+    [/^mandorle sgusciate/, /^noci sgusciate/, /^nocciole sgusciate/, /^anacardi/],
+    [/^gallette di riso/, /^gallette di mais/, /^crackers integrali/]
+  ];
+  function newSnack(day, mk, dayIdx){
+    var S = window._tkSub; if(!S) return false;
+    var p = APP.profile, old = day[mk] || [];
+    var kc = old.reduce(function(a, f){ return a + (getFoodTotal(f).kcal || 0); }, 0) || 150;
+    var oldNames = old.map(function(f){ return f.n; });
+    var combos = [[0, 1], [1, 2], [3, 1], [0, 2]], c = combos[Math.floor(Math.random() * combos.length)];
+    var items = [];
+    c.forEach(function(gi, j){
+      var b = null; for(var t = 0; t < 4 && (!b || oldNames.indexOf(b[0]) >= 0); t++) b = S.pick(SNACKS[gi], p, Math.floor(Math.random() * 97));
+      if(b) items.push(Object.assign(S.newItem(b, kc * (j ? 0.45 : 0.55), ''), { _extraSnack: true }));
+    });
+    if(!items.length) return false;
+    items.forEach(function(f){ delete f._why; });
+    day[mk] = items;
+    return true;
+  }
+  var _rms = window.regenMealSection;
+  if(typeof _rms === 'function') window.regenMealSection = function(dk, mk){
+    var idx = DAYS.indexOf(dk), day = APP.weekPlan && APP.weekPlan[dk];
+    if(day && /^extra_after_/.test(String(mk))) {
+      if(newSnack(day, mk, idx)) { try { window.tkRebalanceDay && window.tkRebalanceDay(idx); } catch(e) {} saveState(); rerender(); }
+      return;
+    }
+    var names = function(){ var d = APP.weekPlan && APP.weekPlan[dk]; return ((d && d[mk]) || []).map(function(f){ return f && f.n; }).sort().join('+'); };
+    var before = names(), r;
+    window._tkFresh = 1 + Math.floor(Math.random() * 97);
+    try { r = _rms.apply(this, arguments); } finally { window._tkFresh = 0; }
+    if(names() === before && APP.profile && APP.profile.abitudini) {
+      // con una sola abitudine possibile, "Cambia" propone un pasto diverso dal solito
+      var hab = APP.profile.abitudini; APP.profile.abitudini = { skip: hab.skip || {} };
+      window._tkFresh = 1 + Math.floor(Math.random() * 97);
+      try { r = _rms.apply(this, arguments); } finally { APP.profile.abitudini = hab; window._tkFresh = 0; }
+    }
+    return r;
+  };
+
+  // ─────────── 4. I TUOI DATI ───────────
+  var _tsd = window.tkSaveDati;
+  if(typeof _tsd === 'function') window.tkSaveDati = function(){
+    var p = APP.profile || {}, allen = p.allenamento, td = (APP.trainingDays || []).slice();
+    var ti = todayIdx(), dk = DAYS[ti], oldDay = APP.weekPlan && APP.weekPlan[dk] ? JSON.parse(JSON.stringify(APP.weekPlan[dk])) : null;
+    var dd = (APP.dailyData || {})[getTodayKey()], eaten = (dd && dd.eaten) || {};
+    var _ast = window.autoSetTrainingDays;
+    window.autoSetTrainingDays = function(a){ return (a === allen && td.length === 7) ? td.slice() : _ast.apply(this, arguments); };
+    var r;
+    try { r = _tsd.apply(this, arguments); } finally { window.autoSetTrainingDays = _ast; }
+    try {
+      var nd = APP.weekPlan && APP.weekPlan[dk];
+      if(nd && oldDay) { var any = false; Object.keys(eaten).forEach(function(k){ if(eaten[k] && oldDay[k]) { nd[k] = oldDay[k]; any = true; } }); if(any) { window.tkRebalanceDay && window.tkRebalanceDay(ti); saveState(); } }
+    } catch(e) {}
+    return r;
+  };
+
+  // ─────────── 5. PESO MOLTO DIVERSO E SOTTO PESO ───────────
+  function bmiOf(w){ var p = APP.profile || {}, h = (Number(p.altezza) || 170) / 100; return w / (h * h); }
+  function stopLossIfUnder(w){
+    var p = APP.profile; if(!p) return false;
+    if(bmiOf(w) < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(p.obiettivo) >= 0) {
+      p.obiettivo = 'mantenimento'; p._goalV = 0; p.macros = calcMacros(p);
+      for(var i = 0; i < 7; i++) { try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
+      saveState();
+      setTimeout(function(){ notify('Il tuo peso è sotto la norma: l’obiettivo è passato a “Mantenermi”. Ti consigliamo di parlarne con un medico.'); }, 900);
+      return true;
+    }
+    return false;
+  }
+  var _sdg = window.saveDatiGiornalieri;
+  if(typeof _sdg === 'function') window.saveDatiGiornalieri = function(){
+    var el = document.getElementById('input-peso-oggi'), w = el ? parseFloat(String(el.value).replace(',', '.')) : NaN, p = APP.profile || {};
+    if(isFinite(w) && p.peso && Math.abs(w - p.peso) / p.peso > 0.12 && !confirm('Il peso che hai scritto (' + String(w).replace('.', ',') + ' kg) è molto diverso dal tuo peso di ' + String(p.peso).replace('.', ',') + ' kg. È giusto?')) return;
+    var r = _sdg.apply(this, arguments);
+    if(isFinite(w)) stopLossIfUnder(w);
+    return r;
+  };
+  var _sc = window.saveControllo;
+  if(typeof _sc === 'function') window.saveControllo = function(){
+    var el = document.getElementById('ctrl-peso'), w = el ? parseFloat(String(el.value).replace(',', '.')) : NaN, p = APP.profile || {};
+    if(isFinite(w) && bmiOf(w) < 15) { notify('⚠️ Con questo peso l’indice di massa corporea sarebbe ' + bmiOf(w).toFixed(1).replace('.', ',') + ': controlla il numero.'); return; }
+    if(isFinite(w) && p.peso && Math.abs(w - p.peso) / p.peso > 0.12 && !confirm('Il peso del controllo (' + String(w).replace('.', ',') + ' kg) è molto diverso da quello di prima (' + String(p.peso).replace('.', ',') + ' kg). È giusto?')) return;
+    var r = _sc.apply(this, arguments);
+    if(isFinite(w)) stopLossIfUnder(w);
+    return r;
+  };
+  var _rw = window.tkRecalcFromWeight;
+  if(typeof _rw === 'function') window.tkRecalcFromWeight = function(w){ var r = _rw.apply(this, arguments); stopLossIfUnder(w); return r; };
+
+  // Registrazione: peso e altezza anche con la virgola; numeri impossibili fermati
+  var _r1 = window.renderStep1;
+  if(typeof _r1 === 'function') window.renderStep1 = function(){
+    var r = _r1.apply(this, arguments);
+    ['f-peso','f-altezza'].forEach(function(id){ var e = document.getElementById(id); if(e) { var v = e.value; e.type = 'text'; e.inputMode = 'decimal'; e.value = String(v || '').replace('.', ','); } });
+    return r;
+  };
+  var _c1 = window.collectStep1;
+  if(typeof _c1 === 'function') window.collectStep1 = function(){
+    ['f-peso','f-altezza','f-eta'].forEach(function(id){ var e = document.getElementById(id); if(e && e.type === 'text') e.value = String(e.value).replace(',', '.').trim(); });
+    var ok = _c1.apply(this, arguments);
+    if(ok && APP.profile) {
+      var b = bmiOf(Number(APP.profile.peso) || 0);
+      if(b < 15 || b > 70) { notify('⚠️ Controlla peso e altezza: insieme danno un valore impossibile.'); return false; }
+    }
+    ['f-peso','f-altezza'].forEach(function(id){ var e = document.getElementById(id); if(e && e.type === 'text') e.value = String(e.value).replace('.', ','); });
+    return ok;
+  };
+  // Settimana nuova controllata anche prima di segnare un pasto
+  var _te = window.iosToggleEaten;
+  if(typeof _te === 'function') window.iosToggleEaten = function(){ try { window.tkNewWeekCheck && window.tkNewWeekCheck(); } catch(e) {} return _te.apply(this, arguments); };
+
+  // Alimenti: mai polveri o cibi strani nelle abitudini nuove
+  var _hfo = window._habitFoodOk;
+  if(typeof _hfo === 'function') window._habitFoodOk = function(b, d, a){ return _hfo.apply(this, arguments) && !(window.tkOddFood && window.tkOddFood({ n: b[0], cat: b[6], kcal: b[4] }, 'pranzo')); };
+
+  function rerender(){
+    try {
+      if(typeof currentTab === 'undefined') return;
+      if(currentTab === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+      else if(currentTab === 'settimana' && typeof renderSettimana === 'function') renderSettimana();
+    } catch(e) {}
+  }
+  function startup(){
+    try {
+      // nomi del database con note interne
+      DB_BASES.forEach(function(b){ if(/ – vedi | - vedi |confermiamo/.test(b[0])) b[0] = b[0].split(/ [–-] vedi | [–-] /)[0].trim(); });
+      if(!APP || !APP.profile) return;
+      var before = JSON.stringify(APP);
+      sanitizeState(APP);
+      if(window.tkPurgeHabits) window.tkPurgeHabits(APP.profile);
+      if(JSON.stringify(APP) !== before) { saveState(); rerender(); }
+    } catch(e) {}
+  }
+  if(document.readyState === 'complete') setTimeout(startup, 600);
+  else window.addEventListener('load', function(){ setTimeout(startup, 600); });
 })();
 </script>
 
