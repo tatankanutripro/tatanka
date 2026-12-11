@@ -503,8 +503,8 @@ body {
 
 /* NOTIFICATION */
 /* Stile "banner" iOS: ben leggibile sopra qualsiasi sfondo, sotto l'intestazione */
-.notification { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 84px); left: 50%; transform: translate(-50%, -8px); background: rgba(255,255,255,0.97); color: #1c1c1e; padding: 13px 18px; border-radius: 16px; font-size: 14px; font-weight: 600; line-height: 1.4; z-index: 100000; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; width: calc(100% - 32px); max-width: 360px; text-align: center; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.25); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
-.notification.show { opacity: 1; transform: translate(-50%, 0); }
+.notification { position: fixed; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); left: 50%; transform: translate(-50%, 8px); background: rgba(255,255,255,0.97); color: #1c1c1e; padding: 13px 18px; border-radius: 16px; font-size: 14px; font-weight: 600; line-height: 1.4; z-index: 100000; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; width: calc(100% - 32px); max-width: 360px; text-align: center; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.25); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.notification.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; cursor: pointer; }
 
 /* FOTO GRID */
 .foto-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -9870,7 +9870,8 @@ function notify(msg) {
   el.textContent=msg; el.classList.add('show');
   // I messaggi lunghi (es. avvisi di sicurezza) restano visibili più a lungo
   clearTimeout(notify._t);
-  notify._t = setTimeout(()=>el.classList.remove('show'), Math.max(2800, String(msg).length * 55));
+  notify._t = setTimeout(()=>el.classList.remove('show'), Math.max(2000, Math.min(6000, String(msg).length * 50)));
+  if(!el._tkTap) { el._tkTap = true; el.addEventListener('click', function(){ el.classList.remove('show'); }); }
 }
 
 // ---- STATE ----
@@ -12580,7 +12581,7 @@ function generateCurrentDay() {
   });
   APP.weekPlan[dk] = newPlan;
   saveState();
-  notify('✅ Menu del ' + ['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato','Domenica'][idx] + ' generato!');
+  notify('✅ Nuovo menù per ' + ['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][idx]);
   renderSettimana();
 }
 
@@ -27285,14 +27286,15 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   window.generateMealPlanPrecise = function(profile, macros, dayIndex, isTraining, seed){
     if(!profile || !macros) return _g.apply(this, arguments);
     // le abitudini girano di settimana in settimana (non sempre la stessa colazione il lunedì)
-    var hab = profile.abitudini, wk = weekNo();
+    var hab = profile.abitudini, wk = weekNo(), fresh = window._tkFresh || 0;
     if(hab) {
       var rot = { skip: hab.skip || {} };
-      ['colazione','pranzo','cena','spuntino'].forEach(function(g){ var a = hab[g] || []; var s = a.length ? wk % a.length : 0; rot[g] = a.slice(s).concat(a.slice(0, s)); });
+      ['colazione','pranzo','cena','spuntino'].forEach(function(g){ var a = hab[g] || []; var s = a.length ? (wk + fresh) % a.length : 0; rot[g] = a.slice(s).concat(a.slice(0, s)); });
       profile.abitudini = rot;
     }
-    var meals;
-    try { meals = _g.apply(this, arguments); } finally { profile.abitudini = hab; }
+    var meals, _hp = window._habitPick;
+    if(fresh && typeof _hp === 'function') window._habitPick = function(res, d, a, sd, rotate){ return _hp(res, d, a, rotate ? (sd || 0) + fresh : sd, rotate); };
+    try { meals = _g.apply(this, arguments); } finally { profile.abitudini = hab; if(fresh) window._habitPick = _hp; }
     try {
       if(!meals || (typeof isOmadActive === 'function' && isOmadActive())) return meals;
       var dieta = profile.dieta || 'onnivoro', all = profile.allergie || 'nessuna';
@@ -27300,7 +27302,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       Object.keys(meals).forEach(function(mk){
         (meals[mk] || []).forEach(function(f, i, arr){
           if(!f || !f._habit || f.cat !== 'Frutta') return;
-          var b = _habitPick(FRUIT, dieta, all, (dayIndex || 0) + wk * 3 + i, true);
+          var b = _habitPick(FRUIT, dieta, all, (dayIndex || 0) + wk * 3 + i + fresh, true);
           if(b && b[0] !== f.n && b[4] > 0) {
             var kc = getFoodTotal(f).kcal || 80;
             var nf = Object.assign({}, f, { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6] });
@@ -27382,7 +27384,12 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var nEaten = Object.keys(eaten).filter(function(k){ return eaten[k] && old[k]; }).length;
     if((n || nEaten) && !confirm('Rifaccio il menù di ' + ['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][idx] + '?' + (n ? ' Gli alimenti che hai aggiunto tu restano.' : '') + (nEaten ? ' I pasti già segnati come mangiati restano com’erano.' : ''))) return null;
     var keepOld = {}; Object.keys(eaten).forEach(function(k){ if(eaten[k] && old[k]) keepOld[k] = old[k]; });
-    var r = fn();
+    var before = JSON.stringify(Object.keys(old).map(function(k){ return (old[k] || []).map(function(f){ return f && f.n; }); }));
+    var r;
+    window._tkFresh = 1 + Math.floor(Math.random() * 97);
+    try { r = fn(); } finally { window._tkFresh = 0; }
+    var nd = (APP.weekPlan || {})[dk] || {};
+    if(JSON.stringify(Object.keys(nd).map(function(k){ return (nd[k] || []).map(function(f){ return f && f.n; }); })) === before) notify('Il menù segue le tue abitudini. Per cambiare un solo pasto tocca «Cambia».');
     var day = (APP.weekPlan || {})[dk];
     if(day && (n || nEaten)) {
       Object.keys(keepOld).forEach(function(k){ day[k] = keepOld[k]; });
