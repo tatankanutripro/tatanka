@@ -27543,15 +27543,29 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var r;
     window._tkFresh = 1 + Math.floor(Math.random() * 97);
     try { r = fn(); } finally { window._tkFresh = 0; }
-    var nd = (APP.weekPlan || {})[dk] || {};
-    if(JSON.stringify(Object.keys(nd).map(function(k){ return (nd[k] || []).map(function(f){ return f && f.n; }); })) === before) notify('Il menù segue le tue abitudini. Per cambiare un solo pasto tocca «Cambia».');
     var day = (APP.weekPlan || {})[dk];
     if(day && (n || nEaten)) {
       Object.keys(keepOld).forEach(function(k){ day[k] = keepOld[k]; });
       Object.keys(mine).forEach(function(k){ if(keepOld[k]) return; day[k] = (day[k] || []).concat(mine[k]); });
       try { window.tkRebalanceDay && window.tkRebalanceDay(idx); } catch(e) {}
-      saveState(); rerender();
     }
+    // ogni pasto rimasto con gli stessi alimenti di prima viene cambiato davvero
+    day = (APP.weekPlan || {})[dk];
+    var same = 0, fixed = 0;
+    if(day) {
+      var nm = function(a){ return (a || []).filter(function(f){ return f && f._autoGen !== false; }).map(function(f){ return f.n; }).sort().join('+'); };
+      var _nt = window.notify; window.notify = function(){};
+      try {
+        Object.keys(old).forEach(function(k){
+          if(!Array.isArray(old[k]) || !Array.isArray(day[k]) || keepOld[k] || !nm(old[k]) || nm(old[k]) !== nm(day[k])) return;
+          same++;
+          for(var t = 0; t < 2 && nm(day[k]) === nm(old[k]); t++) { try { window.regenMealSection(dk, k); } catch(e) {} day = (APP.weekPlan || {})[dk]; }
+          if(nm(day[k]) !== nm(old[k])) fixed++;
+        });
+      } finally { window.notify = _nt; }
+    }
+    saveState(); rerender();
+    if(same > fixed) notify('Alcuni pasti seguono le tue abitudini e restano simili. Per cambiarli tocca «Cambia» sul pasto.');
     return r;
   }
   var _gcd = window.generateCurrentDay;
