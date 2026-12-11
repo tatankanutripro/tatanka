@@ -23188,7 +23188,7 @@ function _mapdConfirm() {
     var showTarget = ['dimagrimento','peaking','massa','recomposizione'].indexOf(p.obiettivo) !== -1;
     h += '<div class="ios-sec">Obiettivo</div><div class="ios-card ios-pad" onclick="showMainTab(\'profilo-view\')" style="cursor:pointer;">'
        + '<div class="ios-goal"><b>' + esc(objLbl) + '</b><span style="color:var(--ios-label2);">' + (wLeft ? 'ancora ' + wLeft + (wLeft === 1 ? ' settimana' : ' settimane') : 'periodo concluso') + '</span></div>'
-       + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg' + (p._tappa ? ' · prima tappa' : '') + '</div>' : '')
+       + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">' + ((p.obiettivo === 'dimagrimento' || p.obiettivo === 'peaking') && !(tPeso < p.peso - 0.2) ? (m.avvisoDeficit ? 'Con le calorie minime di sicurezza il piano mantiene il peso: per perdere grasso aiuta muoversi di più.' : 'Sei già vicino al tuo peso ideale: il piano punta a migliorare la forma senza farti scendere troppo.') : 'Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg' + (p._tappa ? ' · prima tappa' : '')) + '</div>' : '')
        + '<div class="ios-bar" style="margin-top:12px;"><i style="width:' + pct + '%;background:var(--ios-accent)"></i></div></div>';
 
     el.innerHTML = h;
@@ -26894,6 +26894,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   };
 
   function trainingCount(p){
+    var map = { nessuno:0, '1x_settimana':1, '2x_settimana':2, '3x_settimana':3, '4x_settimana':4, '5x_settimana':5, '6x_settimana':6 };
+    if(p && p.allenamento in map) return map[p.allenamento];
     if(APP && Array.isArray(APP.trainingDays) && APP.trainingDays.length === 7 && APP.profile === p) return APP.trainingDays.filter(Boolean).length;
     return { nessuno:0, '1x_settimana':1, '2x_settimana':2, '3x_settimana':3, '4x_settimana':4, '5x_settimana':5, '6x_settimana':6 }[p && p.allenamento] || 3;
   }
@@ -26907,26 +26909,34 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var nT = trainingCount(p);
     var avg = ((m.kcalActual || 0) * (7 - nT) + (m.kcalTraining || m.kcalActual || 0) * nT) / 7;
     var bal = avg - (m.tdee || avg);                 // < 0 deficit, > 0 surplus
-    var perWeek = Math.abs(bal) * 7 / 7700 * EFF;    // kg di grasso a settimana
+    var hh = (Number(p.altezza) || 170) / 100, bmi = w / (hh * hh);
+    var eff = (bmi >= 30 || Number(p.eta) >= 60) ? 0.7 : EFF;   // con più peso o più anni il corpo rallenta di più
+    var lossW = Math.max(0, -bal) * 7 / 7700 * eff, gainW = Math.max(0, bal) * 7 / 7700 * eff;
+    var perWeek = (obj === 'massa') ? gainW : lossW;          // kg a settimana nella direzione giusta
+    var minW = 18.8 * hh * hh;                                   // mai un obiettivo sotto il peso normale
 
     // tappa raggiunta: si calcola la successiva
     if(p._tappa && p._goalV === 2 && (obj === 'dimagrimento' || obj === 'peaking') && w <= p.peso_obiettivo + 0.3) p._goalV = 0;
     if(p._goalFor !== obj || p._goalV !== 2 || !(p.peso_obiettivo > 0)) {
-      var bfT = bf, pT = w;
+      var bfT = bf, pT = w, floorBf = F ? 16 : 9;
+      p._tappa = false;
       if(obj === 'dimagrimento' || obj === 'peaking') {
         bfT = obj === 'peaking' ? Math.max(bf - 5, F ? 18 : 10) : Math.max(bf - 10, F ? 20 : 12);
-        if(bfT >= bf - 1) bfT = Math.max(F ? 15 : 8, bf - 3);
-        if(bfT >= bf) bfT = bf - 1;
+        if(bfT >= bf - 1) bfT = Math.max(floorBf, bf - 3);
+        if(bfT >= bf) bfT = bf;   // già molto asciutto: nessun grasso da togliere
         pT = lean / (1 - bfT / 100);
+        if(pT < minW) { pT = Math.min(w, minW); bfT = (fat - (w - pT)) / pT * 100; }
         // traguardo lontano: prima tappa raggiungibile in 24 settimane
-        p._tappa = false;
-        if((w - pT) / Math.max(0.05, perWeek) > 24) { pT = w - Math.max(0.05, perWeek) * 24; bfT = (fat - (w - pT)) / pT * 100; p._tappa = true; }
+        if(perWeek < 0.1) { pT = w; bfT = bf; }   // senza un vero deficit non si promette un peso
+        else if((w - pT) / perWeek > 24) { pT = w - Math.max(0.05, perWeek) * 24; bfT = (fat - (w - pT)) / pT * 100; p._tappa = true; }
       } else if(obj === 'massa') {
         var gain = Math.min(w * 0.005, Math.max(0.15, perWeek)) * 16;  // 16 settimane di fase
         pT = w + gain; bfT = (fat + gain * 0.5) / pT * 100;
       } else if(obj === 'recomposizione') {
-        var loss = Math.max(0.05, perWeek) * 16, mus = (nT >= 3 ? 0.08 : 0.05) * 16;
-        pT = w - loss + mus; bfT = (fat - loss) / pT * 100;
+        var loss = Math.max(0.03, perWeek) * 16, mus = (nT >= 3 ? 0.08 : 0.05) * 16;
+        var minFat = (F ? 18 : 10) / 100;
+        loss = Math.max(0, Math.min(loss, fat - minFat * (w - loss + mus)));
+        pT = Math.max(Math.min(w, minW), w - loss + mus); bfT = (fat - loss) / pT * 100;
       }
       p.bf_obiettivo = r1(bfT); p.peso_obiettivo = r1(pT);
       p._goalFor = obj; p._goalV = 2;
@@ -26949,6 +26959,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     m.kgPerWeek = r1(perWeek * (bal < 0 ? -1 : 1));
     m.pesoObiettivo = p.peso_obiettivo;
     m.avvisoMassa = (obj === 'massa' && bf >= (F ? 32 : 22)) ? 1 : 0;
+    m.avvisoDeficit = ((obj === 'dimagrimento' || obj === 'peaking') && perWeek < 0.1) ? 1 : 0;
   }
   window.tkGoalPlan = goalPlan;
 
@@ -26971,6 +26982,23 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         m.kcalActual = Math.round(m.pro * 4 + m.fat * 9 + m.cho * 4);
         m.kcalTraining = Math.round(m.pro * 4 + m.fat * 9 + m.choPlusTraining * 4);
       }
+    }
+    if(m.tdee > 0) {
+      var h2 = Math.pow((Number(p.altezza) || 170) / 100, 2), ideal = 22 * h2;
+      var adjW = w > ideal ? ideal + 0.25 * (w - ideal) : w;
+      var nT2 = trainingCount(p), kt = m.kcalTarget;
+      if(p.obiettivo === 'massa') kt = Math.round(Math.max(m.tdee * 1.05, m.tdee * 1.10 - 120 * nT2 / 7));
+      kt = Math.max(kt, p.sesso === 'F' ? 1200 : 1500);
+      var pro = m.pro;
+      if(Number(p.eta) >= 65) pro = Math.min(Math.round(adjW * 2), Math.max(pro, Math.round(1.2 * Math.min(w, adjW * 1.2))));
+      if(w > ideal * 1.2) pro = Math.min(pro, Math.round(adjW * 2.2));
+      var fat = Math.max(Math.round(adjW * 0.8), Math.round(kt * 0.25 / 9));
+      fat = Math.min(fat, Math.max(Math.round(adjW * 0.6), Math.round(kt * 0.35 / 9)));
+      var cho = Math.max(100, Math.ceil((kt - pro * 4 - fat * 9) / 4));
+      m.kcalTarget = kt; m.pro = pro; m.fat = fat; m.cho = cho; m.choPlusTraining = cho + 30;
+      var Fm = p.sesso === 'F'; m.water = Math.round(Math.max(Fm ? 1.8 : 2.2, Math.min(Fm ? 3.0 : 3.5, adjW * 0.033 + nT2 * 0.07)) * 10) / 10;
+      m.kcalActual = Math.round(pro * 4 + fat * 9 + cho * 4);
+      m.kcalTraining = Math.round(pro * 4 + fat * 9 + m.choPlusTraining * 4);
     }
     if(m.kcalActual > m.kcalTarget + 40 && m.cho <= 100) {
       var fatNew = Math.max(Math.round(w * 0.6), Math.round((m.kcalTarget - m.pro * 4 - m.cho * 4) / 9));
@@ -27046,7 +27074,17 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   // 5:2: nei giorni ridotti più proteine (sazia e protegge il muscolo)
   window.get52MacrosForDay = function(macros, dayIndex){
     var f = fast();
-    if(!macros || !r52(dayIndex, f)) return macros;
+    if(!macros) return macros;
+    if(f && f.enabled && f.protocol === '5:2' && !r52(dayIndex, f) && dayIndex != null) {
+      var k2 = Math.max(400, Math.min(800, parseInt(f.fiveTwoCalories, 10) || 500)), nr = Math.min(2, (f.fiveTwoDays || [1,4]).length);
+      var base = macros.kcalActual || 0, want = (base * 7 - k2 * nr) / (7 - nr);
+      var cap = macros.tdee ? Math.max(base, macros.tdee * 1.1) : base * 1.3;
+      var extra = Math.max(0, Math.min(want, cap) - base);
+      if(extra < 20) return macros;
+      var dc = Math.round(extra * 0.6 / 4), df = Math.round(extra * 0.4 / 9);
+      return Object.assign({}, macros, { cho:(macros.cho || 0) + dc, choPlusTraining:(macros.choPlusTraining || macros.cho || 0) + dc, fat:(macros.fat || 0) + df, kcalActual: base + dc * 4 + df * 9, kcalTraining:(macros.kcalTraining || base) + dc * 4 + df * 9 });
+    }
+    if(!r52(dayIndex, f)) return macros;
     var k = Math.max(400, Math.min(800, parseInt(f.fiveTwoCalories, 10) || 500));
     var pro = Math.min(macros.pro || 999, Math.round(k * 0.40 / 4));
     var fat = Math.round(k * 0.30 / 9);
@@ -27502,6 +27540,86 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   function startup(){ plainTips(); newWeekCheck(); }
   if(document.readyState === 'complete') setTimeout(startup, 500);
   else window.addEventListener('load', function(){ setTimeout(startup, 500); });
+})();
+</script>
+
+<!-- ============================================================
+     IL PIANO SEGUE IL PESO (v3.1)
+     Quando la media dei pesi registrati si sposta di almeno 1 kg
+     (e da almeno una settimana), il piano si ricalcola da solo:
+     calorie, obiettivo, settimane e quantità del menù.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  var DAY = 86400000;
+  function recentAvg(){
+    var keys = Object.keys(APP.dailyData || {}).filter(function(k){ var d = APP.dailyData[k]; return d && d.peso > 0 && (Date.now() - new Date(k + 'T12:00:00')) < 10 * DAY; }).sort();
+    var v = keys.slice(-7).map(function(k){ return Number(APP.dailyData[k].peso); });
+    return v.length ? v.reduce(function(a, b){ return a + b; }, 0) / v.length : null;
+  }
+  function recalc(newW, why){
+    var p = APP.profile; if(!p || !p.macros) return false;
+    var old = Number(p.peso) || newW;
+    var leanOld = old * (1 - (Number(p.bf_attuale) || 20) / 100);
+    var diff = newW - old;
+    // si perde soprattutto grasso; in massa circa metà del peso preso è muscolo
+    var lean = diff < 0 ? leanOld - Math.abs(diff) * 0.1 : leanOld + diff * (p.obiettivo === 'massa' ? 0.5 : 0.25);
+    var minBf = p.sesso === 'F' ? 10 : 4;
+    p.bf_attuale = Math.round(Math.max(minBf, Math.min(60, (1 - lean / newW) * 100)) * 10) / 10;
+    p.peso = Math.round(newW * 10) / 10;
+    var kOld = p.macros.kcalActual;
+    p.macros = calcMacros(p);
+    p._lastRecalc = Date.now();
+    for(var i = 0; i < 7; i++) { try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
+    if(!APP.history) APP.history = [];
+    APP.history.push({ date: new Date().toISOString(), type: 'adattamento', text: why + ': peso ' + String(p.peso).replace('.', ',') + ' kg, calorie ' + kOld + ' → ' + p.macros.kcalActual });
+    saveState();
+    notify('Peso aggiornato a ' + String(p.peso).replace('.', ',') + ' kg: piano ricalcolato (' + p.macros.kcalActual + ' kcal)');
+    return true;
+  }
+  window.tkRecalcFromWeight = recalc;
+  var _sdg = window.saveDatiGiornalieri;
+  if(typeof _sdg === 'function') window.saveDatiGiornalieri = function(){
+    var r = _sdg.apply(this, arguments);
+    try {
+      var p = APP.profile; if(!p || !p.macros) return r;
+      var avg = recentAvg(); if(!avg) return r;
+      var since = Date.now() - (p._lastRecalc || (p.weekStart ? new Date(p.weekStart).getTime() : 0));
+      if(Math.abs(avg - Number(p.peso)) >= 1 && since >= 6 * DAY) setTimeout(function(){ recalc(avg, 'Piano adattato al peso'); try { if(typeof renderDashboard === 'function' && currentTab === 'dashboard') renderDashboard(); } catch(e) {} }, 400);
+    } catch(e) {}
+    return r;
+  };
+  // Vecchio controllo periodico: mai sotto le soglie minime, e obiettivo aggiornato
+  var _sc = window.saveControllo;
+  if(typeof _sc === 'function') window.saveControllo = function(){
+    var p = APP.profile, som = p && p.somatotipo;
+    var r = _sc.apply(this, arguments);
+    try {
+      if(p && p.macros) {
+        p.somatotipo = som;
+        var floor = Math.max(p.sesso === 'F' ? 1200 : 1500, Math.round((p.macros.tdee || 0) * 0.75));
+        if(!(p.macros.kcalActual >= floor)) p.macros = calcMacros(p);
+        else if(window.tkGoalPlan) window.tkGoalPlan(p, p.macros);
+        p._lastRecalc = Date.now();
+        for(var i = 0; i < 7; i++) { try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
+        saveState();
+      }
+    } catch(e) {}
+    return r;
+  };
+  // I tuoi dati: se cambiano massa grassa, obiettivo o allenamento, l'obiettivo si ricalcola
+  var _tsd = window.tkSaveDati;
+  if(typeof _tsd === 'function') window.tkSaveDati = function(){
+    var p = APP.profile || {};
+    var before = JSON.stringify([p.bf_attuale, p.obiettivo, p.allenamento, p.peso, p.sesso, p.eta, p.altezza]);
+    var r = _tsd.apply(this, arguments);
+    try {
+      var q = APP.profile;
+      if(q && JSON.stringify([q.bf_attuale, q.obiettivo, q.allenamento, q.peso, q.sesso, q.eta, q.altezza]) !== before) { q._goalV = 0; q.macros = calcMacros(q); saveState(); }
+    } catch(e) {}
+    return r;
+  };
 })();
 </script>
 
