@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* aspetto impostato subito, senza lampo chiaro */try{var _t=localStorage.getItem("tatanka_theme")||"auto";document.documentElement.setAttribute("data-theme",(_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light");}catch(e){}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- ═══ PWA MANIFEST ═══ -->
   <link rel="manifest" href="/tatanka/manifest.json">
@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="msapplication-TileColor" content="#111111">
   <meta name="msapplication-TileImage" content="/tatanka/icon_192.png">
-  <meta name="description" content="Il tuo coach nutrizionale personale. Piano alimentare, macros, digiuno intermittente e monitoraggio composizione corporea.">
+  <meta name="description" content="Il tuo coach nutrizionale personale. Piano alimentare, nutrienti, digiuno intermittente e monitoraggio composizione corporea.">
 
   <!-- ═══ APPLE TOUCH ICONS ═══ -->
   <link rel="apple-touch-icon" sizes="192x192" href="/tatanka/icon_192.png">
@@ -597,9 +597,9 @@ body {
     </div>
     <div style="font-family:var(--font-display);color:#fff;font-size:13px;letter-spacing:5px;text-transform:uppercase;margin-bottom:8px;color:rgba(255,255,255,0.5);">TATANKA</div>
     <div style="font-family:var(--font-display);color:#fff;font-size:36px;font-weight:700;letter-spacing:2px;line-height:1.1;margin-bottom:6px;">Nutrition<br><span style="color:var(--tatanka-red-light);">Pro</span></div>
-    <div style="color:rgba(255,255,255,0.35);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:50px;">Motivational Trainer</div>
+    <div style="color:rgba(255,255,255,0.35);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:50px;">Il tuo allenatore</div>
     <button class="btn btn-red btn-full" style="border-radius:20px;padding:18px;font-size:15px;letter-spacing:1px;" onclick="goToOnboarding()">
-      🦬 BENVENUTO — CLICCA PER ACCEDERE
+      🦬 BENVENUTO — TOCCA PER ENTRARE
     </button>
     <div class="medical-disclaimer">
       ⚕️ <strong>Disclaimer Medico:</strong> Questa app ha finalità puramente informative e non sostituisce
@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 2.0 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.3 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -1028,7 +1028,7 @@ function renderStep1() {
 function collectStep1() {
   if(!APP.profile) APP.profile = {};
   APP.profile.nome    = document.getElementById('f-nome')?.value?.trim() || 'Atleta';
-  APP.profile.eta     = parseFloat(document.getElementById('f-eta')?.value) || 0;
+  APP.profile.eta     = parseInt(document.getElementById('f-eta')?.value, 10) || 0;
   APP.profile.sesso   = document.getElementById('f-sesso')?.value || 'M';
   APP.profile.altezza = parseFloat(document.getElementById('f-altezza')?.value) || 0;
   APP.profile.peso    = parseFloat(document.getElementById('f-peso')?.value) || 0;
@@ -1040,7 +1040,7 @@ function collectStep1() {
     notify('⚠️ TATANKA è riservata ai maggiorenni (18+). Per i minori serve il pediatra o un dietista.'); return false;
   }
   if(_p.eta > 99)  { notify('⚠️ Controlla l\'età inserita'); return false; }
-  if(_p.altezza < 120 || _p.altezza > 230) { notify('⚠️ Altezza non valida: inserisci un valore tra 120 e 230 cm'); return false; }
+  if(_p.altezza < 130 || _p.altezza > 230) { notify('⚠️ Altezza non valida: inserisci un valore tra 130 e 230 cm'); return false; }
   if(_p.peso < 35 || _p.peso > 300) { notify('⚠️ Peso non valido: inserisci un valore tra 35 e 300 kg'); return false; }
   return true;
 }
@@ -6751,20 +6751,20 @@ const TTS_SCRIPTS = {
     'Nel secondo step scegli come misurare il tuo corpo. Puoi usare la valutazione visiva senza strumenti, oppure il metro da sarto, il plicometro o la bilancia BIA. Il sistema calcola la percentuale di grasso automaticamente.',
     'Nel terzo step selezioni il tuo obiettivo — perdere grasso, aumentare la massa, ricomposizione — e quante volte ti alleni a settimana.',
     'Nel quarto step indichi il tipo di alimentazione e le eventuali allergie, e confermi di non avere condizioni che richiedono un professionista sanitario.',
-    'Completati i quattro passaggi, il sistema calcola immediatamente le calorie target, i macro per ogni pasto, e le settimane necessarie per raggiungere il tuo obiettivo.',
+    'Completati i quattro passaggi, il sistema calcola immediatamente le calorie del giorno, i macro per ogni pasto, e le settimane necessarie per raggiungere il tuo obiettivo.',
   ],
   ch3: [
     'Benvenuto nella tua Dashboard quotidiana. È la pagina che apri ogni mattina e ti mostra tutto ciò che ti serve per quella giornata.',
     'Prima cosa: inserisci le misurazioni del mattino. Tocca il riquadro in alto a sinistra e compila peso, temperatura e circonferenze. Fallo sempre a digiuno, appena sveglio, per dati accurati.',
     'Il banner colorato ti dice subito come stai rispetto all obiettivo calorico. Se il sistema ha generato i pasti automaticamente, vedrai sempre verde, perché il generatore è preciso al cento per cento. Se hai modificato qualcosa a mano, allora si applica la regola dell uno percento.',
-    'I quattro blocchi di carboidrati, proteine, grassi e calorie mostrano lo stato attuale. Verde significa che sei dentro il target con una tolleranza di un solo percento. Giallo significa che sei sceso sotto. Rosso vuol dire che hai sforato. Attenzione: questa valutazione si applica solo quando modifichi i pasti manualmente.',
+    'I quattro blocchi di carboidrati, proteine, grassi e calorie mostrano lo stato attuale. Verde significa che sei dentro l’obiettivo con una tolleranza di un solo percento. Giallo significa che sei sceso sotto. Rosso vuol dire che hai sforato. Attenzione: questa valutazione si applica solo quando modifichi i pasti manualmente.',
     'Tocca un pasto per aprirlo. Se il pasto è stato generato automaticamente, è già perfetto al cento percento. Se vuoi cambiare qualcosa, modifica i grammi e il sistema ti mostrerà immediatamente con i colori se stai sforando o mancando l obiettivo.',
   ],
   ch4: [
     'Nella pagina Alimentazione Settimana puoi pianificare tutti i sette giorni. Ogni giorno è indipendente.',
     'Attiva il toggle allenamento per i giorni in cui ti alleni. Il sistema aggiunge automaticamente trenta grammi di carboidrati extra per supportare la performance.',
-    'Premi Crea Menù per generare un piano completo per il giorno selezionato. Il sistema rispetta automaticamente i tuoi macro target.',
-    'Ogni card pasto ha un bordo colorato. Verde significa in target, giallo significa sotto target, rosso significa sforato. Sotto il nome vedi i valori attuali rispetto all obiettivo.',
+    'Premi Crea Menù per generare un piano completo per il giorno selezionato. Il sistema rispetta automaticamente i tuoi obiettivi.',
+    'Ogni card pasto ha un bordo colorato. Verde significa in linea, giallo significa sotto, rosso significa sforato. Sotto il nome vedi i valori attuali rispetto all obiettivo.',
     'Tocca un pasto per aprirlo e modifica i grammi di ogni alimento. Il sistema aggiorna i totali in tempo reale senza chiudere la schermata.',
     'Premi Stampa PDF per generare un documento con il piano settimanale completo, ideale da stampare o condividere.',
   ],
@@ -6818,7 +6818,7 @@ function renderGuida() {
     { id:'ch3', icon:'🏠', title:'Dashboard — Oggi', color:'#2e7d32',
       desc:'Inserire le misurazioni mattutine e leggere i macro della giornata.' },
     { id:'ch4', icon:'📅', title:'Alimentazione Settimana', color:'#e65100',
-      desc:'Generare il menù, modificare grammi e controllare i target.' },
+      desc:'Generare il menù, modificare grammi e controllare gli obiettivi.' },
     { id:'ch5', icon:'📈', title:'Grafici & Progressi', color:'#6a1b9a',
       desc:'Andamento peso, temperatura, foto progresso e storico controlli.' },
     { id:'ch6', icon:'🎯', title:'Controllo Intermedio', color:'#00695c',
@@ -6878,7 +6878,7 @@ function renderGuida() {
   // Tips
   html += '<div style="background:rgba(198,40,40,0.06);border:1.5px solid rgba(198,40,40,0.2);border-radius:14px;padding:14px;margin-top:4px;">'
     + '<div style="font-size:13px;font-weight:700;color:var(--tatanka-red);margin-bottom:8px;">💡 Consigli rapidi</div>'
-    + ['🟢 Verde = In target (±5%) · 🟡 Giallo = Sotto · 🔴 Rosso = Sforato',
+    + ['🟢 Verde = In linea (±5%) · 🟡 Giallo = Sotto · 🔴 Rosso = Sforato',
        '📏 Inserisci le misurazioni ogni mattina a digiuno',
        '💧 Bevi finché le urine sono trasparenti',
        '📸 Aggiungi foto ogni 2-3 settimane per vedere i progressi',
@@ -7127,12 +7127,12 @@ function getTutorialSteps(chId) {
           drawText(ctx,'sett. al controllo',290,118,8,'#aaa',400);
           drawText(ctx,'24 sett. al goal',290,132,8,'#ef5350',500);
         }},
-      { title:'Banner Status', body:'Il banner mostra subito se sei In target, Sotto o Sopra rispetto alle kcal.', bg:'#0a0a0a', accent:'#c62828',
+      { title:'Banner Status', body:'Il banner mostra subito se sei In linea, Sotto o Sopra rispetto alle kcal.', bg:'#0a0a0a', accent:'#c62828',
         draw: (ctx,t) => {
           drawPhone(ctx,t);
-          const states=[{col:'#c62828',bg:'rgba(198,40,40,0.15)',ic:'🔴',txt:'Sopra target',pct:'112%'},
-                        {col:'#e65100',bg:'rgba(230,81,0,0.15)',ic:'🟡',txt:'Sotto target',pct:'72%'},
-                        {col:'#2e7d32',bg:'rgba(46,125,50,0.15)',ic:'✅',txt:'In target',pct:'98%'}];
+          const states=[{col:'#c62828',bg:'rgba(198,40,40,0.15)',ic:'🔴',txt:'Sopra',pct:'112%'},
+                        {col:'#e65100',bg:'rgba(230,81,0,0.15)',ic:'🟡',txt:'Sotto',pct:'72%'},
+                        {col:'#2e7d32',bg:'rgba(46,125,50,0.15)',ic:'✅',txt:'In linea',pct:'98%'}];
           const st=states[Math.floor(t*0.4)%3];
           ctx.fillStyle=st.bg; ctx.beginPath(); ctx.roundRect(30,30,340,70,12); ctx.fill();
           ctx.strokeStyle=st.col; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(30,30,340,70,12); ctx.stroke();
@@ -7209,7 +7209,7 @@ function getTutorialSteps(chId) {
           // Show selected day meal summary
           drawCard(ctx,25,92,350,30,'#111');
           ctx.strokeStyle='#e65100'; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(25,92,350,30,8); ctx.stroke();
-          drawText(ctx,'✅ In target · 1965/1980 kcal · C:238/240g P:149/150g',200,110,8,'#4caf50',600);
+          drawText(ctx,'✅ In linea · 1965/1980 kcal · C:238/240g P:149/150g',200,110,8,'#4caf50',600);
         }},
       { title:'Crea Menù', body:'Premi CREA MENÙ per generare un piano completo. Rispetta automaticamente i tuoi macro.', bg:'#0a0a0a', accent:'#2e7d32',
         draw: (ctx,t) => {
@@ -7231,7 +7231,7 @@ function getTutorialSteps(chId) {
           });
           ctx.globalAlpha=1;
         }},
-      { title:'Colori per pasto', body:'Ogni pasto ha un bordo colorato che mostra se sei in target, sotto o sopra.', bg:'#0a0a0a', accent:'#c62828',
+      { title:'Colori per pasto', body:'Ogni pasto ha un bordo colorato che mostra se sei in linea, sotto o sopra.', bg:'#0a0a0a', accent:'#c62828',
         draw: (ctx,t) => {
           drawPhone(ctx,t);
           const meals=[
@@ -7426,7 +7426,7 @@ function getTutorialSteps(chId) {
           // DB counter
           if(t>0.3) drawText(ctx,'📦 Database alimenti + Open Food Facts',200,248,8,'#555',400);
         }},
-      { title:'Semaforo quantità', body:'Mentre imposti i grammi il semaforo indica se stai sforando il target del pasto.', bg:'#0a0a0a', accent:'#e65100',
+      { title:'Semaforo quantità', body:'Mentre imposti i grammi il semaforo indica se stai sforando l’obiettivo del pasto.', bg:'#0a0a0a', accent:'#e65100',
         draw: (ctx,t) => {
           drawPhone(ctx,t);
           drawText(ctx,'Riso Basmati Scotti bio',200,40,12,'#fff',700);
@@ -10397,7 +10397,7 @@ function resetApp() {
   if(!confirm('Vuoi cancellare tutti i tuoi dati e ricominciare da capo? Non si può annullare.')) return;
   localStorage.clear();
   Object.assign(APP,{profile:null,dailyData:{},weekPlan:{},trainingDays:[false,false,false,false,false,true,false],history:[],controlloHistory:[],photos:[],currentWeekDay:0});
-  showPage('splash'); notify('Tutti i dati sono stati cancellati');
+  location.reload();
 }
 
 // ---- UTILITIES ----
@@ -10658,7 +10658,7 @@ function getStatusColors(kcalP) {
     sb:   ok ? 'rgba(46,125,50,0.08)' : over ? 'rgba(198,40,40,0.08)' : 'rgba(230,81,0,0.08)',
     bgPage: ok ? 'rgba(46,125,50,0.05)' : over ? 'rgba(198,40,40,0.06)' : 'rgba(230,81,0,0.05)',
     si: ok ? '✅' : over ? '🚨' : '⚠️',
-    sl: ok ? 'In target ±5%' : over ? 'Sopra target' : 'Sotto target'};
+    sl: ok ? 'In linea ±5%' : over ? 'Sopra' : 'Sotto'};
 }
 
 // ---- FOOD GENERATION ----
@@ -11169,7 +11169,7 @@ function renderMacroBlock(label,current,target,color,perc) {
   const bc=st.ok?'#2e7d32':st.over?'#c62828':'#d4a000';
   const icon=st.ok?'✅':st.over?'🔴':'🟡';
   const unit=label==='KCAL'?'':'g';
-  const txt=st.ok?'In target':st.over?'+'+st.diff+'% sopra':'-'+st.diff+'% sotto';
+  const txt=st.ok?'In linea':st.over?'+'+st.diff+'% sopra':'-'+st.diff+'% sotto';
   const pct=Math.min(100,target>0?Math.round(current/target*100):0);
   return '<div id="macro-block-'+label+'" style="background:'+bg+';border:1.5px solid '+bc+'55;border-radius:10px;padding:8px 6px;text-align:center;">'
     +'<div class="mb-label" style="font-size:9px;font-weight:700;color:'+bc+';text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px;">'+label+'</div>'
@@ -11181,7 +11181,7 @@ function renderMacroBlock(label,current,target,color,perc) {
 }
 function renderMacroBarSmall(label,current,target,color,perc) {
   const bc=perc<80?'#2e7d32':perc<105?color:'#c62828';
-  return '<div style="background:rgba(0,0,0,0.04);border-radius:8px;padding:6px 8px;text-align:center;">'
+  return '<div style="background:rgba(0,0,0,0.04);border-radius:8px;padding:6px 2px;overflow:hidden;text-align:center;">'
     +'<div style="font-size:9px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.4px;">'+label+'</div>'
     +'<div style="font-size:13px;font-weight:700;color:var(--text-primary);letter-spacing:-0.3px;margin:2px 0;">'+current+'<span style="font-size:9px;color:var(--text-muted);">/'+target+'</span></div>'
     +'<div style="height:3px;background:var(--border);border-radius:99px;overflow:hidden;">'
@@ -11212,7 +11212,7 @@ function renderDashboard() {
   const weeksRemaining=Math.max(0,m.weeksToGoal-weeksElapsed);
   const percKcal=kcalTarget>0?consumed.kcal/kcalTarget:0;
   const semCol=percKcal>=0.95&&percKcal<=1.05?'sem-green':percKcal>1.05?'sem-red':'sem-yellow';
-  const semLabel=percKcal>=0.95&&percKcal<=1.05?'In target ✓':percKcal>1.05?'Sopra target':'Sotto target';
+  const semLabel=percKcal>=0.95&&percKcal<=1.05?'In linea ✓':percKcal>1.05?'Sopra':'Sotto';
   const choP=cho>0?Math.min(100,Math.round(consumed.cho/cho*100)):0;
   const proP=m.pro>0?Math.min(100,Math.round(consumed.pro/m.pro*100)):0;
   const fatP=m.fat>0?Math.min(100,Math.round(consumed.fat/m.fat*100)):0;
@@ -11443,7 +11443,7 @@ function renderDashboard() {
               +'<span style="font-size:11px;font-weight:800;color:var(--text-primary);">'+pesoAtt+' kg'+pesoSrcLabel+' · '+bfAtt+'% BF</span>'
               +'</div>'
               +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
-              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">Target finale</span>'
+              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">Obiettivo finale</span>'
               +'<span style="font-size:11px;font-weight:800;color:'+phaseColor+';">'+_tPesoD+' kg · '+bfObj+'% BF</span>'
               +'</div>'
               +'<div style="background:'+phaseBg+';border:1px solid '+phaseBorder+';border-radius:7px;padding:7px 10px;margin-bottom:4px;">'
@@ -11488,12 +11488,12 @@ function renderDashboard() {
               +'<span style="font-size:11px;font-weight:800;color:var(--text-primary);">'+pesoAtt+' kg'+pesoSrcLabel+' · '+bfAtt+'% BF · '+_leanNowAll+' kg lean</span>'
               +'</div>'
               +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
-              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">Target a fine bulk</span>'
+              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">Obiettivo a fine massa</span>'
               +'<span style="font-size:11px;font-weight:800;color:'+phaseColor+';">'+_tPesoMI+' kg · ~'+_bfFinaleM+'% BF</span>'
               +'</div>'
               +'<div style="background:'+phaseBg+';border:1px solid '+phaseBorder+';border-radius:7px;padding:7px 10px;margin-bottom:4px;">'
               +'<div style="display:flex;justify-content:space-between;align-items:center;">'
-              +'<span style="font-size:10px;color:var(--text-muted);font-weight:600;">Massa magra: adesso → target</span>'
+              +'<span style="font-size:10px;color:var(--text-muted);font-weight:600;">Massa magra: adesso → obiettivo</span>'
               +'<span style="font-size:11px;font-weight:800;color:'+phaseColor+';">'+_leanNowAll+' → '+_leanTgtM+' kg (+'+_muscleGain+' kg)</span>'
               +'</div>'
               +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">'
@@ -11534,7 +11534,7 @@ function renderDashboard() {
               +'<span style="font-size:11px;font-weight:800;color:var(--text-primary);">'+pesoAtt+' kg'+pesoSrcLabel+' · '+bfAtt+'% BF</span>'
               +'</div>'
               +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
-              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">Target gara (asciutto)</span>'
+              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">Obiettivo gara (asciutto)</span>'
               +'<span style="font-size:11px;font-weight:800;color:'+phaseColor+';">'+_tPesoP+' kg · '+bfObj+'% BF</span>'
               +'</div>'
               +'<div style="background:'+phaseBg+';border:1px solid '+phaseBorder+';border-radius:7px;padding:7px 10px;margin-bottom:4px;">'
@@ -11580,12 +11580,12 @@ function renderDashboard() {
               +'<span style="font-size:11px;font-weight:800;color:var(--text-primary);">'+pesoAtt+' kg'+pesoSrcLabel+'</span>'
               +'</div>'
               +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
-              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">BF: adesso → target</span>'
+              +'<span style="font-size:11px;font-weight:600;color:var(--text-secondary);">BF: adesso → obiettivo</span>'
               +'<span style="font-size:11px;font-weight:800;color:'+phaseColor+';">'+bfAtt+'% → '+bfObj+'% (−'+_deltaBFR+'%)</span>'
               +'</div>'
               +'<div style="background:'+phaseBg+';border:1px solid '+phaseBorder+';border-radius:7px;padding:7px 10px;margin-bottom:4px;">'
               +'<div style="display:flex;justify-content:space-between;align-items:center;">'
-              +'<span style="font-size:10px;color:var(--text-muted);font-weight:600;">Massa magra: adesso → target</span>'
+              +'<span style="font-size:10px;color:var(--text-muted);font-weight:600;">Massa magra: adesso → obiettivo</span>'
               +'<span style="font-size:11px;font-weight:800;color:'+phaseColor+';">'+_leanNowAll+' → '+_leanTgtAll+' kg (+'+_deltaLeanR+' kg)</span>'
               +'</div>'
               +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">'
@@ -11722,7 +11722,7 @@ function renderMealsCompact(meals, dayIdx, isTraining, macros) {
     ? '<div style="background:rgba(46,125,50,0.08);border:2px solid #2e7d32;border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;">'
       + '<span style="font-size:20px;">📅</span>'
       + '<div><div style="font-size:12px;font-weight:800;color:#2e7d32;">Giorno Restrizione 5:2</div>'
-      + '<div style="font-size:10px;color:var(--text-secondary);">Target: <strong>' + macros._kcalRestrict + ' kcal</strong> — macro proporzionati al piano 5:2 attivo</div></div>'
+      + '<div style="font-size:10px;color:var(--text-secondary);">Obiettivo: <strong>' + macros._kcalRestrict + ' kcal</strong> — macro proporzionati al piano 5:2 attivo</div></div>'
       + '</div>'
     : '';
   var cho       = isTraining ? (macros&&(macros.choPlusTraining||macros.cho)||0) : (macros&&macros.cho||0);
@@ -12031,7 +12031,7 @@ function refreshDashboardMacros() {
     el.style.background=bg; el.style.borderColor=bc+'55';
     const lb=el.querySelector('.mb-label'); if(lb) lb.style.color=bc;
     const vl=el.querySelector('.mb-value'); if(vl) vl.innerHTML=cur+'<span style="font-size:8px;color:var(--text-muted);">/'+tgt+unit+'</span>';
-    const st2=el.querySelector('.mb-status'); if(st2){st2.innerHTML=(st.ok?'✅':st.over?'🔴':'🟡')+' '+(st.ok?'In target':st.over?'+'+st.diff+'% sopra':'-'+st.diff+'% sotto');st2.style.color=bc;}
+    const st2=el.querySelector('.mb-status'); if(st2){st2.innerHTML=(st.ok?'✅':st.over?'🔴':'🟡')+' '+(st.ok?'In linea':st.over?'+'+st.diff+'% sopra':'-'+st.diff+'% sotto');st2.style.color=bc;}
     const bar=el.querySelector('.mb-bar-fill'); if(bar){bar.style.width=Math.min(100,tgt>0?Math.round(cur/tgt*100):0)+'%';bar.style.background=bc;}
   });
 }
@@ -12118,7 +12118,7 @@ function render52DayBanner(dayIdx) {
     + '<div style="flex:1;">'
     + '<div style="font-size:13px;font-weight:800;color:#2e7d32;margin-bottom:2px;">Giorno di Restrizione 5:2</div>'
     + '<div style="font-size:11px;color:var(--text-secondary);line-height:1.5;">'
-    + 'Target ridotto a <strong style="color:#2e7d32;">' + kcalRestrict + ' kcal</strong>'
+    + 'Obiettivo ridotto a <strong style="color:#2e7d32;">' + kcalRestrict + ' kcal</strong>'
     + ' (invece di ' + kcalFull + ' kcal normali). '
     + 'I macro del menu sono stati calcolati in proporzione.</div>'
     + '<button onclick="generateDayPlan(' + dayIdx + ')" '
@@ -12157,7 +12157,7 @@ function renderWeekMacroBanner(dayIdx) {
     +'<div style="font-size:11px;color:var(--text-secondary);">'+consumed.kcal+' / '+kcalT+' kcal ('+kcalP+'%)</div></div></div>'
     +'<div style="text-align:right;font-size:10px;color:var(--text-muted);line-height:1.8;">'
     +'<div>Carboidrati '+consumed.cho+'/'+choT+' g</div><div>Proteine '+consumed.pro+'/'+m.pro+' g</div><div>Grassi '+consumed.fat+'/'+m.fat+' g</div></div></div>'
-    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">'
+    +'<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">'
     +renderMacroBarSmall('Carboidrati',consumed.cho,choT,'#e65100',choP)
     +renderMacroBarSmall('Proteine',consumed.pro,m.pro,'#1565c0',proP)
     +renderMacroBarSmall('Grassi',consumed.fat,m.fat,'#6a1b9a',fatP)
@@ -12278,7 +12278,7 @@ function renderWeekDayMeals(dayIdx) {
     // Pasti generati dall'app: il piano è calibrato sul totale del giorno, quindi non si segnalano.
     // Pasti modificati dall'utente: ±20% sul singolo pasto (indicativo).
     const _ag = foods.length>0 && foods.every(f=>f._autoGen);
-    const mIsOverF = _ag ? mP > 135 : mIsOver, mIsUnderF = _ag ? mP < 65 : mIsUnder, mIsOkF = !mIsOverF && !mIsUnderF;
+    const mIsOverF = _ag ? false : mIsOver, mIsUnderF = _ag ? false : mIsUnder, mIsOkF = !mIsOverF && !mIsUnderF;
     const mBg=mIsOkF?'#fff':mIsOverF?'rgba(198,40,40,0.05)':'rgba(255,152,0,0.06)';
     const mBdr=mIsOkF?'var(--border)':mIsOverF?'#c62828':'#e6a817';
     const mSI=mIsOkF?'✅':mIsOverF?'🔴':'🟡';
@@ -12389,7 +12389,7 @@ function openAddSpuntino(dayKey, dayIdx) {
     '<div style="background:var(--bg-card);border-radius:24px 24px 0 0;width:100%;max-width:430px;max-height:80vh;overflow-y:auto;padding:20px 20px 32px;">' +
       '<div style="width:40px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 18px;"></div>' +
       '<div style="font-size:17px;font-weight:700;margin-bottom:6px;">\u2795 Aggiungi Spuntino</div>' +
-      '<div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">Dove vuoi inserire lo spuntino? I macro e le calorie totali resteranno in target.</div>' +
+      '<div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">Dove vuoi inserire lo spuntino? Le calorie del giorno restano in linea con il tuo obiettivo.</div>' +
       optionsHtml +
       '<button id="add-spuntino-cancel" style="width:100%;background:transparent;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:13px;font-family:var(--font-body);cursor:pointer;color:var(--text-secondary);">Annulla</button>' +
     '</div>';
@@ -17926,7 +17926,7 @@ const FAST_PROTOCOLS = {
   '16:8':  { fast: 16, eat: 8,  label: '16:8',  desc: '16h digiuno · 8h alimentazione', color: '#c9a227', emoji: '⚡' },
   '18:6':  { fast: 18, eat: 6,  label: '18:6',  desc: '18h digiuno · 6h alimentazione', color: '#ef5350', emoji: '🔥' },
   '20:4':  { fast: 20, eat: 4,  label: '20:4',  desc: '20h digiuno · 4h alimentazione', color: '#8e44ad', emoji: '💪' },
-  'OMAD':  { fast: 23, eat: 1,  label: 'OMAD',  desc: '1 pasto al giorno',               color: '#2980b9', emoji: '🎯' },
+  'OMAD':  { fast: 23, eat: 1,  label: '1 pasto',  desc: '1 pasto al giorno',               color: '#2980b9', emoji: '🎯' },
   '5:2':   { fast: 0,  eat: 24, label: '5:2',   desc: '5 giorni normali · 2 ridotti',    color: '#2e7d32', emoji: '📅' },
 };
 
@@ -18128,7 +18128,7 @@ function _drawDigiunoPage(el) {
     + '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;">Protocollo</div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
     + Object.entries(FAST_PROTOCOLS).map(([key, p]) =>
-        '<button onclick="fastSetProtocol(\'' + key + '\')" class="fast-protocol-btn' + (f.protocol===key?' selected':'') + '" style="min-width:0;flex:1 1 calc(20% - 8px);' + (f.protocol===key?'border-color:'+p.color+';background:'+p.color+'22;':'') + '">'
+        '<button onclick="fastSetProtocol(\'' + key + '\')" class="fast-protocol-btn' + (f.protocol===key?' selected':'') + '" style="min-width:0;flex:1 1 88px;' + (f.protocol===key?'border-color:'+p.color+';background:'+p.color+'22;':'') + '">'
         + '<div style="font-size:18px;margin-bottom:4px;">' + p.emoji + '</div>'
         + '<div style="font-size:12px;font-weight:800;color:' + (f.protocol===key?p.color:'rgba(255,255,255,0.8)') + ';">' + p.label + '</div>'
         + '<div style="font-size:9px;color:rgba(255,255,255,0.4);margin-top:2px;line-height:1.3;">' + p.desc + '</div>'
@@ -18300,7 +18300,7 @@ function fastToggleEnabled() {
       });
       if(daysToRegen.length) saveState();
     }
-    notify('Digiuno disattivato — menu ripristinato ai target normali');
+    notify('Digiuno disattivato — menù tornato alle calorie normali');
   }
   saveState();
   renderDigiunoPage();
@@ -19291,15 +19291,14 @@ function renderSummaryStep() {
   if(!p.attivita) p.attivita='moderato'; if(!p.somatotipo) p.somatotipo='mesomorfo';
   if(!p.bf_attuale) p.bf_attuale=20; if(!p.bf_obiettivo) p.bf_obiettivo=15;
   if(!APP.profile) APP.profile={};
-  APP.profile.macros=calcMacros(p);
-  const m=APP.profile.macros;
+  const m=calcMacros(p);
   document.getElementById('profilo-content').innerHTML=
     '<div class="card"><div class="card-title">📊 Il Tuo Piano Nutrizionale</div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">'
     +'<div class="stat-box"><div class="stat-value">'+m.rmr+'</div><div class="stat-label">Calorie a riposo</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+m.tdee+'</div><div class="stat-label">Consumo della giornata</div></div>'
-    +'<div class="stat-box" style="background:rgba(192,57,43,0.06);"><div class="stat-value" style="color:var(--tatanka-red)">'+m.kcalTarget+'</div><div class="stat-label">Calorie del piano</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+m.water+'L</div><div class="stat-label">Acqua/giorno</div></div></div>'
+    +'<div class="stat-box" style="background:rgba(192,57,43,0.06);"><div class="stat-value" style="color:var(--tatanka-red)">'+(m.kcalActual||m.kcalTarget)+'</div><div class="stat-label">Calorie del piano</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+String(m.water).replace('.',',')+' L</div><div class="stat-label">Acqua/giorno</div></div></div>'
     +'<div class="section-label">Macronutrienti giornalieri</div>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">'
     +'<div class="stat-box" style="background:rgba(230,126,34,0.08);"><div class="stat-value" style="color:#e67e22">'+m.cho+'g</div><div class="stat-label">Carboidrati</div><div class="stat-unit">'+m.cho*4+' kcal</div></div>'
@@ -19311,7 +19310,7 @@ function renderSummaryStep() {
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'
     +'<div class="stat-box"><div class="stat-value">'+m.weeksToGoal+'</div><div class="stat-label">Settimane previste</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+m.checkInterval+'</div><div class="stat-label">Controllo ogni (settimane)</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+m.tbw+'kg</div><div class="stat-label">Massa magra</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+String(m.tbw).replace('.',',')+' kg</div><div class="stat-label">Massa magra</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+(p.bf_obiettivo||15)+'%</div><div class="stat-label">Massa grassa obiettivo</div></div>'
     +'</div></div>';
 }
@@ -19672,8 +19671,8 @@ function interpretaAnalisi(analisi, profile) {
     else { positives.push('✅ Colesterolo totale ottimale ('+ct+' mg/dL)'); }
   }
   if(ldl !== null) {
-    if(ldl > 190) { critici.push('🔴 LDL MOLTO ALTO ('+ldl+' mg/dL). ESC 2023: target <70 in soggetti ad alto rischio CV. Statine indicate?'); patologie.push('ipercolesterolemia'); alimentiVietati.add('grassi trans'); alimentiLimitati.add('carne rossa'); alimentiLimitati.add('latticini interi'); }
-    else if(ldl > 130) { warnings.push('🟠 LDL elevato ('+ldl+' mg/dL, ESC: <100 mg/dL target ottimale).'); alimentiLimitati.add('grassi saturi'); }
+    if(ldl > 190) { critici.push('🔴 LDL MOLTO ALTO ('+ldl+' mg/dL). ESC 2023: valore <70 in soggetti ad alto rischio CV. Statine indicate?'); patologie.push('ipercolesterolemia'); alimentiVietati.add('grassi trans'); alimentiLimitati.add('carne rossa'); alimentiLimitati.add('latticini interi'); }
+    else if(ldl > 130) { warnings.push('🟠 LDL elevato ('+ldl+' mg/dL, ESC: <100 mg/dL valore ottimale).'); alimentiLimitati.add('grassi saturi'); }
     else { positives.push('✅ LDL accettabile ('+ldl+' mg/dL)'); }
   }
   if(ldlox !== null && ldlox > 60) { critici.push('🔴 LDL OSSIDATO elevato ('+ldlox+' U/L, rif. <60). Marcatore diretto di aterosclerosi (PMID 28093415). Aumenta antiossidanti.'); patologie.push('aterosclerosi'); positives.push('💡 Aumenta: olio EVO, vitamina C e E, polifenoli, omega-3'); }
@@ -19764,7 +19763,7 @@ function interpretaAnalisi(analisi, profile) {
   if(vitD !== null) {
     if(vitD < 20) { critici.push('🔴 VITAMINA D GRAVEMENTE CARENTE ('+vitD+' ng/mL, Endocrine Society: <20 = carenza). Integrazione urgente 4000-5000 UI/die.'); patologie.push('carenza_vitaminaD'); }
     else if(vitD < 30) { warnings.push('🟠 Vitamina D insufficiente ('+vitD+' ng/mL, rif. 30-100). Integrazione raccomandata 2000-3000 UI/die (PMID 24176185).'); }
-    else if(vitD < 50) { positives.push('✅ Vitamina D sufficiente ma non ottimale ('+vitD+' ng/mL). Target ideale 40-60 ng/mL.'); }
+    else if(vitD < 50) { positives.push('✅ Vitamina D sufficiente ma non ottimale ('+vitD+' ng/mL). Valore ideale 40-60 ng/mL.'); }
     else { positives.push('✅ Vitamina D ottimale ('+vitD+' ng/mL)'); }
   }
   if(vitB12 !== null) {
@@ -22737,11 +22736,13 @@ function acceptGdpr() {
 }
 
 function refuseGdpr() {
+  var _has = false; try { _has = !!localStorage.getItem('tatanka_state'); } catch(e) {}
+  if(_has && !confirm('Se rifiuti, TATANKA cancella dal telefono il tuo profilo e il tuo piano. Vuoi davvero cancellare tutto?')) return;
   try { localStorage.clear(); } catch(e) {}
   const banner = document.getElementById('gdpr-banner');
   if(banner) banner.innerHTML =
     '<div style="color:rgba(255,255,255,0.6);font-size:14px;text-align:center;padding:40px;">' +
-    '❌ Consenso non prestato.<br>Chiudi il browser per uscire dall’app.</div>';
+    '❌ Consenso non prestato.<br>Chiudi il browser per uscire dall’app.<br><br><button class="gdpr-accept" onclick="location.reload()">Ho cambiato idea</button></div>';
 }
 
 // ── Apertura/chiusura modal legale ────────────────────────────
@@ -23074,7 +23075,8 @@ function _mapdConfirm() {
       var nameHtml = name;
       if(f._isRecipe) {
         var sc = (f.grams || 100) / 100;
-        nameHtml = '<a class="rec" href="javascript:void(0)" onclick="openRecipeFromMeal(\'' + String(f.n||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'") + '\',\'' + (f._recipeId||'') + '\',' + sc + ',\'' + (f._recipeDbDiet||'') + '\',\'' + (f._recipeDbSec||'') + '\')">' + name + '</a>';
+        var ja = function(s){ return esc(String(s == null ? '' : s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")); };
+        nameHtml = '<a class="rec" href="javascript:void(0)" onclick="openRecipeFromMeal(\'' + ja(f.n) + '\',\'' + ja(f._recipeId) + '\',' + (Number(sc) || 1) + ',\'' + ja(f._recipeDbDiet) + '\',\'' + ja(f._recipeDbSec) + '\')">' + name + '</a>';
       }
       return '<div class="ios-food"><span>' + nameHtml + (f._why ? '<small class="why">' + esc(f._why) + '</small>' : '') + '</span><span class="q">' + esc(getFoodQtyDisplay(f)) + ' · ' + fmt(t.kcal) + NBSP + 'kcal</span></div>';
     }).join('');
@@ -23407,9 +23409,9 @@ body { -webkit-font-smoothing: antialiased; }
 .ios-list.noicon .ios-li + .ios-li::before { left: 16px; }
 .ios-ic { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
 .ios-ic svg { width: 18px; height: 18px; }
-.ios-li .tt { flex: 1; min-width: 0; font-size: 16px; }
+.ios-li .tt { flex: 1; min-width: 38%; font-size: 16px; }
 .ios-li .tt small { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ios-li .dt { font-size: 16px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ios-li .dt { font-size: 16px; color: var(--text-secondary); white-space: normal; text-align: right; min-width: 0; font-variant-numeric: tabular-nums; }
 .ios-li .cv { color: #c7c7cc; display: flex; transition: transform .2s; }
 .ios-li.open .cv { transform: rotate(90deg); }
 .ios-li.danger .tt { color: #d32f2f; }
@@ -23558,7 +23560,7 @@ body { -webkit-font-smoothing: antialiased; }
     var tech = '<div style="line-height:1.6;">Metabolismo a riposo: <b>' + n(m.rmr) + ' kcal</b><br>Consumo totale stimato: <b>' + n(m.tdee) + ' kcal</b><br>'
       + 'Nei giorni di allenamento: <b>+30 g</b> di carboidrati<br><span style="font-size:12px;">Stime basate su formule standard: il fabbisogno reale può variare.</span></div>';
     h += '<div class="ios-sec">Fabbisogno giornaliero</div><div class="ios-list">'
-       + row({icon:'flame', color:'#ff375f', title:'Energia', detail:n(m.kcalTarget || m.kcalActual) + ' kcal', chev:false})
+       + row({icon:'flame', color:'#ff375f', title:'Energia', detail:n(m.kcalActual || m.kcalTarget) + ' kcal', chev:false})
        + row({icon:'meat', color:'#0a84ff', title:'Proteine', detail:n(m.pro) + ' g', chev:false})
        + row({icon:'grain', color:'#30b85a', title:'Carboidrati', detail:n(m.cho) + ' g', chev:false})
        + row({icon:'drop', color:'#ff9f0a', title:'Grassi', detail:n(m.fat) + ' g', chev:false})
@@ -23639,7 +23641,7 @@ body { -webkit-font-smoothing: antialiased; }
   'use strict';
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function clean(s){ return String(s || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '').trim(); }
-  function jsq(s){ return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  function jsq(s){ return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }
   function n1(v){ return String(Math.round((+v || 0) * 10) / 10).replace('.', ','); }
   var CV = '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>';
   var BACK = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9l7 7"/></svg>';
@@ -23730,7 +23732,7 @@ body { -webkit-font-smoothing: antialiased; }
     var qty = food.portion || 100;
     var m = calcFoodMacros(food, qty);
     var unitLbl = (food.unit === 'ml') ? 'ml' : 'g';
-    var fj = JSON.stringify(food).replace(/"/g, '&quot;');
+    var fj = JSON.stringify(food).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     var h = '<div class="ios-wrap">' + nav(catIdx != null ? 'renderDatabaseCategory(' + catIdx + ')' : 'renderDatabasePage()', food.cat || 'Indietro')
       + '<div class="ios-h2">' + esc(clean(food.n) || 'Alimento') + '</div><div class="ios-h2sub">' + esc(food.cat || '') + '</div>'
       + '<div class="ios-sec">Valori per <span id="db-det-lbl">' + qty + ' ' + unitLbl + '</span></div>'
@@ -24090,7 +24092,7 @@ html[data-theme="dark"] [style*="background:#fff;"], html[data-theme="dark"] [st
 html[data-theme="dark"] [style*="background: #fff;"], html[data-theme="dark"] [style*="background:#ffffff"],
 html[data-theme="dark"] [style*="background:white"] { background-color: #1c1c1e !important; }
 html[data-theme="dark"] [style*="background:#f2f2f7"], html[data-theme="dark"] [style*="background:#f5f5f5"],
-html[data-theme="dark"] [style*="background:#f8f8f8"], html[data-theme="dark"] [style*="background:#fafafa"] { background-color: #000 !important; }
+html[data-theme="dark"] [style*="background:#f8f8f8"], html[data-theme="dark"] [style*="background:#fafafa"], html[data-theme="dark"] [style*="background:#f9f9f9"] { background-color: #000 !important; }
 html[data-theme="dark"] [style*="color:#1c1c1e"], html[data-theme="dark"] [style*="color:#3a3a3c"],
 html[data-theme="dark"] [style*="color:#111;"], html[data-theme="dark"] [style*="color:#333"],
 html[data-theme="dark"] [style*="color: #1c1c1e"] { color: #fff !important; }
@@ -24412,10 +24414,38 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
   // ─────────── 1. Nomi delle ricette in italiano ───────────
   // Regole in ordine: prima le espressioni lunghe, poi le parole singole.
   var RULES = [
+    [/^Petto di Pollo alla Griglia \(Variante Pescetariana: Trancio di Tonno\)/i, 'Trancio di Tonno alla Griglia'],
+    [/^Insalata di Pollo Light \(Variante con Gamberi\)/i, 'Insalata di Gamberi'],
+    [/\bLight \(Variante con (\w+)\)/i, 'con $1'],
+    [/\s*\(Variante Cocco\)/i, ' al Cocco'],
+    [/\bVegano (Salato[^(]*)\(Variante Pescetariana\)/i, '$1'],
+    [/\s*\(Variante[^)]*\)/gi, ''],
+    [/^.*?\.\.\. no, [^.]*\.\s*/i, ''],
+    [/^(.+?) \(\1\)$/i, '$1'],
+    [/\bburrito bowl\b/gi, 'Ciotola Messicana'],
+    [/\bchia pudding\b/gi, 'Budino di Chia'],
+    [/\bmuffins? proteic[io]\b/gi, 'Tortine Proteiche'],
+    [/\bmuffins?\b/gi, 'Tortine'],
+    [/\bovernight porridge\b/gi, 'Porridge Preparato la Sera'],
+    [/^overnight\s+(?!oats\b)/i, ''],
+    [/\bsalsa teriyaki\b/gi, 'Salsa di Soia Dolce'],
+    [/\bteriyaki\b/gi, 'alla Soia Dolce'],
+    [/\bwaffles?\b/gi, 'Cialde'],
+    [/\bpre[- ]?workout\b/gi, 'Pre-Allenamento'],
+    [/\bpost[- ]?workout\b/gi, 'Post-Allenamento'],
+    [/\s*\(mug omelette\)/gi, ''],
+    [/\bmug omelette\b/gi, 'Frittata in Tazza'],
+    [/\bparfait\b/gi, 'Coppa a Strati'],
+    [/\bshakshuka\b/gi, 'Uova al Pomodoro Piccante'],
+    [/\s*\bketo\b/gi, ''],
+    [/\s*\(light\)/gi, ''],
+    [/\(light,\s*/gi, '('],
+    [/\s+light\b/gi, ''],
     [/\bsmoothie bowl\b/gi, 'Ciotola Frullata'],
     [/\bgreek yogurt bowl\b/gi, 'Ciotola di Yogurt Greco'],
     [/\bbuddha bowl\b/gi, 'Ciotola Completa'],
     [/\bpoke bowl\b/gi, 'Poke'],
+    [/^poke con\b/gi, 'Ciotola con'],
     [/\bacai bowl\b|\baçai bowl\b/gi, 'Ciotola di Açai'],
     [/\bprotein bowl\b/gi, 'Ciotola Proteica'],
     [/\bbowl\b/gi, 'Ciotola'],
@@ -24425,6 +24455,7 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     [/\bfrench toast\b/gi, 'Pane Dorato'],
     [/\bavocado toast\b/gi, 'Toast all’Avocado'],
     [/\bovernight oats\b/gi, 'Avena Preparata la Sera'],
+    [/\boats\b/gi, 'Avena'],
     [/\bprotein baked oats\b/gi, 'Avena Proteica al Forno'],
     [/\bbaked oats\b/gi, 'Avena al Forno'],
     [/\s*\(trail mix\)/gi, ''],
@@ -24461,10 +24492,10 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
   ];
   // aggettivo dopo un nome femminile: "Ciotola Proteico" → "Ciotola Proteica"
   var FEM_S = { Proteico:'Proteica', Vegano:'Vegana', Leggero:'Leggera', Salato:'Salata', Energetico:'Energetica', Ricco:'Ricca', Fresco:'Fresca', Croccante:'Croccante', Tropicale:'Tropicale', Integrale:'Integrale', Verde:'Verde', Completo:'Completa', Classico:'Classica', Speziato:'Speziata', Cremoso:'Cremosa', Dolce:'Dolce', Veloce:'Veloce', Arrotolato:'Arrotolata' };
-  var FEM_P = { Proteici:'Proteiche', Proteiche:'Proteiche', Vegani:'Vegane', Leggeri:'Leggere', Salati:'Salate', Soffici:'Soffici', Integrali:'Integrali', Dolci:'Dolci', Energetici:'Energetiche', Ripieni:'Ripiene', Croccanti:'Croccanti', Classici:'Classiche', Speziati:'Speziate', Proteico:'Proteiche', Vegano:'Vegane', Leggero:'Leggere' };
+  var FEM_P = { Vegetariani:'Vegetariane', Proteici:'Proteiche', Proteiche:'Proteiche', Vegani:'Vegane', Leggeri:'Leggere', Salati:'Salate', Soffici:'Soffici', Integrali:'Integrali', Dolci:'Dolci', Energetici:'Energetiche', Ripieni:'Ripiene', Croccanti:'Croccanti', Classici:'Classiche', Speziati:'Speziate', Proteico:'Proteiche', Vegano:'Vegane', Leggero:'Leggere' };
   function fixGender(s){
     s = s.replace(/\b(Ciotola(?: Frullata)?|Piadina Arrotolata|Torta in Tazza|Insalata)\s+([A-ZÀ-Ý][a-zà-ÿ]+)/g, function(m, n, a){ return n + ' ' + (FEM_S[a] || a); });
-    s = s.replace(/\b(Frittelle|Palline \w+|Barrette \w*|Coppette|Patatine al Forno)\s+([A-ZÀ-Ý][a-zà-ÿ]+)/g, function(m, n, a){ return n + ' ' + (FEM_P[a] || a); });
+    s = s.replace(/\b(Frittelle(?: Vegane)?|Tortine(?: Salate| Vegane)?|Cialde|Crepes|Palline \w+|Barrette \w*|Coppette|Patatine al Forno)\s+([A-ZÀ-Ý][a-zà-ÿ]+)/g, function(m, n, a){ return n + ' ' + (FEM_P[a] || a); });
     s = s.replace(/\bPiadina Arrotolata (Vegana|Proteica|Integrale|Leggera)\b/g, 'Piadina $1');
     return s;
   }
@@ -24475,7 +24506,7 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     var before = s;
     RULES.forEach(function(r){ s = s.replace(r[0], r[1]); });
     if(s === before) return n;
-    s = fixGender(s).replace(/\s{2,}/g, ' ').replace(/\s+([,)])/g, '$1').replace(/\(\s+/g, '(').trim();
+    s = fixGender(fixGender(s)).replace(/\s{2,}/g, ' ').replace(/\s+([,)])/g, '$1').replace(/\(\s+/g, '(').trim().replace(/^(.+?) \(\1\)$/i, '$1');
     return lead + s;
   }
   window._itName = itName;
@@ -24708,6 +24739,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   function maybeTour(){
     if(tourDone() || document.getElementById('tk-tour')) return;
     if(typeof currentTab !== 'undefined' && currentTab !== 'dashboard') return;
+    var _pd = document.getElementById('page-dashboard'); if(!_pd || !_pd.classList.contains('active')) return;
     tourStep = 0; drawTour();
   }
   function drawTour(){
@@ -25100,7 +25132,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tk-acts { display: flex; gap: 8px; padding: 10px 16px 0; }
 .tk-acts button { flex: 1; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: var(--ios-card, #fff); color: var(--ios-accent, #d32f2f); }
 .tk-acts button.pri { background: var(--ios-accent, #d32f2f); color: #fff; }
-.tk-mini { display: flex; gap: 8px; padding: 4px 16px 12px 52px; }
+@media (max-width:374px){ #week-macro-banner [style*="repeat(4,minmax(0,1fr))"]{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
+.tk-mini { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 12px 52px; }
 .tk-mini button { border: none; border-radius: 99px; padding: 7px 14px; font-size: 14px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); display: inline-flex; align-items: center; gap: 6px; }
 
 /* Piano */
@@ -25202,7 +25235,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
   var DAYN = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function jsq(s){ return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  function jsq(s){ return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }
   function fmt(n){ return Math.round(n || 0).toLocaleString('it-IT'); }
   function mealName(k){ return String(getMealLabel(k) || k).replace(/^[^A-Za-zÀ-ÿ]+/, '').replace(/ · OMAD$/, ''); }
   function sumFoods(foods){ return (foods || []).reduce(function(a, f){ var t = getFoodTotal(f); a.kcal += t.kcal; a.cho += t.cho; a.pro += t.pro; a.fat += t.fat; return a; }, {kcal:0,cho:0,pro:0,fat:0}); }
@@ -25487,6 +25520,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   function ingParts(x){
     var q = String(x[0] || '').trim(), nm = String(x[1] || '').replace(/:\s*kcal.*$/i, '').trim();
     if(/^\d/.test(nm) && !/^\d/.test(q)) { var t = q; q = nm; nm = t; }
+    var sw = q.match(/^(\d+(?:[.,]\d+)?|½)\s+([a-zà-ÿ].*)$/i); if(sw && nm && !/^\d/.test(nm) && (/^[(+]/.test(nm) || !/^(fett[ae]|cucchia|spicch|bustin|tazz|vasett|scatolett|foglie|ramett|pz|pezz|manciat|pizzic|cespo|gamb|cost[ae]|confezion|porzion|bicchier|filett|tranc|misurin)/i.test(sw[2]))) { q = sw[1]; nm = sw[2] + ' ' + nm; }
     var base = nm.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
     return { q: q, nm: nm, base: base };
   }
@@ -25504,7 +25538,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   window.tkRecipeSteps = function(R, sc){
     sc = sc > 0 ? sc : 1;
     var ings = (R.ing || []).map(ingParts), used = {};
-    var steps = (R.steps || []).map(function(s){ return String(s || '').trim().replace(/\.$/, ''); }).filter(Boolean);
+    var steps = (R.steps || []).map(function(s){ return String(s || '').replace(/\s*={3,}.*$/, '').trim().replace(/\.$/, ''); }).filter(function(s){ return s && !/^={3,}|Database |\(con Macro\)|^\d+\)\s+[A-ZÀ-Ý ]{3,}$|^Senza cibi processati|^Valori Nutrizionali|\(\d+ alimenti\)|^\d+\)\s+[A-ZÀ-Ý]{3,}(\s|$)|^[A-ZÀ-Ý][A-ZÀ-Ý ]{5,}\.?$/.test(s); });
     var out = [];
     var veg = ings.filter(function(i){ return /^(cipoll|aglio|scalogn|porro)/i.test(i.base); }).map(function(i){ return i.base.split(' ')[0].toLowerCase(); });
     function uniq(a){ return a.filter(function(x, i){ return x && a.indexOf(x) === i; }); }
@@ -25523,7 +25557,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         if(used[k] || !i.q || /q\.?b|piacere/i.test(i.q)) return;
         var w = i.base.split(' ')[0]; if(!w || w.length < 4) return;
         var stem = w.toLowerCase().slice(0, Math.max(4, w.length - 1));
-        var re = new RegExp('\\b(' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zà-ÿ]*)(?!\\s*\\()', 'i');
+        var bw = i.base.toLowerCase().split(/\s+/).slice(1, 4).map(function(x){ return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+        var re = new RegExp('\\b(' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zà-ÿ]*' + (bw.length ? '(?:\\s+' + bw.join('\\s+') + ')?' : '') + ')(?!\\s*\\()(?!\\s+di\\b)', 'i');
         if(re.test(txt)) { txt = txt.replace(re, '$1 (' + scaleQ(i.q, sc).replace(/\s+/g, ' ') + ')'); used[k] = true; }
       });
       txt += hint(txt);
@@ -25600,6 +25635,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   window.tkListen = function(){
     if(_listen) { listenStop(); return; }
+    if(!window.speechSynthesis){ notify('🔇 Questo telefono non può leggere ad alta voce'); return; }
     var cur = window._tkCurRecipe; if(!cur) return;
     var ingTxt = (cur.R.ing || []).map(function(x){ var p = ingParts(x); var q = scaleQ(p.q, cur.sc); return (q ? q + ' di ' : '') + p.base; }).join(', ');
     var parts = [{ t: String(cur.R.n || '').replace(/^[^A-Za-zÀ-ÿ0-9(]+/, '') + '. Ingredienti: ' + ingTxt + '.', i: -1 }]
@@ -25652,7 +25688,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(_voiceOn) Voice.say(_cook.steps[_cook.i].t);
   };
   window.tkCookGo = function(d){ if(!_cook) return; _cook.i = Math.max(0, Math.min(_cook.steps.length - 1, _cook.i + d)); drawCook(); if(_voiceOn) Voice.say(_cook.steps[_cook.i].t); };
-  window.tkCookVoice = function(){ _voiceOn = !_voiceOn; drawCook(); if(_voiceOn) Voice.say(_cook.steps[_cook.i].t); else Voice.stop(); };
+  window.tkCookVoice = function(){ if(!window.speechSynthesis){ notify('🔇 Questo telefono non può leggere ad alta voce'); return; } _voiceOn = !_voiceOn; drawCook(); if(_voiceOn) Voice.say(_cook.steps[_cook.i].t); else Voice.stop(); };
   window.tkCookTimer = function(){
     if(!_cook) return;
     if(_tmr && _cook.tmrStep === _cook.i) { clearInterval(_tmr); _tmr = null; _cook.tmrStep = -1; drawCook(); return; }
@@ -25769,7 +25805,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   window.tkGuide = function(id, quiet){
     var c = CH[id]; if(!c) return;
     gEnd(); closeSheet();
-    G = { ch: c, i: 0, voice: !quiet, auto: !quiet, target: null };
+    var _tts = !!window.speechSynthesis; G = { ch: c, i: 0, voice: !quiet && _tts, auto: !quiet && _tts, target: null };
     var bl = document.createElement('div'); bl.id = 'tk-gblock'; document.body.appendChild(bl);
     var sp = document.createElement('div'); sp.id = 'tk-gspot'; document.body.appendChild(sp);
     var bu = document.createElement('div'); bu.id = 'tk-gbub'; bu.setAttribute('role', 'dialog'); document.body.appendChild(bu);
@@ -25828,7 +25864,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         // errori di battitura: doppie mancanti o in più, una lettera sbagliata
         var sq = function(x){ return x.replace(/(.)\1+/g, '$1'); }, sst = sq(st);
         if(sst.length >= 3 && ws.some(function(x){ return sq(x).indexOf(sst) === 0; })) sc += 1.5;
-        else if(st.length >= 4 && ws.some(function(x){ return lev(sq(x).slice(0, sst.length + 1), sst) <= (sst.length >= 7 ? 2 : 1); })) sc += 3;
+        else if(sst.length >= 3 && ws.some(function(x){ return lev(sq(x).slice(0, sst.length + 1), sst) <= (sst.length >= 7 ? 2 : 1); })) sc += 3;
         else return null;
       }
     }
@@ -26072,6 +26108,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   window.tkAfClose = function(){ closeOnly(); A = null; };
   window.tkAfAdd = function(){
     var f = A.food; if(!f || !A.mk) return;
+    var _qi = document.getElementById('af-n'), _qv = _qi ? parseFloat(String(_qi.value).replace(',', '.')) : A.qty;
+    if(!(_qv >= (A.isRec ? 0.5 : 1)) || _qv > (A.isRec ? 5 : 2000)) { notify(A.isRec ? 'Scrivi quante porzioni: da 0,5 a 5' : 'Scrivi i grammi: da 1 a 2000'); return; }
+    A.qty = _qv;
     var di = (A.di != null) ? A.di : todayIdx(), dk = DAYS[di];
     var item;
     if(A.isRec) {
@@ -26179,7 +26218,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   var _rs = window.renderSettimana;
   window.renderSettimana = function(){
     _rs.apply(this, arguments);
-    var b = document.querySelector('#pn-more [onclick*="modal-pdf"]'); if(b) b.setAttribute('onclick', 'tkPrint()');
+    var b = document.querySelector('#settimana-content [onclick*="modal-pdf"]'); if(b) b.setAttribute('onclick', 'tkPrint()');
   };
 
   // ═════════════ Installa l'app ═════════════
@@ -26190,7 +26229,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   window.tkInstallState = function(){ return { standalone: standalone(), ios: isIOS(), prompt: !!deferred }; };
   window.tkInstall = function(){
-    if(deferred) { var d = deferred; deferred = null; d.prompt(); d.userChoice.then(function(c){ if(c && c.outcome === 'accepted') { try { localStorage.setItem('tatanka_install_no', 'done'); } catch(e) {} } rerender(); }); return; }
+    if(deferred) { var d = deferred; deferred = null; try { var _pp = d.prompt(); if(_pp && _pp.catch) _pp.catch(function(){}); } catch(e) {} d.userChoice.then(function(c){ if(c && c.outcome === 'accepted') { try { localStorage.setItem('tatanka_install_no', 'done'); } catch(e) {} } rerender(); }).catch(function(){}); return; }
     var SH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
     var steps = isIOS()
       ? ['Apri questa pagina con <b>Safari</b>', 'Tocca il pulsante Condividi ' + SH + ' in basso', 'Scorri e tocca <b>Aggiungi alla schermata Home</b>', 'Tocca <b>Aggiungi</b>: l’icona TATANKA compare tra le tue app']
@@ -26227,11 +26266,12 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(!tourDone || document.getElementById('ios-hb-invite')) return;
     var no = ''; try { no = localStorage.getItem('tatanka_install_no') || ''; } catch(e) {}
     var hidden = no === 'done' || (no && Date.now() - (+no) < 21 * 864e5);
-    if(!standalone() && !hidden && !document.getElementById('tk-install-card')) {
+    var _bd = backupDue();
+    if(!_bd && !standalone() && !hidden && !document.getElementById('tk-install-card')) {
       hdr.insertAdjacentHTML('afterend', '<div class="tk-card-note" id="tk-install-card"><span class="ic" style="background:#d32f2f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="tx"><b>Installa l’app sul telefono</b>Si apre con un tocco, a schermo intero.</span><button class="go" onclick="tkInstall()">Installa</button><button class="x" aria-label="Chiudi" onclick="tkInstallNo()">×</button></div>');
       return;
     }
-    if(backupDue() && !document.getElementById('tk-backup-card')) {
+    if(_bd && !document.getElementById('tk-backup-card')) {
       hdr.insertAdjacentHTML('afterend', '<div class="tk-card-note" id="tk-backup-card"><span class="ic" style="background:#0a84ff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><span class="tx"><b>Salva una copia dei tuoi dati</b>Restano solo su questo telefono: con una copia non perdi niente.</span><button class="go" style="background:#0a84ff" onclick="exportProfile()">Salva</button><button class="x" aria-label="Più tardi" onclick="tkBackupLater()">×</button></div>');
     }
   };
@@ -26298,7 +26338,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       ok: /(tonno|salmone|pesce|gamber\w*)( \w+)? (vegetal\w*|vegan\w*|di soia)|omega.?3 vegetal\w*/g
     },
     frutta_secca: {
-      re: /mandorl|noci\b|noce\b(?! di cocco| moscata)|arachid|anacard|nocciol|pinol|pistacch|pesto|nutella|frutta secca|frutta a guscio|pecan|macadamia|brasile|pralin|marzapan|gianduia|crema spalmabile|torron|amarett/,
+      re: /mandorl|noci\b|noce\b(?! di cocco| moscata)|arachid|anacard|nocciol|pinol|pistacch|pesto|nutella|frutta secca|frutta a guscio|pecan|macadamia|brasile|pralin|marzapan|gianduia|crema spalmabile|torron|amarett|granola|muesli/,
       ok: /noce di cocco|noce moscata|pesto (di|senza) \w+ senza frutta secca/g
     },
     soia: {
@@ -26796,7 +26836,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       var why = checkBackup(b);
       if(why) { notify('❌ Non posso usare questo file: ' + why); return; }
       var p = b.profile;
-      p.nome = cleanName(p.nome) || 'Atleta';
+      p.nome = (typeof p.nome === 'string' && cleanName(p.nome)) || 'Atleta';
       if(DIETE.indexOf(p.dieta) < 0) p.dieta = 'onnivoro';
       if(ALLERGIE.indexOf(p.allergie) < 0) p.allergie = 'nessuna';
       if(!confirm('Vuoi usare i dati di ' + p.nome + '? Quelli che hai ora su questo telefono verranno sostituiti.')) return;
@@ -26834,7 +26874,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var img = new Image();
     img.onload = function(){
       var s = Math.min(1, max / Math.max(img.width, img.height));
-      if(s >= 1 && dataUrl.length < 400000) { cb(dataUrl); return; }
+      if(s >= 1 && dataUrl.length < 400000 && /^data:image\/(png|jpe?g|webp|gif);/.test(dataUrl)) { cb(dataUrl); return; }
       var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       try { cb(c.toDataURL('image/jpeg', 0.78)); } catch(e) { cb(dataUrl); }
@@ -27013,6 +27053,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       var nT2 = trainingCount(p), kt = m.kcalTarget;
       if(p.obiettivo === 'massa') kt = Math.round(Math.max(m.tdee * 1.05, m.tdee * 1.10 - 120 * nT2 / 7));
       kt = Math.max(kt, p.sesso === 'F' ? 1200 : 1500);
+      if(p.obiettivo === 'mantenimento' && kt > m.tdee) kt = Math.round(m.tdee);
       var pro = m.pro;
       if(Number(p.eta) >= 65) pro = Math.min(Math.round(adjW * 2), Math.max(pro, Math.round(1.2 * Math.min(w, adjW * 1.2))));
       if(w > ideal * 1.2) pro = Math.min(pro, Math.round(adjW * 2.2));
@@ -27077,6 +27118,21 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     return keep;
   }
   window.tkFastSig = function(){ return sig(); };
+  // Finestra che chiude prima di sera: il secondo pasto non si chiama "Cena" ma dice entro che ora mangiarlo
+  var _gml = window.getMealLabel;
+  window.getMealLabel = function(k){
+    try {
+      var f = fast();
+      if(windowOn(f) && (k === 'cena' || k === 'pranzo')) {
+        var st = startHour(f), en = st + WINDOW[f.protocol], S = k === 'cena' ? [18, 22.5] : [11.5, 15];
+        if(Math.max(Math.min(S[1], en) - Math.max(S[0], st), Math.min(S[1], en - 24) - Math.max(S[0], st - 24)) < 0.25) {
+          var e = (k === 'cena' ? en : st) % 24, h = Math.floor(e), mm = Math.round((e - h) * 60);
+          return (k === 'cena' ? '🌙 Secondo pasto (entro le ' : '🍽️ Primo pasto (dalle ') + (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm + ')';
+        }
+      }
+    } catch(err) {}
+    return _gml.apply(this, arguments);
+  };
   window.tkFastWindowMeals = function(){ var f = fast(); return windowOn(f) ? windowMeals(f) : null; };
 
   var _sk = window._skippedMeals;
@@ -27119,7 +27175,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(f && f.enabled && f.protocol === '5:2' && !r52(dayIndex, f) && dayIndex != null) {
       var k2 = Math.max(400, Math.min(800, parseInt(f.fiveTwoCalories, 10) || 500)), nr = Math.min(2, (f.fiveTwoDays || [1,4]).length);
       var base = macros.kcalActual || 0, want = (base * 7 - k2 * nr) / (7 - nr);
-      var cap = macros.tdee ? Math.max(base, macros.tdee * 1.1) : base * 1.3;
+      var cap = macros.tdee ? Math.max(base, macros.tdee * 1.4) : base * 1.4;
       var extra = Math.max(0, Math.min(want, cap) - base);
       if(extra < 20) return macros;
       var dc = Math.round(extra * 0.6 / 4), df = Math.round(extra * 0.4 / 9);
@@ -27195,6 +27251,11 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   var _tog = window.fastToggleEnabled;
   if(typeof _tog === 'function') window.fastToggleEnabled = function(){
     var f = fast(), p = APP.profile || {};
+    var _bmi = (p.peso && p.altezza) ? p.peso / Math.pow(p.altezza / 100, 2) : 22;
+    if(f && !f.enabled && _bmi < 18.5) { notify('⚠️ Con il tuo peso il digiuno è sconsigliato: prima parlane con il medico.'); return; }
+    if(f && !f.enabled && Number(p.eta) >= 65 && f.protocol !== '16:8') {
+      if(!confirm('Dopo i 65 anni un digiuno ' + f.protocol + ' può farti perdere muscolo. Il 16:8 è più adatto. Vuoi attivare lo stesso il ' + f.protocol + '?')) return;
+    }
     if(f && !f.enabled && p.obiettivo === 'massa' && ['5:2','OMAD','20:4','18:6'].indexOf(f.protocol) >= 0) {
       if(!confirm('Il tuo obiettivo è aumentare la massa: con il digiuno ' + f.protocol + ' è difficile mangiare abbastanza e i risultati arrivano più lenti. Vuoi attivarlo lo stesso?')) return;
     }
@@ -27208,13 +27269,13 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(WINDOW[f.protocol]) return f.protocol + '|' + (f.windowStart || '12:00');
     return f.protocol;
   }
-  function refreshWeek(silent){
+  function refreshWeek(silent, snap){
     var s = sig();
     if(APP._fastSig === s) return false;
     APP._fastSig = s;
     if(!APP.profile || !APP.profile.macros) return false;
     try {
-      var v = APP.weekPlan && APP.weekPlan._version, old = APP.weekPlan || {};
+      var v = APP.weekPlan && APP.weekPlan._version, old = snap || APP.weekPlan || {};
       var ti = (new Date().getDay() + 6) % 7, DK = ['lun','mar','mer','gio','ven','sab','dom'];
       var dd = (APP.dailyData || {})[getTodayKey()], eaten = (dd && dd.eaten) || {};
       APP.weekPlan = generateWeekPlan(APP.profile, APP.profile.macros);
@@ -27226,9 +27287,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         Object.keys(o).forEach(function(k){
           if(!Array.isArray(o[k])) return;
           if(i === ti && eaten[k]) { n[k] = o[k]; touched = true; return; }
-          if(keys.indexOf(k) < 0) return;
+          var dest = keys.indexOf(k) >= 0 ? k : keys.indexOf('omad_meal') >= 0 ? 'omad_meal' : (k === 'omad_meal' && keys.indexOf('pranzo') >= 0) ? 'pranzo' : null;
+          if(!dest) return;
           var mine = o[k].filter(function(f){ return f && f._autoGen === false; });
-          if(mine.length) { n[k] = (n[k] || []).concat(mine); touched = true; }
+          if(mine.length) { n[dest] = (n[dest] || []).concat(mine); touched = true; }
         });
         if(touched) { try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
       });
@@ -27240,8 +27302,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   ['fastToggleEnabled','fastSetProtocol','fastSetWindowStart','fastToggle52Day','fastSet52Kcal'].forEach(function(n){
     var o = window[n]; if(typeof o !== 'function') return;
     window[n] = function(){
+      var snap = null; try { snap = APP.weekPlan ? JSON.parse(JSON.stringify(APP.weekPlan)) : null; } catch(e) {}
+      var s0 = sig();
       var r = o.apply(this, arguments);
-      if(refreshWeek(false)) { try { if(currentTab === 'dashboard') renderDashboard(); else if(currentTab === 'settimana') renderSettimana(); else if(typeof renderDigiunoPage === 'function' && currentTab === 'digiuno') renderDigiunoPage(); } catch(e) {} }
+      if(sig() !== s0 && refreshWeek(false, snap)) { try { if(currentTab === 'dashboard') renderDashboard(); else if(currentTab === 'settimana') renderSettimana(); else if(typeof renderDigiunoPage === 'function' && currentTab === 'digiuno') renderDigiunoPage(); } catch(e) {} }
       return r;
     };
   });
@@ -27465,6 +27529,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       });
       if(changed && window.tkBalanceMeals) window.tkBalanceMeals(meals, profile, macros, dayIndex, isTraining);
       capDay(meals, macros, dayIndex, isTraining);
+      fillDay(meals, macros, dayIndex, isTraining);
     } catch(e) {}
     return meals;
   };
@@ -27478,6 +27543,19 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       if(tot <= T * 1.10 || !levK) return;
       var r = Math.max(0.5, 1 - (tot - T * 1.04) / levK);
       lev.forEach(function(f){ var g = Math.round(f.grams * r); f.grams = f._isRecipe ? Math.max(50, g) : Math.max(Math.min(f.grams, _minGramsFor(f)), g); f.total = calcFoodMacros(f, f.grams); });
+    }
+  }
+  // Rete di sicurezza opposta: se il giorno resta sotto il 95% delle calorie, si allargano un po' le porzioni proposte dall'app
+  function fillDay(meals, macros, dayIndex, isTraining){
+    var m = get52MacrosForDay(macros, dayIndex), T = isTraining ? (m.kcalTraining || m.kcalActual) : m.kcalActual;
+    if(!(T > 0) || m._is52Restricted) return;
+    var FAM = ['Pasta','Riso','Cereali','Pane','Carne','Pesce','Legumi','Uova','Vegetale','Latticini','Verdure','Frutta'];
+    for(var pass = 0; pass < 3; pass++) {
+      var tot = 0, lev = [], levK = 0;
+      Object.keys(meals).forEach(function(k){ (meals[k] || []).forEach(function(f){ if(!f) return; var kc = getFoodTotal(f).kcal || 0; tot += kc; if(f._autoGen && !f._isRecipe && kc > 0 && FAM.indexOf(f.cat) >= 0 && f.grams < _maxGramsFor(f) * 1.25) { lev.push(f); levK += kc; } }); });
+      if(tot >= T * 0.95 || !levK) return;
+      var r = Math.min(1.5, 1 + (T * 0.98 - tot) / levK);
+      lev.forEach(function(f){ f.grams = Math.round(Math.min(_maxGramsFor(f) * 1.25, f.grams * r)); f.total = calcFoodMacros(f, f.grams); });
     }
   }
   window.tkCapDay = capDay;
@@ -27811,6 +27889,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var p = S.profile;
     if(p && typeof p === 'object') {
       p = S.profile = deep(p, 0);
+      if(p && (!p.macros || typeof p.macros !== 'object') && p.peso && p.altezza && p.eta) { try { p.macros = calcMacros(p); } catch(e) {} }
       if(p.meal_freq != null) p.meal_freq = String(p.meal_freq) === '3' ? '3' : '5';
       ['peso','altezza','eta','bf_attuale','bf_obiettivo','peso_obiettivo'].forEach(function(k){ if(p[k] != null && !isFinite(Number(p[k]))) delete p[k]; else if(p[k] != null) p[k] = Number(p[k]); });
       if(typeof p.photo === 'string' && !IMG_RE.test(p.photo)) p.photo = null;
@@ -28093,6 +28172,59 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(err && g('cf-kcal') > 0) { notify(err); return; }
     return _scf.apply(this, arguments);
   };
+})();
+</script>
+<script>
+/* v3.3 · Ricette ripulite: niente carne tra le pescetariane e le vegetariane, niente doppioni,
+   niente righe del vecchio database nei passaggi, parole inglesi tradotte negli ingredienti e nei passaggi */
+(function(){
+  try {
+    if(typeof RICETTE_PER_DIETA === 'undefined' || typeof window.tkFoodProblem !== 'function') return;
+    var DIET = { pescetariani:'pescetariano', vegetariani:'vegetariano', vegani:'vegano' };
+    var JUNK = /^={3,}|Database |\(con Macro\)|^\d+\)\s+[A-ZÀ-Ý ]{3,}$|^Senza cibi processati|^Valori Nutrizionali|\(\d+ alimenti\)|^\d+\)\s+[A-ZÀ-Ý]{3,}(\s|$)|^[A-ZÀ-Ý][A-ZÀ-Ý ]{5,}\.?$|^Ingredienti e Macro|\|\s*Tempo:|\|\s*Porzioni:/;
+    var WORDS = [[/\bbowl\b/gi,'ciotola'],[/\bwraps?\b/gi,'piadina'],[/\btopping\b/gi,'guarnizione'],[/\b(?:proteine\s+)?whey\b/gi,'proteine del siero'],[/\bpancakes?\b/gi,'frittelle'],[/\bsmoothie\b/gi,'frullato']];
+    function words(s){ s = String(s == null ? '' : s); WORDS.forEach(function(w){ s = s.replace(w[0], w[1]); }); return s; }
+    Object.keys(RICETTE_PER_DIETA).forEach(function(dk){
+      var d = RICETTE_PER_DIETA[dk];
+      Object.keys(d).forEach(function(sec){
+        var seen = {};
+        d[sec] = (d[sec] || []).filter(function(r){
+          if(!r || !r.n) return false;
+          var key = String(r.n).replace(/^[^A-Za-zÀ-ÿ0-9]+/, '').toLowerCase().trim();
+          if(seen[key]) return false; seen[key] = 1;
+          if(DIET[dk] && window.tkFoodProblem(r.n, '', DIET[dk], 'nessuna')) return false;
+          if(Array.isArray(r.steps)) r.steps = r.steps.map(words).filter(function(s){ s = String(s).replace(/\s*={3,}.*$/, '').trim(); return s && !JUNK.test(s); });
+          if(Array.isArray(r.ing)) r.ing = r.ing.filter(function(x){ return Array.isArray(x) && !JUNK.test(String(x[0]) + ' | ' + String(x[1])) && !/^Ingredienti/i.test(String(x[1] || x[0])); }).map(function(x){ return [x[0], words(x[1])]; });
+          if(!(r.t >= 3)) r.t = (r.steps || []).some(function(s){ return /\b(4[05]|[5-9]\d)\s*min|\bor[ae]\b/i.test(s); }) ? 60 : Math.max(5, r.t || 10);
+          return true;
+        });
+      });
+    });
+  } catch(e) {}
+})();
+/* v3.3 · Tasto Indietro del telefono ed Esc: chiudono la finestra aperta invece di uscire dall'app */
+(function(){
+  function back(){
+    if(document.getElementById('tk-cook') && window.tkCookClose) { tkCookClose(); return true; }
+    if(document.getElementById('tk-print') && window.tkPrintClose) { tkPrintClose(); return true; }
+    var ids = ['tk-sheet', 'ricetta-overlay'];
+    for(var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if(e) { e.remove(); return true; } }
+    var l = document.getElementById('legal-modal-overlay');
+    if(l && l.classList.contains('open') && typeof closeLegal === 'function') { closeLegal(); return true; }
+    var m = document.querySelector('.modal-overlay.open'); if(m) { m.classList.remove('open'); return true; }
+    if(document.getElementById('tk-gbub') && typeof tkGuideEnd === 'function') { tkGuideEnd(); return true; }
+    var tr = document.getElementById('tk-tour'); if(tr) { tr.remove(); return true; }
+    var rb = document.querySelector('#database-page-content .ios-nav button'); if(rb && typeof currentTab !== 'undefined' && currentTab === 'database') { rb.click(); return true; }
+    if(typeof APP !== 'undefined' && ['splash','profilo'].indexOf(APP.currentPage) < 0 && typeof currentTab !== 'undefined' && currentTab !== 'dashboard' && typeof showMainTab === 'function') { showMainTab('dashboard'); return true; }
+    return false;
+  }
+  try {
+    history.replaceState({ tk: 0 }, '');
+    history.pushState({ tk: 1 }, '');
+    window.addEventListener('popstate', function(){ if(back()) history.pushState({ tk: 1 }, ''); else history.back(); });
+  } catch(e) {}
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') back(); });
+  window.tkBack = back;
 })();
 </script>
 
