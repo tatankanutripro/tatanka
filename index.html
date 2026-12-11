@@ -1444,7 +1444,7 @@ function renderStep3() {
     <div class="card">
       <div class="card-title">🍽️ Quanti pasti riesci a fare al giorno?</div>
       <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6;">
-        Il sistema distribuirà calorie e macro esattamente sui tuoi pasti. Potrai sempre aggiungere spuntini extra dalla pagina <strong>Oggi</strong> in qualsiasi momento.
+        Il sistema distribuirà calorie e macro esattamente sui tuoi pasti. Potrai sempre aggiungere uno spuntino dalla pagina <strong>Piano</strong>.
       </p>
       <div style="display:flex;flex-direction:column;gap:10px;" id="meal-freq-grid">
         ${(function(){
@@ -1592,7 +1592,7 @@ function renderStep4() {
           style="border:2px solid ${p.idoneo===false?'var(--tatanka-red)':'var(--border)'};background:${p.idoneo===false?'rgba(211,47,47,0.06)':'var(--bg-card2)'};border-radius:12px;padding:12px;cursor:pointer;font-size:13px;font-weight:700;">⚕️ Almeno uno mi riguarda</div>
       </div>
       <div id="id-msg" style="display:${p.idoneo===false?'block':'none'};margin-top:12px;background:rgba(21,101,192,0.07);border:1.5px solid rgba(21,101,192,0.25);border-radius:12px;padding:12px;font-size:12px;line-height:1.6;color:var(--text-secondary);">
-        In questo caso il piano alimentare deve essere seguito da un <strong>medico, dietista o biologo nutrizionista</strong>. TATANKA non può creare un piano per te. Puoi comunque consultare ricette e database alimenti.
+        In questo caso il piano alimentare deve essere seguito da un <strong>medico, dietista o biologo nutrizionista</strong>. TATANKA non può creare un piano per te: parlane con un professionista, che potrà seguirti nel modo giusto.
       </div>
       <p style="font-size:10px;color:var(--text-muted);margin-top:12px;line-height:1.5;">Allergie e intolleranze: TATANKA esclude gli alimenti più comuni, ma controlla sempre le etichette dei prodotti.</p>
     </div>`;
@@ -6950,7 +6950,7 @@ function renderGuida() {
     + '<p style="font-weight:700;color:var(--text-primary);font-size:13px;margin-top:12px;">Cookie e Tracciamento</p>'
     + '<p>L\'applicazione non utilizza cookie di tracciamento, analytics di terze parti né sistemi di pubblicità comportamentale.</p>'
     + '<p style="font-weight:700;color:var(--text-primary);font-size:13px;margin-top:12px;">I Tuoi Diritti (GDPR)</p>'
-    + '<p>Hai il diritto di accedere, modificare ed eliminare tutti i tuoi dati in qualsiasi momento tramite le impostazioni dell\'applicazione. Il pulsante <strong>"Reset App"</strong> nella pagina Profilo elimina tutti i dati salvati.</p>'
+    + '<p>Hai il diritto di accedere, modificare ed eliminare tutti i tuoi dati in qualsiasi momento tramite le impostazioni dell\'applicazione. Il pulsante <strong>"Elimina tutti i dati e ricomincia"</strong> nella pagina Io cancella tutti i dati salvati.</p>'
     + '<p style="font-weight:700;color:var(--text-primary);font-size:13px;margin-top:12px;">Minori</p>'
     + '<p>L\'applicazione è destinata a utenti di età superiore ai 16 anni. L\'uso da parte di minori richiede il consenso dei genitori o tutori legali.</p>'
     + '</div></div></div>';
@@ -9351,7 +9351,7 @@ function addFoodFromDatabasePage(listIdx) {
       closeModal('modal-cerca-alimento');
       const mealLabels = {colazione:'Colazione',spuntino_mattina:'Spuntino mattina',
         pranzo:'Pranzo',spuntino_pomeriggio:'Spuntino pomeriggio',cena:'Cena',
-        spuntino_sera:'Spuntino sera',pre_workout:'Pre-Workout',post_workout:'Post-Workout'};
+        spuntino_sera:'Spuntino sera',pre_workout:'Prima dell’allenamento',post_workout:'Dopo l’allenamento'};
       notify('✅ ' + (food.n||'Alimento') + ' aggiunto a ' + (mealLabels[mt.mealKey]||mt.mealKey) + '!');
       checkManualFoodTarget(mt.dayKey, mt.mealKey);
       if(currentTab === 'dashboard') renderDashboard();
@@ -10393,7 +10393,7 @@ function applyHealthConditionRules(profile) {
 }
 
 function resetApp() {
-  if(!confirm('Sei sicuro di voler resettare tutto?')) return;
+  if(!confirm('Vuoi cancellare tutti i tuoi dati e ricominciare da capo? Non si può annullare.')) return;
   localStorage.clear();
   Object.assign(APP,{profile:null,dailyData:{},weekPlan:{},trainingDays:[false,false,false,false,false,true,false],history:[],controlloHistory:[],photos:[],currentWeekDay:0});
   showPage('splash'); notify('🔄 App resettata');
@@ -10405,7 +10405,7 @@ function getDayKey(idx) { return ['lun','mar','mer','gio','ven','sab','dom'][idx
 function getMealLabel(key) {
   const base = {colazione:'☀️ Colazione',spuntino_mattina:'🍎 Spuntino mattina',pranzo:'🍽️ Pranzo',
     spuntino_pomeriggio:'🥜 Spuntino pomeriggio',cena:'🌙 Cena',spuntino_sera:'🥛 Spuntino sera',
-    pre_workout:'⚡ Pre-Workout',post_workout:'💪 Post-Workout',
+    pre_workout:'⚡ Prima dell’allenamento',post_workout:'💪 Dopo l’allenamento',
     omad_meal:'🍱 Il Tuo Unico Pasto · OMAD'}[key];
   if(base) return base;
   if(key && key.startsWith('extra_after_')) {
@@ -10435,8 +10435,8 @@ function toggleMeal(id) {
 }
 function toggleMealAndCheck(id,mk,perc,isOver,isUnder) {
   toggleMeal(id); // toggleMeal already persists state
-  if(isOver) setTimeout(()=>notify('🔴 '+getMealLabel(mk).replace(/.*? /,'')+': sforato del '+perc+'%! Riduci le quantità.'),50);
-  else if(isUnder) setTimeout(()=>notify('🟡 '+getMealLabel(mk).replace(/.*? /,'')+': sotto target ('+perc+'%). Puoi aggiungere altro.'),50);
+  if(isOver) setTimeout(()=>notify('🔴 '+getMealLabel(mk).replace(/.*? /,'')+': più del previsto (+'+(perc-100)+'%). Puoi ridurre le quantità.'),50);
+  else if(isUnder) setTimeout(()=>notify('🟡 '+getMealLabel(mk).replace(/.*? /,'')+': meno del previsto ('+(100-perc)+'% in meno). Puoi aggiungere qualcosa.'),50);
 }
 
 // Restore previously-open meal panels after re-render
@@ -11407,7 +11407,7 @@ function renderDashboard() {
           var phaseIcon, phaseLabel, phaseColor, phaseBg, phaseBorder;
           if(obj2==='dimagrimento'){    phaseIcon='🔥'; phaseLabel='Dimagrimento';  phaseColor='#c62828'; phaseBg='rgba(198,40,40,0.05)'; phaseBorder='rgba(198,40,40,0.25)'; }
           else if(obj2==='massa'){     phaseIcon='💪'; phaseLabel='Aumento Massa'; phaseColor='#1565c0'; phaseBg='rgba(21,101,192,0.05)'; phaseBorder='rgba(21,101,192,0.25)'; }
-          else if(obj2==='peaking'){   phaseIcon='🏆'; phaseLabel='Peaking/Gara';  phaseColor='#6a1b9a'; phaseBg='rgba(106,27,154,0.05)'; phaseBorder='rgba(106,27,154,0.25)'; }
+          else if(obj2==='peaking'){   phaseIcon='🏆'; phaseLabel='Definizione';  phaseColor='#6a1b9a'; phaseBg='rgba(106,27,154,0.05)'; phaseBorder='rgba(106,27,154,0.25)'; }
           else if(obj2==='recomposizione'){ phaseIcon='⚖️'; phaseLabel='Ricomposizione'; phaseColor='#2e7d32'; phaseBg='rgba(46,125,50,0.05)'; phaseBorder='rgba(46,125,50,0.25)'; }
           else{                        phaseIcon='🛡️'; phaseLabel='Mantenimento'; phaseColor='#e65100'; phaseBg='rgba(230,81,0,0.05)'; phaseBorder='rgba(230,81,0,0.25)'; }
           /* Contenuto specifico per fase */
@@ -11674,7 +11674,7 @@ function renderDashboard() {
     +'<div style="padding:0 16px 4px;">'
     +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'
     +'<div style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.6px;">Pasti di oggi</div>'
-    +'<div style="font-size:10px;color:var(--text-muted);">'+(isTraining?'🔥 +30g CHO allenamento':'')+'</div></div>'
+    +'<div style="font-size:10px;color:var(--text-muted);">'+(isTraining?'🔥 +30 g di carboidrati (allenamento)':'')+'</div></div>'
     +'<div style="font-size:11px;color:var(--text-muted);line-height:1.5;margin:-2px 0 8px;">Il piano è calibrato sul totale della giornata: i singoli pasti possono variare un po’.</div>'
     +renderMealsCompact(todayMeals,daysEl,isTraining,m)
     +'</div>'
@@ -11712,7 +11712,7 @@ function renderMealsCompact(meals, dayIdx, isTraining, macros) {
       + '<span style="font-size:24px;">🍱</span>'
       + '<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#512da8;">Modalità OMAD — Unico Pasto</div>'
       + '<div style="font-size:10px;color:var(--text-secondary);line-height:1.6;margin-top:2px;">'
-      + '🥩 Proteine: <strong>' + omadM.pro + 'g</strong> · 🍚 CHO: <strong>' + omadM.cho + 'g</strong> · 🥑 Grassi: <strong>' + omadM.fat + 'g</strong><br>'
+      + '🥩 Proteine: <strong>' + omadM.pro + 'g</strong> · 🍚 Carboidrati: <strong>' + omadM.cho + 'g</strong> · 🥑 Grassi: <strong>' + omadM.fat + 'g</strong><br>'
       + '🔥 Totale: <strong>' + omadM.kcal + ' kcal</strong> — tutta la giornata in un solo pasto</div>'
       + '<div style="font-size:9px;color:#7e57c2;margin-top:3px;">Proteine calcolate su 1.6-2.0g/kg peso corporeo (preservazione massa muscolare)</div>'
       + '</div></div></div>'
@@ -12096,7 +12096,7 @@ function render52DayBanner(dayIdx) {
       + '<div style="font-size:13px;font-weight:800;color:#512da8;margin-bottom:4px;">Modalità OMAD — Un Solo Pasto</div>'
       + '<div style="font-size:11px;color:var(--text-secondary);line-height:1.6;">'
       + '🥩 Proteine: <strong>' + omadM.pro + 'g</strong> · '
-      + '🍚 CHO: <strong>' + omadM.cho + 'g</strong> · '
+      + '🍚 Carboidrati: <strong>' + omadM.cho + 'g</strong> · '
       + '🥑 Grassi: <strong>' + omadM.fat + 'g</strong> · '
       + '🔥 <strong>' + omadM.kcal + ' kcal</strong></div>'
       + '<div style="font-size:9px;color:#7e57c2;margin-top:3px;">Proteine 1.6-2.0g/kg · Grassi 30% kcal · CHO il rimanente</div>'
@@ -12155,11 +12155,11 @@ function renderWeekMacroBanner(dayIdx) {
     +'<div><div style="font-size:16px;font-weight:800;color:'+sc+';">'+sl+'</div>'
     +'<div style="font-size:11px;color:var(--text-secondary);">'+consumed.kcal+' / '+kcalT+' kcal ('+kcalP+'%)</div></div></div>'
     +'<div style="text-align:right;font-size:10px;color:var(--text-muted);line-height:1.8;">'
-    +'<div>CHO '+consumed.cho+'/'+choT+'g</div><div>PRO '+consumed.pro+'/'+m.pro+'g</div><div>FAT '+consumed.fat+'/'+m.fat+'g</div></div></div>'
+    +'<div>Carboidrati '+consumed.cho+'/'+choT+' g</div><div>Proteine '+consumed.pro+'/'+m.pro+' g</div><div>Grassi '+consumed.fat+'/'+m.fat+' g</div></div></div>'
     +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">'
-    +renderMacroBarSmall('CHO',consumed.cho,choT,'#e65100',choP)
-    +renderMacroBarSmall('PRO',consumed.pro,m.pro,'#1565c0',proP)
-    +renderMacroBarSmall('FAT',consumed.fat,m.fat,'#6a1b9a',fatP)
+    +renderMacroBarSmall('Carboidrati',consumed.cho,choT,'#e65100',choP)
+    +renderMacroBarSmall('Proteine',consumed.pro,m.pro,'#1565c0',proP)
+    +renderMacroBarSmall('Grassi',consumed.fat,m.fat,'#6a1b9a',fatP)
     +renderMacroBarSmall('KCAL',consumed.kcal,kcalT,'#c62828',kcalP)
     +'</div></div>';
 }
@@ -12291,7 +12291,7 @@ function renderWeekDayMeals(dayIdx) {
     const mProT = Math.round((_dayMacros.pro||0) * mRPro);
     const mFatT = Math.round((_dayMacros.fat||0) * mRFat);
     html+=`<div style="background:${mBg};border-radius:12px;margin-bottom:6px;border:2px solid ${mBdr};overflow:hidden;">
-      <div class="meal-header" onclick="toggleMealAndCheck('smeal-${dayIdx}-${mk}','${mk}',${mP},${mIsOver},${mIsUnder})">
+      <div class="meal-header" onclick="toggleMealAndCheck('smeal-${dayIdx}-${mk}','${mk}',${mP},${mIsOverF},${mIsUnderF})">
         <div style="flex:1;">
           <div class="meal-name">${getMealLabel(mk)}${mIsOkF?'':mIsOverF?' 🔴':' 🟡'}</div>
           <div style="font-size:9px;color:${mSC};font-weight:600;">${mSI} ${Math.round(mMac.kcal)}/${Math.round(mealT)} kcal &nbsp; C:${Math.round(mMac.cho)}/${mChoT}g P:${Math.round(mMac.pro)}/${mProT}g G:${Math.round(mMac.fat)}/${mFatT}g</div>
@@ -18046,7 +18046,7 @@ function renderFastingDashCard() {
     + '<span style="font-size:10px;background:' + statusColor + '22;color:' + statusColor + ';border-radius:6px;padding:1px 6px;font-weight:700;">' + proto.label + '</span>'
     + '</div>'
     + '<div style="font-size:13px;font-weight:700;color:#fff;">' + timeLabel + '</div>'
-    + '<div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;">🔥 Streak: ' + (f.streak||0) + ' giorni</div>'
+    + '<div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;">🔥 Di fila: ' + (f.streak||0) + ' giorni</div>'
     + '</div>'
     + '<div style="color:rgba(255,255,255,0.3);font-size:18px;">›</div>'
     + '</div></div>';
@@ -18168,8 +18168,8 @@ function _drawDigiunoPage(el) {
 
     // ── Stats ──────────────────────────────────────────────
     + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;">'
-    + _fastStatBox('🔥', f.streak||0, 'Streak attuale', proto.color)
-    + _fastStatBox('🏆', f.longestStreak||0, 'Record streak', '#c9a227')
+    + _fastStatBox('🔥', f.streak||0, 'Giorni di fila', proto.color)
+    + _fastStatBox('🏆', f.longestStreak||0, 'Record di fila', '#c9a227')
     + _fastStatBox('📋', (f.history||[]).length, 'Digiuni completati', '#2980b9')
     + '</div>'
 
@@ -18462,7 +18462,7 @@ function fastCheckCompletion() {
       f.longestStreak = Math.max(f.longestStreak||0, f.streak);
       f.startTime = null;
       saveState();
-      notify('🎉 Digiuno ' + f.protocol + ' completato! Streak: ' + f.streak + ' 🔥');
+      notify('🎉 Digiuno ' + f.protocol + ' completato! Di fila: ' + f.streak + ' 🔥');
     }
   }
 }
@@ -18541,8 +18541,20 @@ function saveDatiGiornalieri() {
 }
 
 // ---- GRAFICI ----
-function renderMiniChart(values,color) {
+function renderMiniChart(values,color,dates) {
   if(!values||values.length<2) return '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">Pochi dati.</div>';
+  if(dates && dates.length === values.length) {
+    const vs=values.slice(-14), ds=dates.slice(-14);
+    const mx=Math.max(...vs), mn=Math.min(...vs), rg=mx-mn||1;
+    const fd=d=>{ const p=String(d).split('-'); return p.length===3 ? (+p[2])+'/'+(+p[1]) : String(d); };
+    const fk=v=>String(Math.round(v*10)/10).replace('.',',');
+    return '<div style="display:flex;align-items:flex-end;gap:4px;height:96px;padding-top:16px;">'
+      + vs.map((v,i)=>'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;">'
+        + '<div style="font-size:9px;color:var(--text-muted);margin-bottom:2px;">'+fk(v)+'</div>'
+        + '<div style="width:100%;max-width:22px;border-radius:4px 4px 0 0;background:'+color+';opacity:.85;height:'+Math.round(((v-mn)/rg)*50+10)+'px"></div>'
+        + '<div style="font-size:9px;color:var(--text-muted);margin-top:3px;">'+fd(ds[i])+'</div></div>').join('')
+      + '</div><div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Dal '+fd(ds[0])+' al '+fd(ds[ds.length-1])+': '+(vs[vs.length-1]-vs[0]>0?'+':'')+fk(vs[vs.length-1]-vs[0])+' kg</div>';
+  }
   const max=Math.max(...values), min=Math.min(...values), range=max-min||1;
   const bars=values.slice(-14).map(v=>{
     const h=Math.round(((v-min)/range)*50+10);
@@ -18665,9 +18677,9 @@ function renderProfiloView() {
     +'</div>'
     +'<div id="prof-piano-body" style="display:none;padding:0 16px 14px;">'
     +'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">'
-    +'<div class="stat-box"><div class="stat-value">'+(m.rmr||'--')+'</div><div class="stat-label">RMR (kcal)</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+(m.tdee||'--')+'</div><div class="stat-label">TDEE (kcal)</div></div>'
-    +'<div class="stat-box" style="background:rgba(192,57,43,0.06);"><div class="stat-value" style="color:var(--tatanka-red)">'+(m.kcalTarget||'--')+'</div><div class="stat-label">Kcal Target</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+(m.rmr||'--')+'</div><div class="stat-label">Calorie a riposo</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+(m.tdee||'--')+'</div><div class="stat-label">Consumo della giornata</div></div>'
+    +'<div class="stat-box" style="background:rgba(192,57,43,0.06);"><div class="stat-value" style="color:var(--tatanka-red)">'+(m.kcalTarget||'--')+'</div><div class="stat-label">Calorie del piano</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+(m.water||'--')+'L</div><div class="stat-label">Acqua/die</div></div></div>'
     +'<div class="divider"></div>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">'
@@ -18688,7 +18700,7 @@ function renderProfiloView() {
     +'</div>'
     +'<div>'
     +'<div style="font-size:15px;font-weight:700;color:var(--text-primary);">'
-    +({'dimagrimento':'Dimagrimento','massa':'Aumento di Massa','recomposizione':'Ricomposizione','mantenimento':'Mantenimento','peaking':'Peaking / Definizione'}[p.obiettivo]||p.obiettivo||'Non impostato')
+    +({'dimagrimento':'Dimagrimento','massa':'Aumento di Massa','recomposizione':'Ricomposizione','mantenimento':'Mantenimento','peaking':'Definizione'}[p.obiettivo]||p.obiettivo||'Non impostato')
     +'</div>'
     +'<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Tocca Modifica per aggiornare · il piano si ricalcola automaticamente</div>'
     +'</div></div></div></div>'
@@ -18938,7 +18950,7 @@ function preparePDF() {
     colazione:'Colazione', spuntino_mattina:'Spuntino mattina',
     pranzo:'Pranzo', spuntino_pomeriggio:'Spuntino pomeriggio',
     cena:'Cena', spuntino_sera:'Spuntino sera',
-    pre_workout:'Pre-Workout', post_workout:'Post-Workout',
+    pre_workout:'Prima dell’allenamento', post_workout:'Dopo l’allenamento',
   };
 
   // ---- MODAL PREVIEW: clean, structured ----
@@ -19283,9 +19295,9 @@ function renderSummaryStep() {
   document.getElementById('profilo-content').innerHTML=
     '<div class="card"><div class="card-title">📊 Il Tuo Piano Nutrizionale</div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">'
-    +'<div class="stat-box"><div class="stat-value">'+m.rmr+'</div><div class="stat-label">RMR (kcal)</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+m.tdee+'</div><div class="stat-label">TDEE (kcal)</div></div>'
-    +'<div class="stat-box" style="background:rgba(192,57,43,0.06);"><div class="stat-value" style="color:var(--tatanka-red)">'+m.kcalTarget+'</div><div class="stat-label">Kcal Target</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+m.rmr+'</div><div class="stat-label">Calorie a riposo</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+m.tdee+'</div><div class="stat-label">Consumo della giornata</div></div>'
+    +'<div class="stat-box" style="background:rgba(192,57,43,0.06);"><div class="stat-value" style="color:var(--tatanka-red)">'+m.kcalTarget+'</div><div class="stat-label">Calorie del piano</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+m.water+'L</div><div class="stat-label">Acqua/giorno</div></div></div>'
     +'<div class="section-label">Macronutrienti giornalieri</div>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">'
@@ -19293,13 +19305,13 @@ function renderSummaryStep() {
     +'<div class="stat-box" style="background:rgba(41,128,185,0.08);"><div class="stat-value" style="color:#2980b9">'+m.pro+'g</div><div class="stat-label">Proteine</div><div class="stat-unit">'+m.pro*4+' kcal</div></div>'
     +'<div class="stat-box" style="background:rgba(142,68,173,0.08);"><div class="stat-value" style="color:#8e44ad">'+m.fat+'g</div><div class="stat-label">Grassi</div><div class="stat-unit">'+m.fat*9+' kcal</div></div>'
     +'</div>'
-    +'<div class="alert-box alert-info"><span class="alert-icon">💡</span><p>Nei giorni di allenamento: +30g CHO → '+m.choPlusTraining+'g CHO totali ('+m.kcalTraining+' kcal)</p></div></div>'
+    +'<div class="alert-box alert-info"><span class="alert-icon">💡</span><p>Nei giorni di allenamento: 30 g di carboidrati in più, '+m.choPlusTraining+' g in tutto ('+m.kcalTraining+' kcal)</p></div></div>'
     +'<div class="card"><div class="card-title">📅 Pianificazione Obiettivi</div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'
-    +'<div class="stat-box"><div class="stat-value">'+m.weeksToGoal+'</div><div class="stat-label">Settimane totali</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+m.checkInterval+'</div><div class="stat-label">Sett. a controllo</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+m.weeksToGoal+'</div><div class="stat-label">Settimane previste</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+m.checkInterval+'</div><div class="stat-label">Controllo ogni (settimane)</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+m.tbw+'kg</div><div class="stat-label">Massa magra</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+(p.bf_obiettivo||15)+'%</div><div class="stat-label">BF obiettivo</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+(p.bf_obiettivo||15)+'%</div><div class="stat-label">Massa grassa obiettivo</div></div>'
     +'</div></div>';
 }
 function renderStep5Summary() { renderSummaryStep(); }
@@ -20135,7 +20147,7 @@ function openCambioObiettivo() {
     {id:'massa',           label:'Aumento di massa',    icon:'💪', desc:'Surplus calorico per aumentare la massa muscolare'},
     {id:'recomposizione',  label:'Ricomposizione',      icon:'⚖️', desc:'Perdita di grasso e aumento muscolare simultanei'},
     {id:'mantenimento',    label:'Mantenimento',        icon:'🎯', desc:'Mantenere peso e composizione attuali'},
-    {id:'peaking',         label:'Peaking / Definizione',icon:'🏆', desc:'Deficit aggressivo per definizione muscolare massima'},
+    {id:'peaking',         label:'Definizione',icon:'🏆', desc:'Deficit aggressivo per definizione muscolare massima'},
   ];
   const ov = document.createElement('div');
   ov.id = 'modal-obiettivo';
@@ -20674,7 +20686,7 @@ function openRicetta(id) {
 
   // Macro bar
   html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#f0f0f0;">'
-    + [['Kcal', r.kcal, '#c62828'],['CHO', r.cho+'g', '#e65100'],['PRO', r.pro+'g', '#1565c0'],['FAT', r.fat+'g', '#6a1b9a']].map(([l,v,col]) =>
+    + [['Kcal', r.kcal, '#c62828'],['Carboidrati', r.cho+'g', '#e65100'],['Proteine', r.pro+'g', '#1565c0'],['Grassi', r.fat+'g', '#6a1b9a']].map(([l,v,col]) =>
       '<div style="background:#fff;padding:10px;text-align:center;">'
       + '<div style="font-size:16px;font-weight:800;color:'+col+';">'+v+'</div>'
       + '<div style="font-size:9px;color:#999;text-transform:uppercase;">'+l+'</div>'
@@ -22661,7 +22673,7 @@ const LEGAL_CONTENT = {
     <h3>4. Servizi esterni</h3>
     <p>L'app è ospitata su <strong>GitHub Pages</strong> (GitHub Inc.), che per farla funzionare riceve dati tecnici come l'indirizzo IP, come ogni sito web. Se usi la ricerca online di prodotti confezionati, il <strong>solo testo cercato</strong> viene inviato a <strong>Open Food Facts</strong> (open data, Francia): nessun dato personale o di salute. Non usiamo strumenti di analisi, pubblicità, pixel o profilazione.</p>
     <h3>5. Conservazione e cancellazione</h3>
-    <p>I dati restano sul dispositivo finché non li cancelli con "Reset App" nel Profilo o cancellando i dati del sito dal browser. Se rifiuti il consenso iniziale, i dati vengono cancellati.</p>
+    <p>I dati restano sul dispositivo finché non li cancelli con "Elimina tutti i dati e ricomincia" nella pagina Io o cancellando i dati del sito dal browser. Se rifiuti il consenso iniziale, i dati vengono cancellati.</p>
     <h3>6. I tuoi diritti</h3>
     <p>Puoi esportare, correggere o cancellare i tuoi dati in qualsiasi momento dal Profilo. Puoi revocare il consenso cancellando i dati. Per domande scrivi a tatankapt@gmail.com. Hai diritto di reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
     <h3>7. Cookie e memoria del browser</h3>
@@ -23556,9 +23568,9 @@ body { -webkit-font-smoothing: antialiased; }
     var fotoHtml = (APP.photos && APP.photos.length ? '<div class="foto-grid" id="foto-grid-main">' + renderFotoGrid() + '</div>' : empty('Nessuna foto ancora.'))
       + '<button class="btn btn-outline btn-sm btn-full" style="margin-top:8px;" onclick="openModal(\'modal-foto\');renderFotoModal()">Aggiungi foto</button>';
     var ctrlHtml = hist.length ? hist.map(function(c){ return '<div style="padding:6px 0;border-bottom:.5px solid rgba(60,60,67,0.16);"><b>' + new Date(c.date).toLocaleDateString('it-IT') + '</b> · ' + (c.peso ? n(c.peso) + ' kg · ' : '') + 'massa grassa ' + n(c.bf) + '%' + (c.note ? ' · ' + esc(c.note) : '') + '</div>'; }).join('') : empty('Nessun controllo ancora.');
-    var cron = (APP.history || []).slice().reverse().slice(0, 30).map(function(x){ return '<div style="padding:6px 0;border-bottom:.5px solid rgba(60,60,67,0.16);"><b>' + new Date(x.date).toLocaleDateString('it-IT') + '</b> · ' + esc(x.type) + '<br>' + esc(x.text) + '</div>'; }).join('') || empty('Nessuna modifica registrata.');
+    var cron = (APP.history || []).slice().reverse().slice(0, 30).map(function(x){ return '<div style="padding:6px 0;border-bottom:.5px solid rgba(60,60,67,0.16);"><b>' + new Date(x.date).toLocaleDateString('it-IT') + '</b> · ' + esc(({misurazione:'Misure',adattamento:'Piano adattato',controllo:'Controllo',foto:'Foto',profilo:'Dati',obiettivo:'Obiettivo',digiuno:'Digiuno',allenamento:'Allenamento'})[x.type] || String(x.type || '').replace(/_/g, ' ').replace(/^./, function(c){ return c.toUpperCase(); })) + '<br>' + esc(x.text) + '</div>'; }).join('') || empty('Nessuna modifica registrata.');
     h += '<div class="ios-sec">Progressi</div><div class="ios-list">'
-       + expRow({icon:'chart', color:'#30b85a', title:'Andamento del peso', detail:pesi.length ? pesi.length + ' misure' : ''}, pesi.length < 2 ? empty('Registra il peso per almeno due giorni per vedere il grafico.') : renderMiniChart(pesi.map(function(x){ return x.v; }), '#d32f2f'))
+       + expRow({icon:'chart', color:'#30b85a', title:'Andamento del peso', detail:pesi.length ? (pesi.length === 1 ? '1 misura' : pesi.length + ' misure') : ''}, pesi.length < 2 ? empty('Registra il peso per almeno due giorni per vedere il grafico.') : renderMiniChart(pesi.map(function(x){ return x.v; }), '#d32f2f', pesi.map(function(x){ return x.d; })))
        + expRow({icon:'photo', color:'#ff9f0a', title:'Foto dei progressi', detail:(APP.photos || []).length || ''}, fotoHtml)
        + expRow({icon:'check', color:'#0a84ff', title:'Controlli', detail:hist.length || ''}, ctrlHtml)
        + expRow({icon:'therm', color:'#8e8e93', title:'Diario temperatura'}, renderTempChart())
@@ -23570,7 +23582,7 @@ body { -webkit-font-smoothing: antialiased; }
        + row({icon:'leaf', color:'#30b85a', title:'Tipo di dieta', detail:DIET[p.dieta] || '—', chev:false})
        + row({icon:'alert', color:'#ff9f0a', title:'Allergie e intolleranze', detail:ALL[p.allergie] || '—', chev:false})
        + row({icon:'fork', color:'#d32f2f', title:'Pasti al giorno', detail:p.meal_freq || '—', chev:false})
-       + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti crea di nuovo il profilo (in fondo alla pagina). I tuoi progressi restano nel backup.</div>';
+       + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti tocca «Modifica i tuoi dati» in alto.</div>';
 
     // Dati e informazioni
     h += '<div class="ios-sec">I tuoi dati</div><div class="ios-list">'
@@ -24827,7 +24839,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   function isRecipe(f){ return !!f._isRecipe; }
   function minG(f){ if(isRecipe(f)) return 50; return f._habit ? Math.max(3, f._gMin || 0) : Math.max(_minGramsFor(f), f._gMin || 0); }
-  function maxG(f){ if(isRecipe(f)) return 250; return Math.min(_maxGramsFor(f), f._gMax || 1e9); }
+  function maxG(f){ if(isRecipe(f)) return 200; return Math.min(_maxGramsFor(f), f._gMax || 1e9); }
   function per(f, m){ return (Number(f[m]) || 0) / 100; } // valore per grammo (ricette: per porzione/100)
   function setG(f, g){ f.grams = Math.round(g); f.total = calcFoodMacros(f, f.grams); }
 
@@ -24865,7 +24877,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     // frutta secca e semi messi dall'app (non abitudini) si possono anche togliere se i grassi sono troppi
     var opt = function(f){ return !f._habit && !isRecipe(f) && (f.cat === 'Frutta secca' || /^semi /i.test(f.n || '')); };
     var lo = function(f){ var g0 = start.get(f) || f.grams; if(opt(f)) return 0; return isRecipe(f) ? Math.max(50, g0 * 0.6) : Math.max(minG(f), Math.min(g0, g0 * 0.5)); };
-    var hi = function(f){ var g0 = start.get(f) || f.grams; return isRecipe(f) ? Math.min(250, g0 * 1.6) : Math.min(maxG(f), Math.max(g0, g0 * 1.8, g0 + 25)); };
+    var hi = function(f){ var g0 = start.get(f) || f.grams; return isRecipe(f) ? Math.min(200, g0 * 1.6) : Math.min(maxG(f), Math.max(g0, g0 * 1.8, g0 + 25)); };
     for(var pass = 0; pass < 40; pass++) {
       var moved = 0;
       D.levers.forEach(function(f){
@@ -24949,6 +24961,17 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     return meals;
   };
 
+  window.tkBalanceMeals = function(meals, profile, macros, dayIndex, isTraining){
+    try {
+      if(!meals || !profile || !macros || (typeof isOmadActive === 'function' && isOmadActive())) return false;
+      var m = get52MacrosForDay(macros, dayIndex);
+      var T = { kcal: isTraining ? (m.kcalTraining || m.kcalActual) : m.kcalActual, cho: isTraining ? (m.choPlusTraining || m.cho) : m.cho, pro: m.pro, fat: m.fat };
+      if(!T.kcal) return false;
+      var keys = Object.keys(meals), all = [], levers = [];
+      keys.forEach(function(k){ (meals[k] || []).forEach(function(f){ if(!f) return; all.push(f); if(f._autoGen && Number(f.kcal) > 0 && f.grams > 0) levers.push(f); }); });
+      return levers.length ? balance({ meals: meals, keys: keys, all: all, levers: levers, eaten: {} }, T, profile, dayIndex || 0) : false;
+    } catch(e) { return false; }
+  };
   function balance(D, T, p, dayIdx){
     var dieta = p.dieta || 'onnivoro', all = p.allergie || 'nessuna', hab = hasHabits(p);
     var snap = JSON.stringify(D.levers.map(function(f){ return f.grams; }));
@@ -25630,7 +25653,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   window.tkCookTimer = function(){
     if(!_cook) return;
     if(_tmr && _cook.tmrStep === _cook.i) { clearInterval(_tmr); _tmr = null; _cook.tmrStep = -1; drawCook(); return; }
-    if(_tmr) clearInterval(_tmr);
+    if(_tmr && _tmr !== 1 && _tmrLeft > 0 && !confirm('C’è già un timer del passo ' + (_cook.tmrStep + 1) + ' in corso (' + Math.floor(_tmrLeft / 60) + ':' + String(_tmrLeft % 60).padStart(2, '0') + '). Vuoi fermarlo e avviare quello di questo passo?')) return;
+    if(_tmr && _tmr !== 1) clearInterval(_tmr);
     _cook.tmrStep = _cook.i; _tmrLeft = (_cook.steps[_cook.i].min || 1) * 60;
     _tmr = setInterval(function(){
       _tmrLeft--;
@@ -26275,7 +26299,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         Object.keys(d).forEach(function(sec){
           (d[sec] || []).forEach(function(r){
             if(!r || !r.n) return;
-            var list = (r.ing || []).map(function(x){ var s = Array.isArray(x) ? x[1] : x; return String(s || '').split(':')[0].toLowerCase().trim(); }).filter(Boolean);
+            var list = (r.ing || []).map(function(x){ var s = Array.isArray(x) ? (String(x[0] || '') + ' ' + String(x[1] || '')) : x; return String(s || '').split(':')[0].toLowerCase().trim(); }).filter(Boolean);
             var k = String(r.n).toLowerCase().trim();
             ING[k] = (ING[k] || []).concat(list);
           });
@@ -26343,12 +26367,12 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     for(var s = 0; s < 8; s++) {
       var r = _pmr.call(this, mk, kcal, dieta, allergie, (seed || 0) + s * 7, tgt);
       if(!r || !r[0]) return r;
-      if(!problem(r[0].n, '', dieta, allergie)) return r;
+      if(!problem(r[0].n, '', dieta, allergie) && !(window.tkOddFood && window.tkOddFood(r[0], mk))) return r;
     }
     return null;
   };
 
-  var WHY = { glutine:'senza glutine', lattosio:'senza lattosio', uova:'senza uova', pesce:'senza pesce', frutta_secca:'senza frutta secca', soia:'senza soia', vegano:'per la dieta vegana', vegetariano:'per la dieta vegetariana', pescetariano:'per la dieta pescetariana' };
+  var WHY = { odd:'più facile da trovare', glutine:'senza glutine', lattosio:'senza lattosio', uova:'senza uova', pesce:'senza pesce', frutta_secca:'senza frutta secca', soia:'senza soia', vegano:'per la dieta vegana', vegetariano:'per la dieta vegetariana', pescetariano:'per la dieta pescetariana' };
   var SUB = {
     P_light: [/^yogurt di soia(?!.*(frutta|cocco|vaniglia))/, /^skyr/, /^yogurt greco/, /^fiocchi di latte/, /^latte di soia/, /^uovo di gallina intero/, /^tofu al naturale/],
     P_main:  [/^petto di pollo intero/, /^fesa di tacchino/, /^merluzzo \(crudo/, /^tonno.*(naturale|al vapore)/, /^uovo di gallina intero/, /^lenticchie cotte/, /^ceci (cotti|lessati)/, /^tofu al naturale/, /^seitan/, /^fiocchi di latte/],
@@ -26410,16 +26434,18 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     return (dd && dd.eaten) || {};
   }
   // Controlla un giorno: sostituisce quello che l'app ha messo e che non va bene. Ritorna true se ha cambiato qualcosa
+  window._tkSub = { substitute: function(){ return substitute.apply(null, arguments); }, putInto: function(){ return putInto.apply(null, arguments); }, pick: function(){ return pick.apply(null, arguments); }, newItem: function(){ return newItem.apply(null, arguments); }, SUB: SUB };
   window.tkSafeMeals = function(meals, p, dayIdx){
     p = p || APP.profile; if(!meals || !p) return false;
     var dieta = p.dieta || 'onnivoro', allergie = p.allergie || 'nessuna';
-    if(dieta === 'onnivoro' && allergie === 'nessuna') return false;
+    if(dieta === 'onnivoro' && allergie === 'nessuna' && !window.tkOddFood) return false;
     var eaten = dayIdx == null ? {} : eatenToday(dayIdx), changed = false;
     Object.keys(meals).forEach(function(mk){
       var arr = meals[mk]; if(!Array.isArray(arr) || eaten[mk]) return;
       for(var i = arr.length - 1; i >= 0; i--) {
         var f = arr[i]; if(!f || !(f._autoGen || f._habit)) continue;
-        var why = problem(f.n, f._isRecipe ? '' : f.cat, dieta, allergie);
+        var why = (dieta === 'onnivoro' && allergie === 'nessuna') ? '' : problem(f.n, f._isRecipe ? '' : f.cat, dieta, allergie);
+        if(!why && !f._habit && window.tkOddFood && window.tkOddFood(f, mk)) why = 'odd';
         if(!why) continue;
         var subs = substitute(f, mk, p, (dayIdx || 0) * 3 + i, why);
         arr.splice(i, 1);
@@ -27163,6 +27189,277 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   if(document.readyState === 'complete') setTimeout(startup, 400);
   else window.addEventListener('load', function(){ setTimeout(startup, 400); });
+})();
+</script>
+
+<!-- ============================================================
+     PIANO PIÙ VERO E PIÙ COERENTE (v3.0)
+     1. Niente cibi strani: legumi secchi, farine, polveri, frutta
+        esotica, pesce o carne cruda come spuntino, legumi a colazione.
+     2. Porzioni sensate (carne e pesce almeno 80 g), niente doppioni,
+        non la stessa ricetta a pranzo e a cena.
+     3. Ogni settimana un menù nuovo; le abitudini girano.
+     4. "Crea Menù" e l'allenamento tengono quello che hai aggiunto tu.
+     5. Spuntino aggiunto mai vuoto; il Piano si apre su oggi.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+
+  // ─────────── 1. CIBI POCO REALISTICI ───────────
+  var EXOTIC = /alphonso|papaya|maracuj|frutto della passione|litchi|lychee|rambutan|durian|guava|carambola|pitaya|dragon ?fruit|feijoa|tamarillo|mangostan|fico d.india|jackfruit|kumquat|physalis|tepary|mungo|chapati|naan|riso (da|per) sushi|tapioca|\bteff\b|okra|yuca|manioca|platano|plantain|baobab|acerola|goji|camu|cherimoya|noni\b/;
+  window.tkOddFood = function(f, mk){
+    if(!f || f._habit) return false;
+    var n = String(f.n || '').toLowerCase().replace(/^📖\s*/, ''), c = f.cat || '';
+    var main = mk === 'pranzo' || mk === 'cena' || mk === 'omad_meal', col = mk === 'colazione';
+    if(f._isRecipe) {
+      if(col && /polpett|burger|hamburger|lenticch|\bceci\b|fagiol|\bfave\b|zuppa|minestr|risotto|spaghett|sushi|curry|stufato|spezzatin/.test(n)) return true;
+      return false;
+    }
+    if(c === 'Legumi' && (Number(f.kcal) || 0) > 250 && !/soia gialla tostat|edamame|lupini/.test(n)) return true; // legumi secchi
+    if(/\bsecch[ie]\b|\bsecco\b/.test(n) && /fagiol|\bceci\b|lenticch|\bfave\b|piselli|soia|cicerch/.test(n)) return true;
+    if(/^farin|\bfarina\b|fecola|amido di|semola rimacinata|lievito|glutine di frumento/.test(n)) return true;
+    if(/in polvere|polvere di|liofilizz|disidratat/.test(n)) return true;
+    if(/uov[oa] di (quaglia|oca|anatra|tacchino|struzzo|piccione)|uova di (quaglia|oca|anatra|tacchino|struzzo|piccione)/.test(n)) return true;
+    if(col && /fagiol|acciug|alici|tonno|\bceci\b|burger|tempeh|lenticch|rancheros|capperi/.test(n)) return true;
+    if(EXOTIC.test(n)) return true;
+    if(!main && /bottarg|caviale/.test(n)) return true;
+    if(!main && (c === 'Carne' || c === 'Pesce' || /bottarg|vongol|cozz|ostric|macinat|kebab/.test(n)) && !/bresaola|prosciutt|a fette|affettat|tonno (al naturale|in scatola|sott)|salmone affumicato|sgombro in scatola|sardine in scatola/.test(n)) return true;
+    if(col && c === 'Legumi' && !/soia|bevanda|tofu|edamame/.test(n)) return true;
+    if(col && (c === 'Pasta' || c === 'Riso')) return true;
+    if(col && c === 'Verdure' && !/pomodor|spinac|avocado|carot/.test(n)) return true;
+    if(main && /biscott|frollin|wafer|merendin|cornett|brioch/.test(n)) return true;
+    return false;
+  };
+
+  // ─────────── 2. PORZIONI, DOPPIONI, RICETTE RIPETUTE ───────────
+  function minFor(f, mk){
+    var c = f.cat || '', k = Number(f.kcal) || 0, n = String(f.n || '').toLowerCase();
+    var main = mk === 'pranzo' || mk === 'cena' || mk === 'omad_meal';
+    if(main) {
+      if(c === 'Carne' || c === 'Pesce') return 80;
+      if(c === 'Uova') return 50;
+      if(c === 'Legumi' && k < 200) return 80;
+      if(/tofu|tempeh|seitan/.test(n)) return 60;
+      if((c === 'Pasta' || c === 'Riso' || c === 'Cereali') && k > 250) return 40;
+      if(c === 'Verdure' && k < 60) return 80;
+    } else {
+      if(c === 'Latticini' && k < 150) return 80;
+      if(c === 'Frutta') return 80;
+      if(c === 'Uova') return 50;
+    }
+    return 0;
+  }
+  function tidy(meals, light){
+    var changed = false, recipeAt = {};
+    Object.keys(meals).forEach(function(mk){
+      var arr = meals[mk]; if(!Array.isArray(arr)) return;
+      // doppioni nello stesso pasto: si uniscono
+      for(var i = arr.length - 1; i >= 0; i--) {
+        var f = arr[i]; if(!f) continue;
+        var j = arr.findIndex(function(x, k){ return k < i && x && x.n === f.n && !!x._isRecipe === !!f._isRecipe; });
+        if(j >= 0) {
+          var g = arr[j]; g.grams = Math.round(Math.min(f._isRecipe ? 200 : _maxGramsFor(g), (g.grams || 0) + (f.grams || 0)));
+          g.total = calcFoodMacros(g, g.grams); arr.splice(i, 1); changed = true;
+        }
+      }
+      // briciole: via (niente 3 g di burro di mandorle)
+      for(var q = arr.length - 1; q >= 0; q--) { var z = arr[q]; if(z && z._autoGen && !z._habit && !z._isRecipe && (z.cat === 'Condimenti' || z.cat === 'Frutta secca' || /^semi /i.test(z.n || '')) && z.grams < 5 && arr.length > 1) { arr.splice(q, 1); changed = true; } }
+      // porzioni troppo piccole per essere un piatto vero
+      arr.forEach(function(f){
+        if(!f || !f._autoGen || f._isRecipe || f._habit) return;
+        var mn = light ? 0 : minFor(f, mk);
+        if(mn && f.grams < mn) { f.grams = mn; f._gMin = Math.max(f._gMin || 0, mn); f.total = calcFoodMacros(f, f.grams); changed = true; }
+        else if(mn) f._gMin = Math.max(f._gMin || 0, mn);
+      });
+      arr.forEach(function(f){ if(f && f._isRecipe) (recipeAt[f.n] = recipeAt[f.n] || []).push(mk); });
+    });
+    return { changed: changed, recipeAt: recipeAt };
+  }
+  function seedOf(){ return Math.floor(Math.random() * 999983); }
+  function weekNo(d){ d = d || new Date(); var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); var y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 86400000 + 1) / 7); }
+
+  var FRUIT = [/^mele/, /^pere/, /^banane/, /^arance/, /^kiwi/, /^fragole/, /^pesche/, /^mandarin/, /^albicocch/, /^uva/];
+  var _g = window.generateMealPlanPrecise;
+  window.generateMealPlanPrecise = function(profile, macros, dayIndex, isTraining, seed){
+    if(!profile || !macros) return _g.apply(this, arguments);
+    // le abitudini girano di settimana in settimana (non sempre la stessa colazione il lunedì)
+    var hab = profile.abitudini, wk = weekNo();
+    if(hab) {
+      var rot = { skip: hab.skip || {} };
+      ['colazione','pranzo','cena','spuntino'].forEach(function(g){ var a = hab[g] || []; var s = a.length ? wk % a.length : 0; rot[g] = a.slice(s).concat(a.slice(0, s)); });
+      profile.abitudini = rot;
+    }
+    var meals;
+    try { meals = _g.apply(this, arguments); } finally { profile.abitudini = hab; }
+    try {
+      if(!meals || (typeof isOmadActive === 'function' && isOmadActive())) return meals;
+      var dieta = profile.dieta || 'onnivoro', all = profile.allergie || 'nessuna';
+      // la frutta delle abitudini cambia ogni giorno
+      Object.keys(meals).forEach(function(mk){
+        (meals[mk] || []).forEach(function(f, i, arr){
+          if(!f || !f._habit || f.cat !== 'Frutta') return;
+          var b = _habitPick(FRUIT, dieta, all, (dayIndex || 0) + wk * 3 + i, true);
+          if(b && b[0] !== f.n && b[4] > 0) {
+            var kc = getFoodTotal(f).kcal || 80;
+            var nf = Object.assign({}, f, { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6] });
+            nf.grams = Math.round(Math.max(80, Math.min(300, kc / (b[4] / 100)))); nf.total = calcFoodMacros(nf, nf.grams);
+            if(nf._habitOrig) nf._habitOrig = nf.grams;
+            arr[i] = nf;
+          }
+        });
+      });
+      var t = tidy(meals, !!(get52MacrosForDay(macros, dayIndex) || {})._is52Restricted), changed = t.changed;
+      // stessa ricetta a pranzo e a cena: a cena se ne sceglie un'altra
+      Object.keys(t.recipeAt).forEach(function(n){
+        var at = t.recipeAt[n]; if(at.length < 2) return;
+        var mk = at[at.length - 1], arr = meals[mk], idx = arr.findIndex(function(x){ return x && x._isRecipe && x.n === n; });
+        if(idx < 0) return;
+        var old = arr[idx], tt = getFoodTotal(old);
+        for(var s = 1; s < 6; s++) {
+          var r = window.pickMealRecipe(mk, tt.kcal, dieta, all, (seed || 0) + s * 11, { cho: tt.cho || 0, pro: tt.pro || 0, fat: tt.fat || 0 });
+          if(r && r[0] && r[0].n !== n) { arr[idx] = r[0]; changed = true; break; }
+        }
+      });
+      if(changed && window.tkBalanceMeals) window.tkBalanceMeals(meals, profile, macros, dayIndex, isTraining);
+    } catch(e) {}
+    return meals;
+  };
+
+  // OMAD: della colazione si tengono solo frutta e yogurt; le porzioni si adattano alle calorie del giorno
+  var _om = window.generateOmadMeal;
+  if(typeof _om === 'function') window.generateOmadMeal = function(profile, macros, dayIndex, isTraining, seed){
+    var r = _om.apply(this, arguments);
+    try {
+      var arr = r && r.omad_meal; if(!arr) return r;
+      for(var i = arr.length - 1; i >= 0; i--) { var f = arr[i]; if(f && (f.cat === 'Dolci' || /cornett|brioch|biscott|merendin|fette biscottate|cereali|muesli|granola/i.test(f.n || ''))) arr.splice(i, 1); }
+      var target = (macros && (macros.kcal || macros.kcalActual)) || 0;
+      var now = arr.reduce(function(a, f){ return a + (getFoodTotal(f).kcal || 0); }, 0);
+      if(target > 0 && now > 0 && Math.abs(target - now) > target * 0.05) {
+        var FAMS = ['Pasta','Riso','Cereali','Pane','Carne','Pesce','Legumi','Uova','Vegetale','Latticini','Verdure'];
+        var lev = arr.filter(function(f){ return f && (f._isRecipe || FAMS.indexOf(f.cat) >= 0); });
+        var levK = lev.reduce(function(a, f){ return a + (getFoodTotal(f).kcal || 0); }, 0);
+        if(levK > 0) {
+          var ratio = Math.max(0.6, Math.min(1.8, 1 + (target - now) / levK));
+          lev.forEach(function(f){ f.grams = Math.round(f._isRecipe ? Math.max(50, Math.min(250, f.grams * ratio)) : Math.max(_minGramsFor(f), Math.min(_maxGramsFor(f) * 1.5, f.grams * ratio))); f.total = calcFoodMacros(f, f.grams); });
+        }
+      }
+    } catch(e) {}
+    return r;
+  };
+
+  // ─────────── 3. OGNI SETTIMANA UN MENÙ NUOVO ───────────
+  function weekKeyLocal(){
+    var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function newWeekCheck(){
+    try {
+      if(!APP || !APP.profile || !APP.profile.macros || !APP.weekPlan) return;
+      var wk = weekKeyLocal();
+      if(!APP._planWeek) { APP._planWeek = wk; saveState(); return; }
+      if(APP._planWeek === wk) return;
+      APP._planWeek = wk;
+      var v = APP.weekPlan._version;
+      APP.weekPlan = generateWeekPlan(APP.profile, APP.profile.macros);
+      if(v && !APP.weekPlan._version) APP.weekPlan._version = v;
+      saveState();
+      notify('È iniziata una nuova settimana: ecco il menù nuovo');
+      rerender();
+    } catch(e) {}
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') newWeekCheck(); });
+
+  // ─────────── 4. "CREA MENÙ" E ALLENAMENTO TENGONO LE TUE AGGIUNTE ───────────
+  function todayIdx(){ return (new Date().getDay() + 6) % 7; }
+  function keepMine(idx, fn){
+    var dk = DAYS[idx], old = (APP.weekPlan || {})[dk] || {};
+    var mine = {}, n = 0;
+    Object.keys(old).forEach(function(k){ if(Array.isArray(old[k])) { var m = old[k].filter(function(f){ return f && f._autoGen === false; }); if(m.length) { mine[k] = m; n += m.length; } } });
+    var eaten = {};
+    if(idx === todayIdx() && APP.dailyData) { var dd = APP.dailyData[getTodayKey()]; eaten = (dd && dd.eaten) || {}; }
+    var nEaten = Object.keys(eaten).filter(function(k){ return eaten[k] && old[k]; }).length;
+    if((n || nEaten) && !confirm('Rifaccio il menù di ' + ['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][idx] + '?' + (n ? ' Gli alimenti che hai aggiunto tu restano.' : '') + (nEaten ? ' I pasti già segnati come mangiati restano com’erano.' : ''))) return null;
+    var keepOld = {}; Object.keys(eaten).forEach(function(k){ if(eaten[k] && old[k]) keepOld[k] = old[k]; });
+    var r = fn();
+    var day = (APP.weekPlan || {})[dk];
+    if(day && (n || nEaten)) {
+      Object.keys(keepOld).forEach(function(k){ day[k] = keepOld[k]; });
+      Object.keys(mine).forEach(function(k){ if(keepOld[k]) return; day[k] = (day[k] || []).concat(mine[k]); });
+      try { window.tkRebalanceDay && window.tkRebalanceDay(idx); } catch(e) {}
+      saveState(); rerender();
+    }
+    return r;
+  }
+  var _gcd = window.generateCurrentDay;
+  if(typeof _gcd === 'function') window.generateCurrentDay = function(){ var a = arguments, t = this; return keepMine(APP.currentWeekDay || 0, function(){ return _gcd.apply(t, a); }); };
+  var _gdp = window.generateDayPlan;
+  if(typeof _gdp === 'function') window.generateDayPlan = function(idx){ var a = arguments, t = this; return keepMine(idx, function(){ return _gdp.apply(t, a); }); };
+
+  // Riposo → allenamento: il giorno resta, si aggiungono i pasti prima e dopo l'allenamento
+  var _ttd = window.toggleTrainingDay;
+  if(typeof _ttd === 'function') window.toggleTrainingDay = function(idx, val){
+    var was = !!(APP.trainingDays || [])[idx], dk = DAYS[idx], day = (APP.weekPlan || {})[dk];
+    if(!was && val && day && APP.profile && APP.profile.macros) {
+      APP.trainingDays[idx] = true;
+      try {
+        var tmp = window.generateMealPlanPrecise(APP.profile, APP.profile.macros, idx, true, seedOf());
+        var keys = getActiveMealKeys(true, dk);
+        ['pre_workout','post_workout'].forEach(function(k){ if(keys.indexOf(k) >= 0 && tmp && tmp[k] && !(day[k] || []).length) day[k] = tmp[k]; });
+        window.tkRebalanceDay && window.tkRebalanceDay(idx);
+      } catch(e) {}
+      saveState();
+      notify('Giorno di allenamento: il menù è stato adattato');
+      rerender();
+      return;
+    }
+    return _ttd.apply(this, arguments);
+  };
+
+  // ─────────── 5. SPUNTINO MAI VUOTO E PIANO SU OGGI ───────────
+  var _asa = window.addSpuntinoAfter;
+  if(typeof _asa === 'function') window.addSpuntinoAfter = function(dayKey, dayIdx, afterMealKey){
+    var r = _asa.apply(this, arguments);
+    try {
+      var ek = 'extra_after_' + afterMealKey, day = APP.weekPlan && APP.weekPlan[dayKey];
+      if(day && Array.isArray(day[ek]) && !day[ek].length && window._tkSub) {
+        var p = APP.profile, m = p.macros, isT = !!APP.trainingDays[dayIdx];
+        var kc = Math.round(((isT ? m.kcalTraining : m.kcalActual) || 2000) * 0.08);
+        var S = window._tkSub, y = S.pick([/^yogurt greco.*(0|magro)/, /^yogurt di soia(?!.*(frutta|cocco|vaniglia))/, /^skyr/], p, dayIdx), fr = S.pick(FRUIT, p, dayIdx + weekNo());
+        if(y) day[ek].push(Object.assign(S.newItem(y, kc * 0.55, ''), { _extraSnack: true }));
+        if(fr) day[ek].push(Object.assign(S.newItem(fr, kc * 0.45, ''), { _extraSnack: true }));
+        day[ek].forEach(function(f){ delete f._why; });
+        window.tkRebalanceDay && window.tkRebalanceDay(dayIdx);
+        saveState(); rerender();
+      }
+    } catch(e) {}
+    return r;
+  };
+  var _smt = window.showMainTab;
+  if(typeof _smt === 'function') window.showMainTab = function(t){
+    try { if(t === 'settimana' && (typeof currentTab === 'undefined' || currentTab !== 'settimana')) APP.currentWeekDay = todayIdx(); } catch(e) {}
+    return _smt.apply(this, arguments);
+  };
+
+  // ─────────── 6. CONSIGLI DELLE RICETTE IN ITALIANO SEMPLICE ───────────
+  function plainTips(){
+    try {
+      var rep = [[/\bCHO\b/g, 'carboidrati'], [/\bPRO\b(?=[ :,.])/g, 'proteine'], [/\bpre-?workout\b/gi, 'prima dell’allenamento'], [/\bpost-?workout\b/gi, 'dopo l’allenamento'], [/⚡ PRE( FORZA)?:/g, '⚡ Prima dell’allenamento:'], [/💪 POST:/g, '💪 Dopo l’allenamento:'], [/\bcarb-loading\b/gi, 'carica di carboidrati'], [/\bIG\b/g, 'indice glicemico']];
+      Object.keys(RICETTE_PER_DIETA || {}).forEach(function(d){ var D = RICETTE_PER_DIETA[d] || {}; Object.keys(D).forEach(function(sec){ (D[sec] || []).forEach(function(r){ if(r && typeof r.tip === 'string' && r.tip) rep.forEach(function(x){ r.tip = r.tip.replace(x[0], x[1]); }); }); }); });
+    } catch(e) {}
+  }
+
+  function rerender(){
+    try {
+      if(typeof currentTab === 'undefined') return;
+      if(currentTab === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+      else if(currentTab === 'settimana' && typeof renderSettimana === 'function') renderSettimana();
+    } catch(e) {}
+  }
+  function startup(){ plainTips(); newWeekCheck(); }
+  if(document.readyState === 'complete') setTimeout(startup, 500);
+  else window.addEventListener('load', function(){ setTimeout(startup, 500); });
 })();
 </script>
 
