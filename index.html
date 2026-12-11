@@ -27282,6 +27282,18 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   function weekNo(d){ d = d || new Date(); var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); var y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 86400000 + 1) / 7); }
 
   var FRUIT = [/^mele/, /^pere/, /^banane/, /^arance/, /^kiwi/, /^fragole/, /^pesche/, /^mandarin/, /^albicocch/, /^uva/];
+  var EQUIV = [
+    { re:[/^rummo spaghetti/, /^pasta penne rigate$/, /^pasta fusilli$/, /^pasta rigatoni$/, /^pasta farfalle$/, /^pasta linguine$/, /^pasta maccheroni$/], cats:['Pasta'], tol:0.2 },
+    { re:[/^riso bello roma crudo/, /^riso basmati classico/, /^riso parboiled lungo/, /^riso integrale/, /^riso venere/], cats:['Riso'], tol:0.3 },
+    { re:[/^zucchine$/, /^broccoli$/, /^fagiolini$/, /^carote$/, /^finocchi$/, /^melanzane$/, /^spinaci/, /^cavolfiore/, /^peperoni/], cats:['Verdure'], tol:1.5 },
+    { re:[/^lenticchie cotte$/, /^ceci cotti \(senza sale\)/, /^fagioli cannellini cotti/, /^fagioli borlotti cotti/], cats:['Legumi'], tol:0.5 },
+    { re:[/^pane integrale \(100/, /^pane di grano tenero \(tipo 00\)/, /^pane di segale/, /^pane ai cereali/, /^pane di grano duro$/], cats:['Pane'], tol:0.3 },
+    { re:[/^petto di pollo intero/, /^fesa di tacchino intera/, /^fesa di manzo/, /^filetto di manzo/, /^lonza di maiale/], cats:['Carne'], tol:0.6, protect:true },
+    { re:[/^merluzzo \(crudo/, /^orata/, /^branzino/, /^nasello/, /^platessa/, /^salmone atlantico/], cats:['Pesce'], tol:1.6, protect:true },
+    { re:[/^prosciutto crudo di (parma|san daniele)/, /^prosciutto cotto/, /^bresaola della valtellina/, /^fesa di tacchino a fette/], cats:['Carne','Salumi'], tol:0.8, protect:true },
+    { re:[/^yogurt greco intero/, /^yogurt greco 0%/, /^skyr/, /^yogurt bianco/], cats:['Latticini'], tol:1.2 },
+    { re:FRUIT, cats:['Frutta'], tol:2 }
+  ];
   var _g = window.generateMealPlanPrecise;
   window.generateMealPlanPrecise = function(profile, macros, dayIndex, isTraining, seed){
     if(!profile || !macros) return _g.apply(this, arguments);
@@ -27298,18 +27310,41 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     try {
       if(!meals || (typeof isOmadActive === 'function' && isOmadActive())) return meals;
       var dieta = profile.dieta || 'onnivoro', all = profile.allergie || 'nessuna';
-      // la frutta delle abitudini cambia ogni giorno
+      // le abitudini variano dentro la loro famiglia (formato di pasta, pesce, verdura, frutta...)
+      var used = {};
       Object.keys(meals).forEach(function(mk){
         (meals[mk] || []).forEach(function(f, i, arr){
-          if(!f || !f._habit || f.cat !== 'Frutta') return;
-          var b = _habitPick(FRUIT, dieta, all, (dayIndex || 0) + wk * 3 + i + fresh, true);
-          if(b && b[0] !== f.n && b[4] > 0) {
-            var kc = getFoodTotal(f).kcal || 80;
-            var nf = Object.assign({}, f, { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6] });
-            nf.grams = Math.round(Math.max(80, Math.min(300, kc / (b[4] / 100)))); nf.total = calcFoodMacros(nf, nf.grams);
-            if(nf._habitOrig) nf._habitOrig = nf.grams;
-            arr[i] = nf;
-          }
+          if(!f || !f._habit || f._isRecipe) return;
+          var n = String(f.n || '').toLowerCase(), lab = String(f._habitLabel || '').toLowerCase();
+          var G = EQUIV.find(function(g){ return g.re.some(function(r){ return r.test(n); }); });
+          if(!G) return;
+          if(G.protect && n.split(/[ ,(]+/).slice(0, 4).some(function(w){ return w.length >= 4 && lab.indexOf(w) >= 0; })) return;
+          var k0 = Number(f.kcal) || 0;
+          var cands = [];
+          G.re.forEach(function(r){
+            var best = null;
+            for(var j = 0; j < DB_BASES.length; j++) {
+              var x = DB_BASES[j], xn = String(x[0]).toLowerCase();
+              if(!r.test(xn) || G.cats.indexOf(x[6]) < 0 || !(x[4] > 0)) continue;
+              if(k0 > 0 && Math.abs(x[4] - k0) / k0 > G.tol) continue;
+              if(typeof _habitFoodOk === 'function' && !_habitFoodOk(x, dieta, all)) continue;
+              if(window.tkOddFood && window.tkOddFood({ n:x[0], cat:x[6], kcal:x[4] }, mk)) continue;
+              if(!best || x[0].length < best[0].length) best = x;
+            }
+            if(best && cands.indexOf(best) < 0) cands.push(best);
+          });
+          if(cands.length < 2) return;
+          var start = Math.abs((dayIndex || 0) * 5 + wk * 3 + i + fresh * 7 + mk.length) % cands.length, b = cands[start];
+          for(var t2 = 0; t2 < cands.length && used[mk + cands[(start + t2) % cands.length][0]]; t2++) b = cands[(start + t2 + 1) % cands.length];
+          used[mk + b[0]] = 1;
+          if(b[0] === f.n) return;
+          var kc = getFoodTotal(f).kcal || 0;
+          var nf = Object.assign({}, f, { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6] });
+          nf.grams = Math.round(Math.max(_minGramsFor(nf), Math.min(_maxGramsFor(nf), kc > 0 ? kc / (b[4] / 100) : f.grams)));
+          nf.total = calcFoodMacros(nf, nf.grams);
+          if(nf._habitOrig) nf._habitOrig = nf.grams;
+          delete nf._why;
+          arr[i] = nf;
         });
       });
       var t = tidy(meals, !!(get52MacrosForDay(macros, dayIndex) || {})._is52Restricted), changed = t.changed;
