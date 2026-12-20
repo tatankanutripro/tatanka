@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.1 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.2 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -28835,6 +28835,17 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tko-mrow.done .tko-nm b { color: var(--ios-label2, #6e6e73); text-decoration: line-through; }
 .tko-mrow .tko-kc { font-size: 14px; color: var(--ios-label2, #6e6e73); white-space: nowrap; }
 .tko-mopen { padding: 0 14px 14px 14px; }
+.tko-mhead { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.tkp-ic.sm { width: 38px; height: 38px; border-radius: 11px; font-size: 19px; }
+.tko-mrow { gap: 10px; }
+.tko-mrow .tkp-mt b { font-size: 17px; }
+.tko-mrow .tkp-mt small { display: flex !important; align-items: center; gap: 6px; white-space: nowrap; }
+.tko-mrow .tkp-mt small i { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+.tko-mhead .tkp-mt small i { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+.tko-mrow.done .tkp-mt b { color: var(--ios-label2, #6e6e73); text-decoration: line-through; }
+.tko-h2 { padding-top: 22px; }
+.tko-h2 small { font-size: 14px; font-weight: 500; color: var(--ios-label2, #6e6e73); text-transform: none; letter-spacing: 0; }
+.tko-h2 small a { font-weight: 600; }
 .tko-mopen .tko-b3 button { padding: 11px 4px; font-size: 14px; }
 </style>
 <script>
@@ -28857,6 +28868,16 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   function sum(arr){ return (arr || []).reduce(function(a, f){ var t = getFoodTotal(f); a.kcal += t.kcal || 0; a.cho += t.cho || 0; a.pro += t.pro || 0; a.fat += t.fat || 0; return a; }, { kcal: 0, cho: 0, pro: 0, fat: 0 }); }
   function today(){ var k = getTodayKey(); if(!APP.dailyData) APP.dailyData = {}; if(!APP.dailyData[k]) APP.dailyData[k] = {}; return APP.dailyData[k]; }
   var _open = {};
+  var MIC = { colazione:['☀️','#fff1d6'], spuntino_mattina:['🍎','#e3f6e8'], pranzo:['🍝','#fde3e1'], spuntino_pomeriggio:['🥜','#e3f6e8'], cena:['🌙','#e6e5fb'], spuntino_sera:['🥛','#f1e4fa'], pre_workout:['⚡','#dfeeff'], post_workout:['💪','#dfeeff'], omad_meal:['🍽️','#fde3e1'], extra:['🍏','#e3f6e8'] };
+  function mic(k){ return MIC[k] || MIC.extra; }
+  function mv(k, t){
+    if(!(t > 0)) return { t: '', c: '#c7c7cc' };
+    var r = k / t;
+    if(Math.abs(r - 1) <= 0.10) return { t: 'In linea', c: '#34c759' };
+    if(Math.abs(r - 1) <= 0.25) return { t: r > 1 ? 'Un po’ sopra' : 'Un po’ sotto', c: '#ff9f0a' };
+    return { t: r > 1 ? 'Sopra' : 'Sotto', c: '#ff3b30' };
+  }
+  function quota(c, k, kcal){ var t = Math.round((c.T.kcal || 0) * getMealShare(k, 'kcal', c.keys)), v = mv(kcal, t); return '<i style="background:' + v.c + '"></i>' + v.t + ' · ' + fmt(kcal) + ' di ' + fmt(t) + NB + 'kcal'; }
 
   function ctx(){
     var p = APP.profile, di = idxToday(), dk = DAYS[di], isT = !!(APP.trainingDays || [])[di];
@@ -28963,8 +28984,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(next) {
       var s = sum(c.meals[next]);
       h += '<div class="ios-card ios-pad tko-now" id="tk-now"><div class="tko-now-lbl">ADESSO</div>'
-        + '<div class="ios-next-title"><b>' + esc(mealName(next)) + '</b><span>' + fmt(s.kcal) + NB + 'kcal</span></div>'
-        + '<div style="margin-top:6px;">' + foodLines(c.meals[next]) + '</div>' + btns(c, next, true).replace('tko-b3', 'tko-b3 ios-btns')
+        + '<div class="tko-mhead"><span class="tkp-ic" style="background:' + mic(next)[1] + '">' + mic(next)[0] + '</span><span class="tkp-mt"><b>' + esc(mealName(next)) + '</b><small>' + quota(c, next, s.kcal) + '</small></span></div>'
+        + '<div style="margin-top:8px;">' + foodLines(c.meals[next]) + '</div>' + btns(c, next, true).replace('tko-b3', 'tko-b3 ios-btns')
         + '<div class="tko-alt"><button onclick="regenMealSectionRicetta(\'' + c.dk + '\',\'' + next + '\')">Oppure prova una ricetta</button>' + (tkPastiList(c.p).indexOf(next) >= 0 ? '<span style="color:var(--ios-label3,#c7c7cc)"> · </span><button onclick="tkPastoOff(\'' + next + '\')">Non faccio questo pasto</button>' : '') + '</div></div>';
     } else if(c.keys.length) {
       h += '<div class="ios-card ios-pad" style="text-align:center;"><div style="font-size:17px;font-weight:600;">Hai segnato tutti i pasti di oggi</div><div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Ottimo lavoro. Domani trovi qui il nuovo giorno.</div></div>';
@@ -28976,8 +28997,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         var names = arr.map(function(f){ return String(f.n || '').replace(/^📖\s*/, '').split('(')[0].trim(); }).filter(Boolean).slice(0, 3).join(' · ');
         return '<div class="tko-mrow' + (on ? ' done' : '') + '" onclick="tkMealOpen(\'' + k + '\')">'
           + '<button class="ios-check' + (on ? ' on' : '') + '" aria-label="' + (on ? 'Segna come non mangiato' : 'Segna come mangiato') + '" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + (on ? CHECK.replace('currentColor', '#fff') : '') + '</button>'
-          + '<div class="tko-nm"><b>' + esc(mealName(k)) + '</b><small>' + esc(names || 'Nessun alimento') + '</small></div>'
-          + '<span class="tko-kc">' + fmt(s.kcal) + NB + 'kcal</span><span class="ios-chev' + (op ? ' open' : '') + '">' + CHEV + '</span></div>'
+          + '<span class="tkp-ic sm" style="background:' + mic(k)[1] + '">' + mic(k)[0] + '</span>'
+          + '<div class="tko-nm tkp-mt"><b>' + esc(mealName(k)) + '</b><small>' + quota(c, k, s.kcal) + '</small>' + (op ? '' : '<em>' + esc(names || 'Nessun alimento') + '</em>') + '</div>'
+          + '<span class="ios-chev' + (op ? ' open' : '') + '">' + CHEV + '</span></div>'
           + (op ? '<div class="tko-mopen">' + foodLines(arr) + btns(c, k, false) + (tkPastiList(c.p).indexOf(k) >= 0 ? '<div class="tko-alt"><button onclick="tkPastoOff(\'' + k + '\')">Non faccio questo pasto</button></div>' : '') + '</div>' : '');
       }).join('') + '</div>';
     }
@@ -29014,6 +29036,15 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       else { var hdr = el.querySelector('.ios-hdr'); if(hdr) hdr.parentNode.insertBefore(block, hdr.nextSibling); else el.insertBefore(block, el.firstChild); }
       // l'invito «Un piano più vicino a te» va dopo i pasti
       var inv = document.getElementById('ios-hb-invite'); if(inv) block.parentNode.insertBefore(inv, block.nextSibling);
+      // v4.2 · titoli di sezione grandi, con la lineetta rossa (come nel Piano)
+      el.querySelectorAll('.ios-sec').forEach(function(sec){
+        var t = (sec.childNodes[0] && sec.childNodes[0].nodeType === 3) ? sec.childNodes[0].textContent.trim() : '';
+        if(!t) return;
+        var sm = sec.querySelector('small'), d = document.createElement('div');
+        d.className = 'tkp-h2 tko-h2'; d.setAttribute('data-sec', t);
+        d.innerHTML = '<span>' + esc(t) + '</span>'; if(sm) d.appendChild(sm);
+        sec.parentNode.replaceChild(d, sec);
+      });
       if(y) window.scrollTo(0, y);
     } catch(e) { try { console.error(e); } catch(x) {} }
     return r;
