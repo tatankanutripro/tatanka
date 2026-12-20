@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.0 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.1 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -29060,6 +29060,23 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tkp-li .tx small { display: block; font-size: 13px; color: var(--ios-label2); }
 .tkp-li .chev { color: var(--ios-label3, #c7c7cc); }
 .tkp-li.on .tx { color: var(--ios-accent); font-weight: 600; }
+.tkp-h2 { display: flex; justify-content: space-between; align-items: baseline; padding: 24px 20px 10px; }
+.tkp-h2 span { font-size: 22px; font-weight: 800; letter-spacing: -.4px; color: var(--ios-label); }
+.tkp-h2 span::after { content: ''; display: block; width: 28px; height: 4px; border-radius: 2px; background: var(--ios-accent, #d32f2f); margin-top: 5px; }
+.tkp-h2 button { background: none; border: none; color: var(--ios-accent, #d32f2f); font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font-body); padding: 0; width: auto !important; }
+.tkp-meal { margin-top: 10px; border: 1.5px solid transparent; }
+.tkp-meal.open { border-color: var(--ios-sep, rgba(60,60,67,.18)); }
+.tkp-mh { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; background: none; border: none; cursor: pointer; text-align: left; font-family: var(--font-body); color: var(--ios-label); }
+.tkp-ic { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex: none; }
+.tkp-mt { flex: 1; min-width: 0; }
+.tkp-mt b { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+.tkp-mt small { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ios-label2); margin-top: 2px; }
+.tkp-mt small i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.tkp-mt em { display: block; font-style: normal; font-size: 13px; color: var(--ios-label2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tkp-chev { color: var(--ios-label3, #c7c7cc); transition: transform .2s; }
+.tkp-meal.open .tkp-chev { transform: rotate(90deg); }
+.tkp-mb { padding: 0 14px 14px; border-top: .5px solid var(--ios-sep); }
+.tkp-mb .tko-fl:first-child { padding-top: 10px; }
 .tkp-undo { margin: 12px 16px 0; background: rgba(10,132,255,.1); border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--ios-label); }
 .tkp-undo button { margin-left: auto; border: none; background: #0a84ff; color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font-body); white-space: nowrap; width: auto !important; }
 </style>
@@ -29153,22 +29170,32 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     // 5:2
     if(r52 && typeof render52DayBanner === 'function') { try { h += '<div style="margin:10px 16px 0">' + render52DayBanner(i) + '</div>'; } catch(e) {} }
 
-    // Pasti
-    h += '<div class="ios-sec">I pasti di ' + DAYN[i].toLowerCase() + '</div><div id="tkp-meals">';
+    // Pasti: chiusi, con il loro obiettivo; si aprono con un tocco
+    var opened = window._tkpOpen || (window._tkpOpen = {});
+    var anyOpen = keys.some(function(k){ return opened[dk + k]; });
+    h += '<div class="tkp-h2"><span>I pasti di ' + DAYN[i].toLowerCase() + '</span><button onclick="tkpAll(\'' + dk + '\',' + (anyOpen ? 'false' : 'true') + ')">' + (anyOpen ? 'Chiudi tutti' : 'Apri tutti') + '</button></div><div id="tkp-meals">';
     if(!keys.length) h += '<div class="ios-card ios-pad" style="text-align:center">Nessun pasto: tocca «Crea un menù nuovo» qui sotto.</div>';
     keys.forEach(function(k){
-      var s = sum(meals[k]);
-      h += '<div class="ios-card ios-pad tkp-meal"><div class="ios-next-title"><b>' + esc(mealName(k)) + '</b><span>' + fmt(s.kcal) + NB + 'kcal</span></div>'
-        + '<div style="margin-top:6px">' + foodLines(meals[k]) + '</div>'
+      var s = sum(meals[k]), tk = Math.round((T.kcal || 0) * getMealShare(k, 'kcal', keys)), mv = mealVerdict(s.kcal, tk), op = !!opened[dk + k];
+      var ic = MEAL_IC[k.replace(/^extra_after_.*/, 'extra')] || MEAL_IC.extra;
+      var names = (meals[k] || []).map(function(f){ return String(f.n || '').replace(/^📖\s*/, '').split('(')[0].trim(); }).filter(Boolean).slice(0, 3).join(' · ');
+      h += '<div class="ios-card tkp-meal' + (op ? ' open' : '') + '">'
+        + '<button class="tkp-mh" onclick="tkpToggle(\'' + dk + '\',\'' + k + '\')" aria-expanded="' + op + '">'
+        + '<span class="tkp-ic" style="background:' + ic[1] + '">' + ic[0] + '</span>'
+        + '<span class="tkp-mt"><b>' + esc(mealName(k)) + '</b><small><i style="background:' + mv.c + '"></i>' + mv.t + ' · ' + fmt(s.kcal) + ' di ' + fmt(tk) + NB + 'kcal</small>'
+        + (op ? '' : '<em>' + esc(names || 'Nessun alimento') + '</em>') + '</span>'
+        + '<span class="tkp-chev">' + CHEV + '</span></button>';
+      if(op) h += '<div class="tkp-mb">' + foodLines(meals[k])
         + '<div class="tko-b3"><button onclick="regenMealSection(\'' + dk + '\',\'' + k + '\')">' + SWAP + ' Cambia</button><button onclick="tkEditMeal(\'' + dk + '\',\'' + k + '\')">' + PEN + ' Modifica</button></div>'
         + (tkPastiList(p).indexOf(k) >= 0 ? '<div class="tko-alt"><button onclick="tkPastoOff(\'' + k + '\')">Non faccio questo pasto</button></div>' : '') + '</div>';
+      h += '</div>';
     });
     if(TK_PASTI.some(function(x){ return tkPastiList(p).indexOf(x[0]) < 0; })) h += '<button class="tkp-add" onclick="tkPastoAddSheet()">+ Aggiungi un pasto</button>';
-    h += '</div><div class="ios-note">«Cambia» propone un’alternativa simile. «Modifica» serve per togliere, aggiungere o cambiare le quantità: le altre porzioni si adattano da sole.</div>';
+    h += '</div><div class="ios-note">Tocca un pasto per aprirlo. Il pallino dice se il pasto è nella sua quota: verde in linea, arancio un po’ fuori, rosso fuori. Dentro trovi «Cambia», «Modifica» e «Non faccio questo pasto».</div>';
 
     // Il menù
     var nArch = (APP.menuArchive || []).length;
-    h += '<div class="ios-sec">Il menù</div><div class="ios-card" id="tkp-menu">'
+    h += '<div class="tkp-h2"><span>Il menù</span></div><div class="ios-card" id="tkp-menu">'
       + '<button class="tkp-li" onclick="generateCurrentDay()"><span class="ic" style="background:rgba(211,47,47,.12);color:#d32f2f">' + SWAP + '</span><span class="tx">Crea un menù nuovo per ' + DAYN[i].toLowerCase() + '<small>Rifà tutti i pasti del giorno</small></span><span class="chev">' + CHEV + '</span></button>'
       + '<button class="tkp-li' + (APP.menuLocked ? ' on' : '') + '" onclick="tkMenuLock()"><span class="ic" style="background:rgba(255,159,10,.16)">📌</span><span class="tx">' + (APP.menuLocked ? 'Menù fissato' : 'Fissa questo menù') + '<small>' + (APP.menuLocked ? 'Resta uguale anche le prossime settimane. Tocca per sbloccare.' : 'Ogni lunedì ne arriva uno nuovo. Fissalo per tenerlo.') + '</small></span></button>'
       + '<button class="tkp-li" onclick="tkMenuHistory()"><span class="ic" style="background:rgba(10,132,255,.12)">🗂️</span><span class="tx">Settimane passate' + (nArch ? ' (' + nArch + ')' : '') + '<small>Guarda o riusa i menù di prima</small></span><span class="chev">' + CHEV + '</span></button>'
@@ -29177,6 +29204,17 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     return h;
   }
 
+  var MEAL_IC = { colazione:['☀️','#fff1d6'], spuntino_mattina:['🍎','#e3f6e8'], pranzo:['🍝','#fde3e1'], spuntino_pomeriggio:['🥜','#e3f6e8'], cena:['🌙','#e6e5fb'], spuntino_sera:['🥛','#f1e4fa'], pre_workout:['⚡','#dfeeff'], post_workout:['💪','#dfeeff'], omad_meal:['🍽️','#fde3e1'], extra:['🍏','#e3f6e8'] };
+  // Un pasto è «in linea» se resta entro il 10% della sua quota del giorno
+  function mealVerdict(k, t){
+    if(!(t > 0)) return { t: '', c: '#c7c7cc' };
+    var r = k / t;
+    if(Math.abs(r - 1) <= 0.10) return { t: 'In linea', c: '#34c759' };
+    if(Math.abs(r - 1) <= 0.25) return { t: r > 1 ? 'Un po’ sopra' : 'Un po’ sotto', c: '#ff9f0a' };
+    return { t: r > 1 ? 'Sopra' : 'Sotto', c: '#ff3b30' };
+  }
+  window.tkpToggle = function(dk, k){ var o = window._tkpOpen || (window._tkpOpen = {}); o[dk + k] = !o[dk + k]; renderSettimana(); };
+  window.tkpAll = function(dk, on){ var o = window._tkpOpen || (window._tkpOpen = {}); getActiveMealKeys(!!(APP.trainingDays || [])[DAYS.indexOf(dk)], dk).forEach(function(k){ o[dk + k] = on; }); renderSettimana(); };
   window.tkpDay = function(d){ APP.currentWeekDay = d; renderSettimana(); };
   window.selectWeekDay = function(d){ APP.currentWeekDay = d; renderSettimana(); };
 
