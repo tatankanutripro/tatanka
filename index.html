@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.4 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.5 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -10565,7 +10565,7 @@ function _isCommonFor(name, mk, role) {
 // Quantità minima sensata (niente 5 g di mela o di zucchine)
 function _minGramsFor(f) {
   if(!f) return 5;
-  if(f.cat === 'Frutta') return 60;
+  if(f.cat === 'Frutta') return (f.kcal || 0) > 150 ? 15 : 60;
   if(f.cat === 'Verdure' && (f.kcal || 0) < 60) return 80;
   if(f.cat === 'Condimenti') return 3;
   if(f.cat === 'Frutta secca') return 10;
@@ -10580,7 +10580,7 @@ function _maxGramsFor(f) {
   if(c === 'Condimenti') return fatSh > 0.8 ? 40 : 150;
   if(c === 'Frutta secca') return 60;
   if(c === 'Uova') return 200;
-  if(c === 'Frutta') return 300;
+  if(c === 'Frutta') return kc > 150 ? 50 : 300;
   if(c === 'Verdure') return 350;
   if(c === 'Latticini') return fatSh > 0.55 ? 100 : 300;
   if(c === 'Salumi') return 100;
@@ -24933,11 +24933,23 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var opt = function(f){ return !f._habit && !isRecipe(f) && (f.cat === 'Frutta secca' || /^semi /i.test(f.n || '')); };
     var lo = function(f){ var g0 = start.get(f) || f.grams; if(opt(f)) return 0; return isRecipe(f) ? Math.max(50, g0 * 0.6) : Math.max(minG(f), Math.min(g0, g0 * 0.5)); };
     var hi = function(f){ var g0 = start.get(f) || f.grams; return isRecipe(f) ? Math.min(200, g0 * 1.6) : Math.min(maxG(f), Math.max(g0, g0 * 1.8, g0 + 25)); };
+    // v3.5 · ogni pasto resta vicino alla sua quota di calorie (prima contava solo il totale del giorno,
+    // e uno spuntino poteva arrivare al doppio mentre la colazione restava piccola)
+    var mealOf = new Map(), MK = {}, MT = {};
+    var mkeys = D.keys.filter(function(k){ return Array.isArray(D.meals[k]) && D.meals[k].length && !/^extra_after_/.test(k); });
+    mkeys.forEach(function(k){
+      D.meals[k].forEach(function(f){ if(f) mealOf.set(f, k); });
+      MT[k] = (typeof getMealShare === 'function' ? getMealShare(k, 'kcal', mkeys) : 0) * T.kcal;
+      MK[k] = sum(D.meals[k]).kcal;
+    });
+    var WMEAL = 0.25;
     for(var pass = 0; pass < 40; pass++) {
       var moved = 0;
       D.levers.forEach(function(f){
         var num = 0, den = 0;
         M.forEach(function(m){ var a = per(f, m), w = W[m] / (T[m] * T[m]); num += w * a * (T[m] - S[m]); den += w * a * a; });
+        var mk = mealOf.get(f);
+        if(mk && MT[mk] > 0 && !D.eaten[mk]) { var ak = per(f, 'kcal'), wm = WMEAL / (MT[mk] * MT[mk]); num += wm * ak * (MT[mk] - MK[mk]); den += wm * ak * ak; }
         var g0 = start.get(f) || 1, lam = 0.02 / (g0 * g0);
         num -= lam * (f.grams - g0); den += lam;
         if(den <= 0) return;
@@ -24945,6 +24957,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         if(Math.abs(g - f.grams) < 0.5) return;
         var before = getFoodTotal(f); setG(f, g); var after = f.total;
         M.forEach(function(m){ S[m] += (after[m] || 0) - (before[m] || 0); });
+        if(mk && mk in MK) MK[mk] += (after.kcal || 0) - (before.kcal || 0);
         moved++;
       });
       if(!moved) break;
@@ -27440,7 +27453,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       if(c === 'Verdure' && k < 60) return 80;
     } else {
       if(c === 'Latticini' && k < 150) return 80;
-      if(c === 'Frutta') return 120;
+      if(c === 'Frutta') return k > 150 ? 25 : 120; // frutta disidratata: porzione piccola
       if(c === 'Uova') return 50;
     }
     return 0;
