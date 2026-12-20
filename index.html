@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.5 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.6 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -25062,7 +25062,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     }
     // Mancano grassi: un filo d'olio
     var gapF = T.fat - S.fat;
-    if(gapF > T.fat * 0.10) {
+    if(gapF > T.fat * 0.10 && S.kcal < T.kcal * 1.02) { // v3.6: niente olio se le calorie sono già al completo
       var mkF = mainMeal(D, 'fat', T), o = _habitPick([/^olio extravergine/], dieta, all, 0, false);
       if(mkF && o && o[3] > 0) { addFood(D, mkF, o, Math.max(5, gapF / (o[3] / 100)), 'Aggiunto per bilanciare la giornata', 5, 30); S = fit(D, T); }
     }
@@ -27636,6 +27636,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       if(!APP._planWeek) { APP._planWeek = wk; saveState(); return; }
       if(APP._planWeek === wk) return;
       APP._planWeek = wk;
+      if(APP.menuLocked) { saveState(); return; } // v3.6: menù fissato dalla persona, resta uguale
       var v = APP.weekPlan._version;
       APP.weekPlan = generateWeekPlan(APP.profile, APP.profile.macros);
       if(v && !APP.weekPlan._version) APP.weekPlan._version = v;
@@ -27683,6 +27684,11 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
           if(nm(day[k]) !== nm(old[k])) fixed++;
         });
       } finally { window.notify = _nt; }
+    }
+    // v3.6 · i pasti rifatti qui sopra cambiano le calorie: la giornata si ricontrolla alla fine
+    if(same) {
+      try { window.tkRebalanceDay && window.tkRebalanceDay(idx); } catch(e) {}
+      try { day = (APP.weekPlan || {})[dk]; if(day && window.tkCapDay && APP.profile && APP.profile.macros) window.tkCapDay(day, APP.profile.macros, idx, !!(APP.trainingDays || [])[idx]); } catch(e) {}
     }
     saveState(); rerender();
     if(same > fixed) notify('Alcuni pasti seguono le tue abitudini e restano simili. Per cambiarli tocca «Cambia» sul pasto.');
@@ -28281,6 +28287,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tk-mh-row { display: flex; gap: 8px; padding: 10px 20px 0; flex-wrap: wrap; }
 .tk-mh-row button { flex: 1; min-width: 140px; }
 .tk-mh-row button.tk-undo { flex-basis: 100%; }
+.tk-mh-row button.tk-lock.on { border-color: var(--tatanka-red, #d32f2f); color: var(--tatanka-red, #d32f2f); background: rgba(211,47,47,.08); font-weight: 700; }
+.tk-mh-lockinfo { width: 100%; font-size: 12px; color: var(--text-muted, #8e8e93); line-height: 1.4; padding: 0 2px; }
+.tk-af-mine { padding-top: 4px !important; }
 #tk-undo-toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 2500; display: flex; align-items: center; gap: 14px; background: #1c1c1e; color: #fff; padding: 11px 12px 11px 16px; border-radius: 14px; font-size: 15px; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 92vw; }
 #tk-undo-toast button { background: none; border: none; color: #ff6b6b; font-weight: 700; font-size: 15px; cursor: pointer; font-family: var(--font-body); padding: 4px 6px; }
 .tk-mh-list { padding: 0 16px; }
@@ -28342,7 +28351,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       var s = snap(dayOf.apply(this, arguments), why);
       var r = o.apply(this, arguments);
       keepIfChanged(s);
-      if(toast && APP.menuPrev === s && s) setTimeout(function(){ undoToast(toast); }, 50);
+      if(toast && !window._tkInCrea && APP.menuPrev === s && s) setTimeout(function(){ undoToast(toast); }, 50);
       return r;
     };
     w._tkGuard = true; window[name] = w;
@@ -28358,9 +28367,14 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   if(typeof _gcd === 'function') window.generateCurrentDay = function(){
     var i = curIdx();
     var day = APP.weekPlan && APP.weekPlan[DAYS[i]];
-    if(day && hasMeals({ lun: day }) && !confirm('Vuoi un menù nuovo per ' + DAYN[i] + '?\n\nQuello di adesso non si perde: se cambi idea tocca «Torna al menù di prima».')) return;
+    var mine = day && Object.keys(day).some(function(k){ return Array.isArray(day[k]) && day[k].some(function(f){ return f && f._autoGen === false; }); });
+    if(day && hasMeals({ lun: day }) && !confirm((APP.menuLocked ? 'Hai fissato questo menù.\n\n' : '') + 'Vuoi un menù nuovo per ' + DAYN[i] + '?'
+      + (mine ? ' Gli alimenti che hai aggiunto tu restano.' : '')
+      + '\n\nQuello di adesso non si perde: se cambi idea tocca «Torna al menù di prima».')) return;
     var s = snap(i, 'crea');
-    var r = _gcd.apply(this, arguments);
+    // una domanda sola: quella qui sopra vale anche per i passaggi interni
+    var r, _cf = window.confirm; window._tkInCrea = true; window.confirm = function(){ return true; };
+    try { r = _gcd.apply(this, arguments); } finally { window._tkInCrea = false; window.confirm = _cf; }
     keepIfChanged(s);
     rerender();
     return r;
@@ -28386,6 +28400,50 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     rerender();
   };
 
+  // ───────── v3.6 · Modifiche fatte a mano: l'app adatta le quantità ma non aggiunge alimenti ─────────
+  ['tkAfAdd','updateFoodGrams','updateFoodGramsSettimana','addFoodToMeal','addFoodFromBrowse','addFoodFromDatabasePage','addRecipeFromDatabase',
+   'addRicettaFromBrowse','_addRicettaBrowseToPasto','_addRicettaByKey','_addCurrentDbRecipeToPasto','removeExtraSpuntino','removeFood'].forEach(function(n){
+    var o = window[n]; if(typeof o !== 'function' || o._tkHand) return;
+    var w = function(){ var was = window._tkNoAdd; window._tkNoAdd = true; try { return o.apply(this, arguments); } finally { window._tkNoAdd = was; } };
+    w._tkHand = true; window[n] = w;
+  });
+
+  // ───────── v3.6 · Menù fissato ─────────
+  function lockedOk(what){
+    if(!APP.menuLocked || window._tkInCrea) return true;
+    return confirm('Hai fissato questo menù.\n\nVuoi ' + what + ' lo stesso?');
+  }
+  ['regenMealSection','regenMealSectionRicetta'].forEach(function(n){
+    var o = window[n]; if(typeof o !== 'function') return;
+    var w = function(){ if(!lockedOk('cambiare questo pasto')) return; return o.apply(this, arguments); };
+    w._tkGuard = o._tkGuard; window[n] = w;
+  });
+  window.tkMenuLock = function(){
+    if(APP.menuLocked) {
+      if(!confirm('Sbloccare il menù?\n\nDal prossimo lunedì TATANKA preparerà di nuovo un menù nuovo ogni settimana.')) return;
+      APP.menuLocked = false; saveState();
+      notify('Menù sbloccato: ogni lunedì ne arriva uno nuovo');
+    } else {
+      APP.menuLocked = true; saveState();
+      notify('📌 Menù fissato: resta uguale anche le prossime settimane');
+    }
+    rerender();
+  };
+
+  // ───────── v3.6 · «Alimento tuo» sempre in vista nella ricerca ─────────
+  var _afs = window.tkAfSearch;
+  if(typeof _afs === 'function') window.tkAfSearch = function(q){
+    var r = _afs.apply(this, arguments);
+    try {
+      var box = document.getElementById('af-res'); if(!box) return r;
+      var old = box.querySelector('.tk-acts'); if(old) old.remove();
+      var d = document.createElement('div'); d.className = 'tk-acts tk-af-mine';
+      d.innerHTML = '<button onclick="tkAfCustom()">➕ Non c’è? Aggiungi un alimento tuo</button>';
+      box.insertBefore(d, box.firstChild);
+    } catch(e) {}
+    return r;
+  };
+
   // ───────── Settimane passate ─────────
   function weekKey(){ try { return getWeekKey(); } catch(e) { var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); } }
   function archiveWeek(){
@@ -28405,6 +28463,25 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     return true;
   }
   function archiveNow(){ try { if(archiveWeek()) saveState(); } catch(e) {} }
+  // v3.6 · dopo ogni ricalcolo la giornata non resta mai oltre il 10% sopra le calorie
+  var _rbd = window.tkRebalanceDay;
+  if(typeof _rbd === 'function') window.tkRebalanceDay = function(i){
+    var r = _rbd.apply(this, arguments);
+    try {
+      var day = APP.weekPlan && APP.weekPlan[DAYS[i]];
+      var today = ((new Date().getDay() + 6) % 7) === i, dd = today && APP.dailyData && typeof getTodayKey === 'function' ? APP.dailyData[getTodayKey()] : null;
+      var anyEaten = !!(dd && dd.eaten && Object.keys(dd.eaten).some(function(k){ return dd.eaten[k]; }));
+      if(day && !anyEaten && window.tkCapDay && APP.profile && APP.profile.macros) { // i pasti già mangiati non si toccano
+        var b = JSON.stringify(day);
+        window.tkCapDay(day, APP.profile.macros, i, !!(APP.trainingDays || [])[i]);
+        if(JSON.stringify(day) !== b) r = true;
+      }
+    } catch(e) {}
+    return r;
+  };
+  // il lunedì l'app rifà da sola la settimana: prima si mette da parte quella finita
+  var _gwp = window.generateWeekPlan;
+  if(typeof _gwp === 'function') window.generateWeekPlan = function(){ archiveNow(); return _gwp.apply(this, arguments); };
   var _ls = window.loadState;
   if(typeof _ls === 'function') window.loadState = function(){ var r = _ls.apply(this, arguments); archiveNow(); return r; };
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) { archiveNow(); } });
@@ -28491,7 +28568,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       var showUndo = s && (s.day == null || s.day === i);
       var row = document.createElement('div'); row.id = 'tk-mh-row'; row.className = 'tk-mh-row';
       row.innerHTML = (showUndo ? '<button class="btn btn-outline btn-sm tk-undo" onclick="tkMenuUndo()">↩️ Torna al menù di prima</button>' : '')
+        + '<button class="btn btn-outline btn-sm tk-lock' + (APP.menuLocked ? ' on' : '') + '" onclick="tkMenuLock()">' + (APP.menuLocked ? '📌 Menù fissato' : '📌 Fissa questo menù') + '</button>'
         + '<button class="btn btn-outline btn-sm" onclick="tkMenuHistory()">🗂️ Settimane passate' + ((APP.menuArchive || []).length ? ' (' + APP.menuArchive.length + ')' : '') + '</button>';
+      if(APP.menuLocked) row.insertAdjacentHTML('beforeend', '<div class="tk-mh-lockinfo">Il menù resta uguale anche le prossime settimane. Ogni modifica è già salvata sul telefono.</div>');
       var crea = c.querySelector('[onclick*="generateCurrentDay"]');
       var anchor = crea ? crea.parentNode : null;
       if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(row, anchor.nextSibling);
