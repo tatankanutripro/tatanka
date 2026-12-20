@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.2 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.3 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -26005,6 +26005,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .af-qty button { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--ios-card, #fff); font-size: 26px; color: var(--ios-accent, #d32f2f); cursor: pointer; }
 .af-qty input { width: 110px; text-align: center; font-size: 30px; font-weight: 700; border: none; background: transparent; color: var(--ios-label, #1c1c1e); font-family: var(--font-body); }
 .af-qty span { font-size: 17px; color: var(--ios-label2, #6e6e73); }
+.af-units { display: flex; justify-content: center; gap: 8px; padding: 0 16px 4px; flex-wrap: wrap; }
+.af-units button { border: none; border-radius: 99px; padding: 7px 14px; font-size: 14px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); }
+.af-units button.on { background: var(--ios-label, #1c1c1e); color: var(--ios-bg, #fff); }
+.af-eq { text-align: center; font-size: 14px; color: var(--ios-label2, #6e6e73); padding: 0 16px 6px; }
 .af-prev { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin: 6px 16px 0; background: var(--ios-card, #fff); border-radius: 12px; padding: 12px 4px; }
 .af-prev b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ios-label, #1c1c1e); }
 .af-prev small { font-size: 12px; color: var(--ios-label2, #6e6e73); }
@@ -26117,15 +26121,49 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   window.tkAfPick = function(t, i){
     var f = t === 'r' ? A.recs[i] : A.list[i]; if(!f) return;
     A.food = f; A.isRec = t === 'r'; A.qty = A.isRec ? 1 : (f.portion && f.portion !== 100 ? f.portion : 100);
+    A.u = 'g';
+    if(!A.isRec) {
+      if(window.tkPieceOf && tkPieceOf(f)) { A.u = 'pz'; A.qty = 1; }
+      else if(window.tkIsLiquid && tkIsLiquid(f)) { A.u = 'ml'; A.qty = cupOf(f).ml; }
+    }
     drawDetail();
   };
-  function vals(){ var f = A.food, k = A.isRec ? A.qty : A.qty / 100; return { kcal: f.kcal * k, pro: f.pro * k, cho: f.cho * k, fat: f.fat * k }; }
+  // unità: g (grammi), pz (pezzi: 1 mela, 2 uova), ml, cup (bicchieri / tazzine)
+  function cupOf(f){ return /^caff[eè]/i.test(clean(f.n)) ? { ml: 30, one: 'tazzina', many: 'tazzine' } : { ml: 200, one: 'bicchiere', many: 'bicchieri' }; }
+  function grams(){ var f = A.food; if(A.isRec) return A.qty * 100; if(A.u === 'pz') return A.qty * tkPieceOf(f).g; if(A.u === 'cup') return A.qty * cupOf(f).ml; return A.qty; }
+  function uLabel(){
+    var f = A.food, many = A.qty !== 1 && !(A.qty < 1);
+    if(A.isRec) return A.qty === 1 ? 'porzione' : 'porzioni';
+    if(A.u === 'pz') { var p = tkPieceOf(f); return many ? p.many : p.one; }
+    if(A.u === 'cup') { var c = cupOf(f); return many ? c.many : c.one; }
+    return A.u === 'ml' ? 'ml' : 'g';
+  }
+  function eqLine(){ return (A.u === 'pz' || A.u === 'cup') ? '= ' + Math.round(grams()) + (A.u === 'cup' ? ' ml' : ' g') : ''; }
+  function unitBtns(){
+    var f = A.food, o = [];
+    if(A.isRec) return '';
+    var p = window.tkPieceOf && tkPieceOf(f);
+    if(p) o = [['pz', p.many.charAt(0).toUpperCase() + p.many.slice(1)], ['g', 'Grammi']];
+    else if(window.tkIsLiquid && tkIsLiquid(f)) { var c = cupOf(f); o = [['ml', 'ml'], ['cup', c.many.charAt(0).toUpperCase() + c.many.slice(1)]]; }
+    if(!o.length) return '';
+    return '<div class="af-units">' + o.map(function(x){ return '<button class="' + (A.u === x[0] ? 'on' : '') + '" onclick="tkAfUnit(\'' + x[0] + '\')">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+  }
+  window.tkAfUnit = function(u){
+    if(!A || !A.food || A.u === u) return;
+    var g = grams(), f = A.food; A.u = u;
+    if(u === 'pz') A.qty = Math.max(0.5, Math.round(g / tkPieceOf(f).g * 2) / 2);
+    else if(u === 'cup') A.qty = Math.max(0.5, Math.round(g / cupOf(f).ml * 2) / 2);
+    else A.qty = Math.max(1, Math.round(g));
+    drawDetail();
+  };
+  function vals(){ var f = A.food, k = A.isRec ? A.qty : grams() / 100; return { kcal: f.kcal * k, pro: f.pro * k, cho: f.cho * k, fat: f.fat * k }; }
   function drawDetail(){
     var f = A.food, v = vals();
     var di = (A.di != null) ? A.di : todayIdx();
     var h = '<div class="grab"></div><div class="hd"><button onclick="' + (A.fromCibi ? 'tkAfClose()' : 'tkAfBack()') + '" style="font-weight:400;">' + (A.fromCibi ? 'Annulla' : '‹ Cerca') + '</button><span></span></div>'
-      + '<div class="af-name">' + esc(clean(f.n)) + '</div><div class="af-sub">' + (A.isRec ? fmt(f.kcal) + ' kcal a porzione' : fmt(f.kcal) + ' kcal per 100 g') + '</div>'
-      + '<div class="af-qty"><button aria-label="Meno" onclick="tkAfQty(-1)">−</button><input id="af-n" inputmode="decimal" value="' + String(A.qty).replace('.', ',') + '" oninput="tkAfQtyIn(this.value)"><span>' + (A.isRec ? (A.qty === 1 ? 'porzione' : 'porzioni') : 'g') + '</span><button aria-label="Più" onclick="tkAfQty(1)">+</button></div>'
+      + '<div class="af-name">' + esc(clean(f.n)) + '</div><div class="af-sub">' + (A.isRec ? fmt(f.kcal) + ' kcal a porzione' : fmt(f.kcal) + ' kcal per 100 ' + ((A.u === 'ml' || A.u === 'cup') ? 'ml' : 'g')) + '</div>'
+      + '<div class="af-qty"><button aria-label="Meno" onclick="tkAfQty(-1)">−</button><input id="af-n" inputmode="decimal" value="' + String(A.qty).replace('.', ',') + '" oninput="tkAfQtyIn(this.value)"><span id="af-u">' + esc(uLabel()) + '</span><button aria-label="Più" onclick="tkAfQty(1)">+</button></div>'
+      + '<div class="af-eq" id="af-eq">' + eqLine() + '</div>' + unitBtns()
       + '<div class="af-prev" id="af-prev"><div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div></div>';
     if(A.fromCibi) {
       h += '<div class="af-hd2">Giorno</div><div class="af-chips">' + DAYS.map(function(_, i){ return '<button class="' + (i === di ? 'on' : '') + '" onclick="tkAfDay(' + i + ')">' + (i === todayIdx() ? 'Oggi' : DAYN[i].slice(0, 3)) + '</button>'; }).join('') + '</div>'
@@ -26137,13 +26175,16 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   function refreshPrev(){ var v = vals(), p = document.getElementById('af-prev'); if(p) p.innerHTML = '<div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div>'; }
   window.tkAfQty = function(d){
-    var st = A.isRec ? 0.5 : (A.qty >= 100 ? 10 : 5);
-    A.qty = Math.max(A.isRec ? 0.5 : 5, Math.round((A.qty + d * st) * 10) / 10);
+    var half = A.isRec || A.u === 'pz' || A.u === 'cup';
+    var st = half ? 0.5 : A.u === 'ml' ? (A.qty >= 100 ? 50 : 10) : (A.qty >= 100 ? 10 : 5);
+    var nq = half ? Math.round((A.qty + d * st) * 2) / 2 : Math.round(A.qty / st) * st + d * st;
+    A.qty = Math.max(half ? 0.5 : (A.u === 'ml' ? 10 : 5), Math.round(nq * 10) / 10);
     var i = document.getElementById('af-n'); if(i) i.value = String(A.qty).replace('.', ',');
-    var u = i && i.nextElementSibling; if(u && A.isRec) u.textContent = A.qty === 1 ? 'porzione' : 'porzioni';
+    var u = document.getElementById('af-u'); if(u) u.textContent = uLabel();
+    var e = document.getElementById('af-eq'); if(e) e.textContent = eqLine();
     refreshPrev();
   };
-  window.tkAfQtyIn = function(v){ var n = parseFloat(String(v).replace(',', '.')); if(n > 0) { A.qty = n; refreshPrev(); } };
+  window.tkAfQtyIn = function(v){ var n = parseFloat(String(v).replace(',', '.')); if(n > 0) { A.qty = n; var u = document.getElementById('af-u'); if(u) u.textContent = uLabel(); var e = document.getElementById('af-eq'); if(e) e.textContent = eqLine(); refreshPrev(); } };
   window.tkAfDay = function(i){ A.di = i; var ks = activeKeys(i); if(ks.indexOf(A.mk) < 0) A.mk = defaultMeal(i); drawDetail(); };
   window.tkAfMeal = function(k){ A.mk = k; drawDetail(); };
   window.tkAfBack = function(){ A.food = null; drawSearch(); };
@@ -26151,14 +26192,16 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   window.tkAfAdd = function(){
     var f = A.food; if(!f || !A.mk) return;
     var _qi = document.getElementById('af-n'), _qv = _qi ? parseFloat(String(_qi.value).replace(',', '.')) : A.qty;
-    if(!(_qv >= (A.isRec ? 0.5 : 1)) || _qv > (A.isRec ? 5 : 2000)) { notify(A.isRec ? 'Scrivi quante porzioni: da 0,5 a 5' : 'Scrivi i grammi: da 1 a 2000'); return; }
+    var _cnt = A.isRec || A.u === 'pz' || A.u === 'cup';
+    if(!(_qv >= (_cnt ? 0.5 : 1)) || (A.isRec && _qv > 5)) { notify(A.isRec ? 'Scrivi quante porzioni: da 0,5 a 5' : _cnt ? 'Scrivi quanti: almeno ½' : 'Scrivi la quantità: almeno 1'); return; }
     A.qty = _qv;
+    if(!A.isRec && grams() > 2000) { notify('Quantità troppo grande: al massimo 2 kg (2 litri)'); return; }
     var di = (A.di != null) ? A.di : todayIdx(), dk = DAYS[di];
     var item;
     if(A.isRec) {
       item = { n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, unit: 'porzione', portion: 100, cat: 'Ricette', _isRecipe: true, _recipeDbDiet: f._recipeDbDiet, _recipeDbSec: f._recipeDbSec, grams: Math.round(A.qty * 100) };
     } else {
-      item = { id: f.id, n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, fiber: f.fiber || 0, cat: f.cat, unit: 'g', portion: 100, grams: Math.round(A.qty) };
+      item = { id: f.id, n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, fiber: f.fiber || 0, cat: f.cat, unit: (A.u === 'ml' || A.u === 'cup') ? 'ml' : 'g', portion: 100, grams: Math.round(grams()) };
       if(f._custom) item._custom = true;
     }
     item.total = calcFoodMacros(item, item.grams); item._autoGen = false;
@@ -26188,7 +26231,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     if(!(k > 0 && k < 950)) { notify('Scrivi le calorie per 100 g (dall’etichetta)'); return; }
     var food = { id: 'custom_' + Date.now(), n: n, cho: c, pro: p, fat: f, kcal: k, fiber: 0, unit: 'g', portion: 100, cat: 'I miei alimenti', _custom: true };
     try { var cs = JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]'); cs.push(food); localStorage.setItem('tatanka_custom_foods', JSON.stringify(cs)); } catch(e) {}
-    A.food = food; A.isRec = false; A.qty = 100; drawDetail();
+    A.food = food; A.isRec = false; A.qty = 100; A.u = 'g'; drawDetail();
   };
   window.tkAddFood = function(dk, mk, preset, opts){
     var di = dk ? DAYS.indexOf(dk) : (typeof APP.currentWeekDay === 'number' && currentTab === 'settimana' ? APP.currentWeekDay : todayIdx());
@@ -26199,6 +26242,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       A.food = preset; A.isRec = rec;
       A.qty = rec ? ((preset.grams > 10) ? Math.round(preset.grams / 10) / 10 : 1) : (preset._grams || (preset.portion && preset.portion !== 100 ? preset.portion : 100));
       if(rec && !preset._recipeDbSec && preset._recipeDbSec !== undefined) {}
+      A.u = (!rec && window.tkIsLiquid && tkIsLiquid(preset)) ? 'ml' : 'g';
       sheet(''); drawDetail();
     } else { sheet(''); drawSearch(); }
   };
@@ -29367,6 +29411,376 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     // se il salvataggio si è fermato (un dato da correggere) il modulo è ancora aperto: la scelta resta lì
     if(inp && document.getElementById('tf-pasti') === inp) { inp.value = nw.join(','); return r; }
     if(nw && apply(nw)) { notify('Pasti aggiornati in tutti i giorni'); rerender(); }
+    return r;
+  };
+})();
+</script>
+
+<!-- v4.3 · Quantità facili (pezzi, ml) e ciclo mestruale -->
+<style>
+#tkc-io .tk-fr label.tk-sw { flex: 0 0 51px; }
+.tkc-card { margin: 0 16px; background: var(--ios-card, #fff); border-radius: 16px; padding: 14px 16px; }
+.tkc-top { display: flex; align-items: center; gap: 10px; }
+.tkc-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.tkc-top b { font-size: 17px; color: var(--ios-label, #1c1c1e); }
+.tkc-top small { display: block; font-size: 13px; color: var(--ios-label2, #6e6e73); margin-top: 2px; font-weight: 400; }
+.tkc-bar { position: relative; display: flex; gap: 2px; height: 6px; margin: 12px 0 4px; }
+.tkc-bar i { display: block; height: 100%; border-radius: 3px; opacity: .35; }
+.tkc-bar em { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ios-card, #fff); border: 3px solid var(--ios-label, #1c1c1e); box-sizing: border-box; }
+.tkc-leg { display: flex; justify-content: space-between; font-size: 11px; color: var(--ios-label2, #6e6e73); }
+.tkc-txt { font-size: 15px; line-height: 1.45; color: var(--ios-label, #1c1c1e); margin-top: 10px; }
+.tkc-more { display: none; margin-top: 10px; }
+.tkc-more.on { display: block; }
+.tkc-more h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .3px; color: var(--ios-label2, #6e6e73); margin: 12px 0 4px; }
+.tkc-more ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--ios-label, #1c1c1e); }
+.tkc-more p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ios-label, #1c1c1e); }
+.tkc-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tkc-btns button { flex: 1; min-width: 130px; border: none; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); }
+.tkc-btns button.pri { background: var(--ios-accent, #d32f2f); color: #fff; }
+.tkc-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(175,82,222,.10); font-size: 14px; line-height: 1.45; color: var(--ios-label, #1c1c1e); }
+</style>
+<script>
+(function(){
+  'use strict';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function nm(f){ return String((f && (f.n || f.name)) || '').toLowerCase().replace(/^[^a-zà-ÿ]+/, ''); }
+  function isRec(f){ return !!(f && (f._isRecipe || f._isRecipeResult || f.unit === 'porzione' || f.cat === 'Ricette')); }
+
+  // ═════════════ Quantità: pezzi per frutta, uova & co., ml per i liquidi ═════════════
+  // [nome all'inizio, grammi di un pezzo, singolare, plurale]
+  var PZ = [
+    [/^fic(o|hi) d.india/, 100, 'fico d’India', 'fichi d’India'],
+    [/^(mela|mele)\b/, 180, 'mela', 'mele'],
+    [/^(pera|pere)\b/, 170, 'pera', 'pere'],
+    [/^banan[ae]\b/, 120, 'banana', 'banane'],
+    [/^aranc(ia|e)\b/, 200, 'arancia', 'arance'],
+    [/^(mandarin[oi]|clementin[ae]|mandaranc[io])\b/, 80, 'mandarino', 'mandarini'],
+    [/^kiwi\b/, 80, 'kiwi', 'kiwi'],
+    [/^(pesch?[ae] noc[ei]|nettarin[ae])\b/, 150, 'pesca noce', 'pesche noci'],
+    [/^pesc(a|he)\b/, 150, 'pesca', 'pesche'],
+    [/^albicocc(a|he)\b/, 40, 'albicocca', 'albicocche'],
+    [/^(prugn[ae]|susin[ae])\b/, 40, 'prugna', 'prugne'],
+    [/^fic(o|hi)\b/, 50, 'fico', 'fichi'],
+    [/^cach[iì]\b/, 200, 'caco', 'cachi'],
+    [/^pompelm[oi]\b/, 300, 'pompelmo', 'pompelmi'],
+    [/^mang(o|hi)\b/, 300, 'mango', 'manghi'],
+    [/^avocado\b/, 150, 'avocado', 'avocado'],
+    [/^melogran[oi]\b/, 250, 'melograno', 'melograni'],
+    [/^uov[ao] di quaglia/, 10, 'uovo di quaglia', 'uova di quaglia'],
+    [/^uov[oa]\b/, 55, 'uovo', 'uova'],
+    [/^album[ei]\b/, 33, 'albume', 'albumi'],
+    [/^tuorl[oi]\b/, 18, 'tuorlo', 'tuorli'],
+    [/^fett[ae] biscottat[ae]/, 8, 'fetta biscottata', 'fette biscottate'],
+    [/^gallett[ae]\b/, 8, 'galletta', 'gallette'],
+    [/^cracker/, 25, 'pacchetto', 'pacchetti'],
+    [/^yogurt greco/, 170, 'vasetto', 'vasetti'],
+    [/^yogurt\b/, 125, 'vasetto', 'vasetti'],
+    [/^mozzarell[ae]\b/, 125, 'mozzarella', 'mozzarelle'],
+    [/^(rosett[ae]|panin[oi]|michett[ae])\b/, 60, 'panino', 'panini'],
+    [/^pane\b/, 30, 'fetta', 'fette'],
+    [/^(cornett[oi]|brioche|croissant)\b/, 55, 'cornetto', 'cornetti'],
+    [/^biscott[oi]\b/, 10, 'biscotto', 'biscotti'],
+    [/^olio\b/, 10, 'cucchiaio', 'cucchiai'],
+    [/^(burro d.?|crema d.) ?(arachid|mandorl|nocciol|anacard)/, 15, 'cucchiaio', 'cucchiai'],
+    [/^miele\b/, 7, 'cucchiaino', 'cucchiaini'],
+    [/^zucchero\b/, 5, 'cucchiaino', 'cucchiaini']
+  ];
+  var NO_PZ = /essicc|disidrat|succo|spremut|sciropp|in scatola|frullat|pur[eè]|purea|cott[ae]\b|compost|confettur|marmellat|polvere|liofilizz|candit|surgel|centrifug|estratt|torta|crostat|gelato|\bcon\b|frittat|strapazz|liquid|pastorizz|da bere|carasau|grattugiat|pangrattato|ripien/;
+  var LIQ = /^(latte|succo|spremut|acqua|t[eè](?:\s|$)|tisan|infus|camomill|caff[eè]|cappuccin|brodo|kefir|bevanda|bibita|frullato|centrifugat|estratto|birra|vino|aranciata|cola\b|yogurt da bere|latticello|karkad|cioccolata calda)/;
+  var NO_LIQ = /polvere|condensat|liofilizz|crema di latte|in grani|macinat/;
+
+  function isLiquid(f){
+    if(!f || isRec(f)) return false;
+    var n = nm(f);
+    if(NO_LIQ.test(n)) return false;
+    return f.unit === 'ml' || f._unit === 'ml' || LIQ.test(n);
+  }
+  function pieceOf(f){
+    if(!f || isRec(f) || isLiquid(f)) return null;
+    var n = nm(f); if(NO_PZ.test(n)) return null;
+    for(var i = 0; i < PZ.length; i++) if(PZ[i][0].test(n)) return { g: PZ[i][1], one: PZ[i][2], many: PZ[i][3] };
+    return null;
+  }
+  function cntTxt(c){ var w = Math.floor(c), h = (c - w) >= 0.5; return (w ? String(w) : '') + (h ? '½' : '') || '½'; }
+  function pieceText(p, grams){
+    var c = Math.max(0.5, Math.round(grams / p.g * 2) / 2), nm2 = c > 1 ? p.many : p.one;
+    // se il numero di pezzi è solo approssimato, prima i grammi
+    if(Math.abs(grams - c * p.g) / Math.max(1, grams) > 0.15) return Math.round(grams) + ' g (circa ' + cntTxt(c) + ' ' + nm2 + ')';
+    return cntTxt(c) + ' ' + nm2 + ' (' + Math.round(grams) + ' g)';
+  }
+  function cupOf(f){ return /^caff[eè]/.test(nm(f)) ? { ml: 30, one: 'tazzina', many: 'tazzine' } : { ml: 200, one: 'bicchiere', many: 'bicchieri' }; }
+  function qtyText(f, grams){
+    var p = pieceOf(f); if(p) return pieceText(p, grams);
+    if(isLiquid(f)) return Math.round(grams) + ' ml';
+    return Math.round(grams) + ' g';
+  }
+  window.tkPieceOf = pieceOf; window.tkIsLiquid = isLiquid; window.tkQtyText = qtyText;
+
+  // Come si legge la quantità ovunque (Oggi, Piano, Modifica, lista)
+  var _qd = window.getFoodQtyDisplay, _ul = window.getFoodUnitLabel, _gs = window.getFoodGramsSub;
+  window.getFoodQtyDisplay = function(f){ if(!f || isRec(f)) return _qd(f); return qtyText(f, f.grams || 100); };
+  window.getFoodUnitLabel = function(f){ if(!f || isRec(f)) return _ul(f); return qtyText(f, f.grams || 100); };
+  window.getFoodGramsSub = function(f){ if(!f || isRec(f)) return _gs(f); return ''; };
+
+  // Modifica un pasto: + e − vanno a mezzo pezzo, o a 50 ml per i liquidi
+  window.tkEdQty = function(dk, mk, i, dir){
+    var f = (((APP.weekPlan || {})[dk] || {})[mk] || [])[i]; if(!f) return;
+    var g0 = f.grams || 0, g, p = pieceOf(f);
+    if(p) { var half = p.g / 2; g = Math.max(half, (Math.round(g0 / half) + dir) * half); }
+    else if(isLiquid(f)) { var st = g0 >= 100 ? 50 : 10; g = Math.max(10, Math.round(g0 / st) * st + dir * st); }
+    else { var s2 = f._isRecipe ? 10 : (g0 >= 100 ? 10 : 5); g = Math.max(f._isRecipe ? 20 : 5, g0 + dir * s2); }
+    updateFoodGrams(dk, mk, i, g); window.tkEditMeal(dk, mk);
+  };
+
+  // Le unità che si possono scegliere per un alimento
+  function unitsFor(f){
+    var p = pieceOf(f);
+    if(p) return { def: 'pz', qty: 1, list: [['pz', p.many + ' (1 ' + p.one + ' = ' + p.g + ' g)'], ['g', 'grammi']] };
+    if(isLiquid(f)) { var c = cupOf(f); return { def: 'ml', qty: c.ml, list: [['ml', 'ml'], ['cup', c.many + ' (1 = ' + c.ml + ' ml)']] }; }
+    return { def: 'g', qty: f.portion || 100, list: [['g', 'grammi']] };
+  }
+  function gramsFrom(f, qty, unit){
+    if(unit === 'pz') { var p = pieceOf(f); return (p ? p.g : 100) * qty; }
+    if(unit === 'cup') return cupOf(f).ml * qty;
+    if(unit === 'portion') return (f.portion || 100) * qty;
+    return qty;
+  }
+  var ORIG = {};
+  function setupUnits(selId, qtyId, f){
+    var sel = document.getElementById(selId), q = document.getElementById(qtyId);
+    if(!sel || !q || !f) return false;
+    if(!ORIG[selId]) ORIG[selId] = sel.innerHTML;
+    if(isRec(f)) { if(sel.innerHTML !== ORIG[selId]) { sel.innerHTML = ORIG[selId]; sel.value = 'portion'; sel.onchange = null; } return false; }
+    var u = unitsFor(f);
+    sel.innerHTML = u.list.map(function(o){ return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('');
+    sel.value = u.def; q.value = u.qty;
+    q.step = u.def === 'pz' ? '0.5' : (u.def === 'ml' ? '10' : '5');
+    sel.onchange = function(){
+      var g = gramsFrom(f, parseFloat(q.value) || 0, sel.getAttribute('data-was') || u.def);
+      var nu = sel.value;
+      q.value = nu === 'pz' ? Math.max(0.5, Math.round(g / pieceOf(f).g * 2) / 2) : nu === 'cup' ? Math.max(0.5, Math.round(g / cupOf(f).ml * 2) / 2) : Math.round(g);
+      q.step = (nu === 'pz' || nu === 'cup') ? '0.5' : (nu === 'ml' ? '10' : '5');
+      sel.setAttribute('data-was', nu);
+      q.dispatchEvent(new Event('input'));
+    };
+    sel.setAttribute('data-was', u.def);
+    return true;
+  }
+
+  // Cerca alimento (dal pasto)
+  var _sf = window.selectFood;
+  window.selectFood = function(idx){
+    var r = _sf.apply(this, arguments);
+    var f = APP.selectedFood;
+    if(f) { setupUnits('food-unit', 'food-qty', f); window.updateFoodQty(); }
+    return r;
+  };
+  window.updateFoodQty = function(){
+    var f = APP.selectedFood; if(!f) return;
+    var qty = parseFloat((document.getElementById('food-qty') || {}).value) || 0;
+    var unit = (document.getElementById('food-unit') || {}).value || 'g';
+    var grams = Math.round(gramsFrom(f, qty, unit)) || 0;
+    var m = calcFoodMacros(f, grams);
+    var box = document.getElementById('food-macros-preview');
+    if(box) box.innerHTML = (unit !== 'g' && unit !== 'ml' ? '<span class="macro-pill">= ' + esc(qtyText(f, grams)) + '</span>' : '')
+      + '<span class="macro-pill"><span class="macro-dot dot-kcal"></span>' + m.kcal + ' kcal</span>'
+      + '<span class="macro-pill"><span class="macro-dot dot-pro"></span>Proteine ' + m.pro + ' g</span>'
+      + '<span class="macro-pill"><span class="macro-dot dot-cho"></span>Carboidrati ' + m.cho + ' g</span>'
+      + '<span class="macro-pill"><span class="macro-dot dot-fat"></span>Grassi ' + m.fat + ' g</span>';
+    f._grams = grams; f._total = m; f._unit = isLiquid(f) ? 'ml' : 'g'; f._qty = grams;
+  };
+
+  // Database → scheda alimento
+  var _rdd = window.renderDatabaseFoodDetail;
+  if(typeof _rdd === 'function') window.renderDatabaseFoodDetail = function(listIdx){
+    var r = _rdd.apply(this, arguments);
+    var f = window._dbDetailFood;
+    if(f && setupUnits('db-det-unit', 'db-det-qty', f)) window.updateDatabaseFoodDetail(f);
+    return r;
+  };
+  window.updateDatabaseFoodDetail = function(food){
+    var f = food || window._dbDetailFood; if(!f) return;
+    var q = document.getElementById('db-det-qty'), u = document.getElementById('db-det-unit'); if(!q) return;
+    var grams = Math.round(gramsFrom(f, parseFloat(q.value) || 0, u ? u.value : 'g')) || 0;
+    var m = calcFoodMacros(f, grams), s = function(id){ return document.getElementById(id); };
+    if(s('db-det-kcal')) s('db-det-kcal').textContent = m.kcal;
+    if(s('db-det-pro')) s('db-det-pro').textContent = m.pro;
+    if(s('db-det-cho')) s('db-det-cho').textContent = m.cho;
+    if(s('db-det-fat')) s('db-det-fat').textContent = m.fat;
+    if(s('db-det-lbl')) s('db-det-lbl').textContent = qtyText(f, grams);
+    f._grams = grams; f._total = m; f._unit = isLiquid(f) ? 'ml' : 'g'; f._qty = grams;
+  };
+  var _afd = window.addFoodFromDatabasePage;
+  if(typeof _afd === 'function') window.addFoodFromDatabasePage = function(listIdx){
+    var f = (window._dbCatFoods || [])[listIdx] || window._dbDetailFood;
+    var q = document.getElementById('db-det-qty'), u = document.getElementById('db-det-unit');
+    if(f && q && u && (u.value === 'pz' || u.value === 'cup')) {
+      // la vecchia funzione conosce solo grammi e ml: le passo i grammi
+      var g = Math.round(gramsFrom(f, parseFloat(q.value) || 0, u.value));
+      u.insertAdjacentHTML('beforeend', '<option value="g">g</option>');
+      q.value = g; u.value = 'g';
+    }
+    return _afd.apply(this, arguments);
+  };
+
+  // ═════════════ Ciclo mestruale ═════════════
+  var PH = {
+    mes: { c: '#d32f2f', t: 'Mestruazioni',
+      cosa: 'Con il sangue perdi ferro: puoi sentirti più stanca. Crampi e un po’ di gonfiore sono normali.',
+      mangia: ['Ferro: carne rossa magra, legumi, uova, spinaci, frutta secca', 'Abbina la vitamina C (agrumi, kiwi, peperoni): il ferro si assorbe meglio', 'Pesce azzurro, salmone, noci, semi di lino: aiutano contro i crampi', 'Bevi uno o due bicchieri d’acqua in più', 'Meglio pochi caffè e poco alcol: peggiorano crampi e stanchezza'],
+      peso: 'Il peso può essere più alto di 0,5–2 kg per l’acqua trattenuta. Non è grasso: non cambiare il piano.',
+      all: 'Se hai crampi o poca energia va bene allenarti più leggera, o camminare. Se stai bene, allenati come sempre.' },
+    fol: { c: '#30b85a', t: 'Dopo il ciclo',
+      cosa: 'L’energia sale e il corpo usa bene i carboidrati. Sono i giorni migliori per spingere in allenamento.',
+      mangia: ['Carboidrati intorno all’allenamento (prima e dopo): li usi bene', 'Proteine a ogni pasto, per costruire muscolo', 'Continua con verdura e frutta di stagione'],
+      peso: 'In questi giorni il peso è il più affidabile: è il momento giusto per pesarti e per il controllo.',
+      all: 'Buon momento per gli allenamenti più duri e per provare a salire con i carichi.' },
+    ovu: { c: '#ff9f0a', t: 'Ovulazione',
+      cosa: 'L’energia è al massimo. Qualcuna sente un leggero gonfiore o un piccolo dolore al basso ventre.',
+      mangia: ['Fibre: verdura, frutta, legumi, cereali integrali', 'Zinco: carne, pesce, uova, semi di zucca', 'Bevi con regolarità durante il giorno'],
+      peso: 'Il peso può muoversi di poco per qualche giorno: guarda la media della settimana.',
+      all: 'Allenati pure forte, ma scalda bene muscoli e articolazioni prima di iniziare.' },
+    lut: { c: '#af52de', t: 'Prima del ciclo',
+      cosa: 'Il corpo consuma un po’ di più (circa 100–200 kcal al giorno). Fame e voglia di dolce aumentano, e si trattiene più acqua.',
+      mangia: ['Se hai più fame, aggiungi uno spuntino di circa 150 kcal: per esempio uno yogurt greco con un quadratino di cioccolato fondente, o una banana. Va bene così', 'Magnesio: cioccolato fondente (almeno 70%), frutta secca, legumi, verdura a foglia verde', 'Meno sale e meno cibi confezionati: meno gonfiore', 'Pasti regolari, senza saltarli: la fame resta più tranquilla'],
+      peso: 'Il peso può salire di 0,5–2 kg: è acqua, non grasso. Non tagliare le calorie per questo.',
+      all: 'Puoi sentirti più stanca o più calda del solito: va bene ridurre un po’ l’intensità.' }
+  };
+  function today0(){ var d = new Date(); d.setHours(12, 0, 0, 0); return d; }
+  function iso(d){ var m = d.getMonth() + 1, g = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (g < 10 ? '0' : '') + g; }
+  function cycleNow(){
+    var p = APP.profile; if(!p || p.sesso !== 'F') return null;
+    var c = p.ciclo;
+    if(!c) return { ask: true };
+    if(!c.on || !c.start) return { off: true };
+    var len = Math.min(45, Math.max(21, +c.len || 28)), dur = Math.min(10, Math.max(2, +c.dur || 5));
+    var diff = Math.floor((today0() - new Date(c.start + 'T12:00:00')) / 864e5);
+    if(isNaN(diff) || diff < 0) return { off: true };
+    var day = diff % len + 1, ovu = len - 14, ph;
+    if(day <= dur) ph = 'mes'; else if(day < ovu - 1) ph = 'fol'; else if(day <= ovu + 1) ph = 'ovu'; else ph = 'lut';
+    return { day: day, len: len, dur: dur, ovu: ovu, ph: ph, next: len - day + 1, guess: diff >= len };
+  }
+  window.tkCycleNow = cycleNow;
+
+  function bar(c){
+    var seg = [['mes', c.dur], ['fol', Math.max(0, c.ovu - 2 - c.dur)], ['ovu', 3], ['lut', c.len - c.ovu - 1]];
+    return '<div class="tkc-bar">' + seg.map(function(s){ return '<i style="flex:' + s[1] + ';background:' + PH[s[0]].c + '"></i>'; }).join('')
+      + '<em style="left:' + ((c.day - 0.5) / c.len * 100).toFixed(1) + '%;border-color:' + PH[c.ph].c + '"></em></div>'
+      + '<div class="tkc-leg"><span>Ciclo</span><span>Ovulazione</span><span>Prossimo ciclo</span></div>';
+  }
+  function cardHtml(){
+    var c = cycleNow(); if(!c || c.off) return '';
+    var h = '<div class="tkp-h2 tko-h2 tkc-h" data-sec="Il tuo ciclo"><span>Il tuo ciclo</span></div><div class="tkc-card" id="tkc-card">';
+    if(c.ask) {
+      return h + '<div class="tkc-txt" style="margin-top:0">Nei giorni del ciclo fame, peso ed energia cambiano. Se mi dici quando è iniziato l’ultimo, ti dico ogni giorno cosa cambia e cosa mangiare.</div>'
+        + '<div class="tkc-btns"><button onclick="tkCycleNo()">No, grazie</button><button class="pri" onclick="tkCycleSheet()">Imposta</button></div></div>';
+    }
+    var P = PH[c.ph];
+    h += '<div class="tkc-top"><span class="tkc-dot" style="background:' + P.c + '"></span><div><b>Giorno ' + c.day + ' · ' + P.t + '</b><small>'
+      + (c.ph === 'mes' ? 'Fine delle mestruazioni tra circa ' + (c.dur - c.day + 1) + (c.dur - c.day + 1 === 1 ? ' giorno' : ' giorni') : 'Prossimo ciclo tra circa ' + c.next + (c.next === 1 ? ' giorno' : ' giorni'))
+      + '</small></div></div>' + bar(c)
+      + '<div class="tkc-txt">' + esc(P.cosa) + '</div>'
+      + '<div class="tkc-more" id="tkc-more"><h4>Cosa mangiare</h4><ul>' + P.mangia.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      + '<h4>Il peso</h4><p>' + esc(P.peso) + '</p><h4>L’allenamento</h4><p>' + esc(P.all) + '</p></div>'
+      + (c.guess ? '<div class="tkc-note">Il giorno è una stima. Quando inizia il ciclo tocca «È iniziato oggi»: così resta preciso.</div>' : '')
+      + '<div class="tkc-btns"><button onclick="tkCycleMore(this)">Cosa mangiare</button><button onclick="tkCycleToday()">È iniziato oggi</button></div></div>';
+    return h;
+  }
+  window.tkCycleMore = function(b){ var m = document.getElementById('tkc-more'); if(!m) return; var on = m.classList.toggle('on'); b.textContent = on ? 'Chiudi' : 'Cosa mangiare'; };
+  window.tkCycleNo = function(){ APP.profile.ciclo = { on: false }; saveState(); notify('Va bene. Puoi attivarlo quando vuoi da Io → I tuoi dati'); rr(); };
+  window.tkCycleToday = function(){
+    var c = APP.profile.ciclo || {}; c.on = true; c.start = iso(today0()); APP.profile.ciclo = c; saveState(); notify('Segnato: il ciclo è iniziato oggi'); rr();
+  };
+  function rr(){ try { if(currentTab === 'dashboard') renderDashboard(); } catch(e) {} }
+
+  function formRows(c, pre){
+    c = c || {};
+    return '<div class="tk-fr"><label for="' + pre + '-start">Inizio dell’ultimo ciclo</label><input id="' + pre + '-start" type="date" max="' + iso(today0()) + '" value="' + esc(c.start || '') + '"></div>'
+      + '<div class="tk-fr"><label for="' + pre + '-len">Ogni quanti giorni arriva</label><input id="' + pre + '-len" type="number" inputmode="numeric" min="21" max="45" value="' + esc(c.len || 28) + '"></div>'
+      + '<div class="tk-fr"><label for="' + pre + '-dur">Quanti giorni dura</label><input id="' + pre + '-dur" type="number" inputmode="numeric" min="2" max="10" value="' + esc(c.dur || 5) + '"></div>';
+  }
+  function readRows(pre, on){
+    var v = function(id){ var e = document.getElementById(pre + '-' + id); return e ? e.value : ''; };
+    var start = v('start'), len = parseInt(v('len'), 10), dur = parseInt(v('dur'), 10);
+    if(on && !start) return { err: 'Scrivi quando è iniziato l’ultimo ciclo' };
+    if(start && start > iso(today0())) return { err: 'La data del ciclo non può essere nel futuro' };
+    return { on: !!on, start: start || '', len: (len >= 21 && len <= 45) ? len : 28, dur: (dur >= 2 && dur <= 10) ? dur : 5 };
+  }
+  window.tkCycleSheet = function(){
+    var o = document.getElementById('tk-sheet'); if(o) o.remove();
+    var bg = document.createElement('div'); bg.className = 'tk-sheet-bg'; bg.id = 'tk-sheet';
+    bg.innerHTML = '<div class="tk-sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="hd"><b>Il tuo ciclo</b><button onclick="document.getElementById(\'tk-sheet\').remove()">Chiudi</button></div>'
+      + '<div class="tk-form">' + formRows(APP.profile.ciclo, 'tcs') + '</div>'
+      + '<div class="ios-foot">Se non lo sai con precisione va bene una data vicina. Se non sai quanto dura, lascia 28 e 5.</div>'
+      + '<div class="tk-acts"><button class="pri" onclick="tkCycleSave()">Salva</button></div></div>';
+    bg.addEventListener('click', function(e){ if(e.target === bg) bg.remove(); });
+    document.body.appendChild(bg);
+  };
+  window.tkCycleSave = function(){
+    var r = readRows('tcs', true); if(r.err) { notify(r.err); return; }
+    APP.profile.ciclo = r; saveState();
+    var o = document.getElementById('tk-sheet'); if(o) o.remove();
+    notify('Fatto: ora Oggi ti dice in che fase sei'); rr();
+  };
+
+  // Oggi: la scheda del ciclo dopo «Da fare oggi»
+  var _rd = window.renderDashboard;
+  window.renderDashboard = function(){
+    var r = _rd.apply(this, arguments);
+    try {
+      var el = document.getElementById('dashboard-content');
+      if(!el || !el.classList.contains('ios-today') || el.querySelector('#tkc-card')) return r;
+      var h = cardHtml(); if(!h) return r;
+      var kids = Array.prototype.slice.call(el.children), at = null;
+      for(var i = 0; i < kids.length; i++) if(/^\s*Da fare oggi/.test(kids[i].textContent || '')) { at = kids[i]; break; }
+      if(!at) at = el.querySelector('.ios-hdr');
+      if(at) at.insertAdjacentHTML('afterend', h); else el.insertAdjacentHTML('afterbegin', h);
+    } catch(e) {}
+    return r;
+  };
+
+  // Io → I tuoi dati: sezione «Ciclo» (solo per le donne)
+  var _od = window.tkOpenDati;
+  if(typeof _od === 'function') window.tkOpenDati = function(){
+    var r = _od.apply(this, arguments);
+    var p = APP.profile, el = document.getElementById('profilo-view-content'); if(!p || !el) return r;
+    var forms = el.querySelectorAll('.tk-form'), last = forms[forms.length - 1]; if(!last) return r;
+    var foot = last.nextElementSibling && last.nextElementSibling.classList.contains('ios-foot') ? last.nextElementSibling : last;
+    var c = p.ciclo || {}, show = (p.sesso || 'M') === 'F';
+    foot.insertAdjacentHTML('afterend', '<div id="tkc-io" style="display:' + (show ? 'block' : 'none') + '"><div class="ios-sec">Ciclo mestruale</div><div class="tk-form">'
+      + '<div class="tk-fr"><label for="tci-on">Tieni conto del ciclo</label><label class="tk-sw"><input type="checkbox" id="tci-on"' + (c.on ? ' checked' : '') + '><span></span></label></div>'
+      + formRows(c, 'tci') + '</div><div class="ios-foot">Oggi ti dice in che fase sei, cosa cambia e cosa mangiare. Con la pillola senza pause, in gravidanza o in menopausa lascialo spento.</div></div>');
+    return r;
+  };
+  var _fs = window.tkFormSeg;
+  if(typeof _fs === 'function') window.tkFormSeg = function(b){
+    var r = _fs.apply(this, arguments);
+    var w = b.parentNode, box = document.getElementById('tkc-io');
+    if(box && w && w.getAttribute('data-n') === 'sesso') box.style.display = b.getAttribute('data-v') === 'F' ? 'block' : 'none';
+    return r;
+  };
+  var _sd = window.tkSaveDati;
+  if(typeof _sd === 'function') window.tkSaveDati = function(){
+    var on = document.getElementById('tci-on'), box = document.getElementById('tkc-io');
+    if(on && box && box.style.display !== 'none' && APP.profile) {
+      var rr2 = readRows('tci', on.checked);
+      if(rr2.err) { notify(rr2.err); return; }
+      APP.profile.ciclo = rr2;
+    }
+    return _sd.apply(this, arguments);
+  };
+
+  // Controllo: se il peso è alto nei giorni del ciclo, lo dico
+  var _sc = window.saveControllo;
+  if(typeof _sc === 'function') window.saveControllo = function(){
+    var r = _sc.apply(this, arguments);
+    try {
+      var c = cycleNow();
+      if(c && (c.ph === 'lut' || c.ph === 'mes')) setTimeout(function(){
+        var box = document.getElementById('risultato-controllo-content');
+        if(box && !box.querySelector('.tkc-note')) box.insertAdjacentHTML('beforeend', '<div class="tkc-note"><b>Sei nei giorni ' + (c.ph === 'mes' ? 'del ciclo' : 'prima del ciclo') + '.</b> Il peso di oggi può essere più alto di 0,5–2 kg per l’acqua trattenuta. Per un confronto giusto rifai il controllo qualche giorno dopo la fine delle mestruazioni.</div>');
+      }, 60);
+    } catch(e) {}
     return r;
   };
 })();
