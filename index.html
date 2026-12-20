@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.4 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.5 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -25173,6 +25173,23 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tk-acts { display: flex; gap: 8px; padding: 10px 16px 0; }
 .tk-acts button { flex: 1; border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: var(--ios-card, #fff); color: var(--ios-accent, #d32f2f); }
 .tk-acts button.pri { background: var(--ios-accent, #d32f2f); color: #fff; }
+/* v4.5 · Modifica un pasto, più compatta */
+.tk-edw .hd { align-items: flex-start; padding: 4px 16px 10px; }
+.tk-edw .hd b { font-size: 20px; line-height: 1.2; }
+.tk-edw .hd b small { display: block; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--ios-label2, #6e6e73); margin-top: 2px; }
+.tk-edw .hd button { padding: 2px 0 0; }
+.tk-edw .ios-list { margin: 0 16px; background: var(--ios-card, #fff); border-radius: 14px; overflow: hidden; }
+.tk-edw .tk-ed { gap: 8px; padding: 8px 10px 8px 14px; }
+.tk-edw .tk-ed .nm { font-size: 15px; line-height: 1.25; }
+.tk-edw .tk-ed .nm small { font-size: 12px; margin-top: 1px; }
+.tk-edw .tk-step { border-radius: 8px; flex: none; }
+.tk-edw .tk-step button { width: 30px; height: 30px; font-size: 18px; padding: 0; }
+.tk-edw .tk-step span { min-width: 54px; max-width: 96px; font-size: 13px; line-height: 1.2; padding: 2px 0; }
+.tk-edw .tk-del { width: 26px; height: 26px; font-size: 16px; line-height: 1; padding: 0; background: rgba(118,118,128,.12); color: var(--ios-label2, #6e6e73); }
+.tk-edw .tk-acts { padding: 10px 16px 0; }
+.tk-edw .tk-acts button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 8px; font-size: 15px; }
+.tk-edw .ios-foot { padding: 8px 20px 0; font-size: 12px; text-align: center; }
+.tk-edoff { display: block; margin: 14px auto 0; background: none; border: none; color: #ff3b30; font-size: 15px; font-weight: 500; cursor: pointer; font-family: var(--font-body); padding: 6px 12px; width: auto !important; }
 @media (max-width:374px){ #week-macro-banner [style*="repeat(4,minmax(0,1fr))"]{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
 .tk-mini { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 12px 52px; }
 .tk-mini button { border: none; border-radius: 99px; padding: 7px 14px; font-size: 14px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); display: inline-flex; align-items: center; gap: 6px; }
@@ -25324,7 +25341,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   function drawEdit(dk, mk){
     var foods = ((APP.weekPlan || {})[dk] || {})[mk] || [];
     var s = sumFoods(foods);
-    var h = '<div class="grab"></div><div class="hd"><b>' + esc(mealName(mk)) + ' · ' + fmt(s.kcal) + ' kcal</b><button onclick="tkCloseSheet()">Fatto</button></div>'
+    // v4.5 · Modifica più compatta: alimenti, poi Aggiungi e Cambia pasto, in fondo «Non faccio questo pasto»
+    var h = '<div class="tk-edw"><div class="grab"></div><div class="hd"><b>' + esc(mealName(mk)) + '<small>' + fmt(s.kcal) + ' kcal' + (foods.length ? ' · ' + foods.length + (foods.length === 1 ? ' alimento' : ' alimenti') : '') + '</small></b><button onclick="tkCloseSheet()">Fatto</button></div>'
       + '<div class="ios-list">';
     if(!foods.length) h += '<div class="tk-ed"><div class="nm" style="color:var(--ios-label2)">Nessun alimento in questo pasto</div></div>';
     foods.forEach(function(f, i){
@@ -25333,11 +25351,19 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         + '<div class="tk-step"><button aria-label="Meno" onclick="tkEdQty(\'' + dk + '\',\'' + mk + '\',' + i + ',-1)">−</button><span>' + esc(getFoodQtyDisplay(f)) + '</span><button aria-label="Più" onclick="tkEdQty(\'' + dk + '\',\'' + mk + '\',' + i + ',1)">+</button></div>'
         + '<button class="tk-del" aria-label="Togli" onclick="tkEdDel(\'' + dk + '\',\'' + mk + '\',' + i + ')">×</button></div>';
     });
-    h += '</div><div class="ios-foot">Le quantità che cambi tu restano come le scegli. L’app sistema le altre per tenere la giornata in linea con il tuo obiettivo.</div>'
-      + '<div class="tk-acts"><button onclick="tkEdAdd(\'' + dk + '\',\'' + mk + '\')">+ Aggiungi alimento</button><button onclick="tkEdSwap(\'' + dk + '\',\'' + mk + '\')">' + IC.swap + ' Cambia pasto</button></div>';
+    h += '</div><div class="tk-acts"><button onclick="tkEdAdd(\'' + dk + '\',\'' + mk + '\')">+ Aggiungi</button><button onclick="tkEdSwap(\'' + dk + '\',\'' + mk + '\')">' + IC.swap + ' Cambia pasto</button></div>'
+      + '<div class="ios-foot">Le quantità che cambi restano così: l’app sistema il resto della giornata.</div>';
+    var canOff = false; try { canOff = typeof tkPastiList === 'function' && tkPastiList(APP.profile).indexOf(mk) >= 0; } catch(e) {}
+    if(canOff) h += '<button class="tk-edoff" onclick="tkEdOff(\'' + mk + '\')">Non faccio questo pasto</button>';
+    h += '</div>';
     var el = document.querySelector('#tk-sheet .tk-sheet');
     if(el) el.innerHTML = h; else sheet(h);
   }
+  window.tkEdOff = function(mk){
+    if(typeof tkPastoOff !== 'function') return;
+    tkPastoOff(mk);
+    try { if(tkPastiList(APP.profile).indexOf(mk) < 0) closeSheet(); } catch(e) {}
+  };
   window.tkEditMeal = function(dk, mk){ drawEdit(dk, mk); };
   window.tkEdQty = function(dk, mk, i, dir){
     var f = (((APP.weekPlan || {})[dk] || {})[mk] || [])[i]; if(!f) return;
@@ -25767,7 +25793,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     oggi: { t:'Oggi', d:'Cosa fare oggi e come segnare i pasti', s:[
       { tab:'dashboard', el:function(){ return q('#tko-todo'); }, h:'Da fare oggi', p:'Ogni giorno tre cose: pesati al mattino, segna i pasti quando li mangi e bevi l’acqua. Si spuntano da sole.' },
       { tab:'dashboard', el:function(){ return q('#tk-day'); }, h:'Il tuo giorno', p:'L’anello mostra le calorie che hai mangiato. Le tre barre: proteine, carboidrati e grassi. Si riempiono quando segni un pasto come mangiato.' },
-      { tab:'dashboard', el:function(){ return q('#tk-now'); }, h:'Il pasto di adesso', p:'Cosa mangiare adesso, con le quantità. Quando hai finito tocca “Mangiato”. “Cambia” ti dà un’alternativa simile, “Modifica” serve per togliere, aggiungere o cambiare le quantità.' },
+      { tab:'dashboard', el:function(){ return q('#tk-now'); }, h:'Il pasto di adesso', p:'Cosa mangiare adesso, con le quantità. Quando hai finito tocca “Mangiato”. “Modifica” serve per cambiare le quantità, aggiungere un alimento, avere un pasto diverso o togliere il pasto.' },
       { tab:'dashboard', el:function(){ return q('#tk-meals .ios-card:last-of-type') || q('#tk-meals'); }, h:'Tutti i pasti di oggi', p:'Qui vedi cosa c’è in ogni pasto. Toccane uno per avere gli stessi tasti. Il cerchio a sinistra lo segna come mangiato.' },
       { tab:'dashboard', el:function(){ return q('#dashboard-content .ios-tiles'); }, h:'Strumenti', p:'Il digiuno, se lo fai, e la guida dell’app.' }
     ]},
@@ -25872,7 +25898,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     el.innerHTML = '<div class="ios-wrap"><div class="gd-hero"><b>Ti mostro l’app dal vivo</b>Scegli un argomento: la guida apre la schermata vera e ti indica cosa toccare. Con la voce attiva va avanti da sola, come un video.</div>'
       + '<div class="ios-sec">Argomenti</div><div class="ios-list">' + rows + '</div>'
       + '<div class="ios-sec">Consigli</div><div class="ios-list noicon">'
-      + ['Pesati al mattino, appena sveglio, prima di mangiare.','Segna “Mangiato” dopo ogni pasto: vedi subito a che punto sei.','Se un pasto non ti va, usa “Cambia”: il resto della giornata si sistema da solo.','Ogni tanto salva una copia dei dati da Io.'].map(function(t){ return '<div class="ios-li" style="cursor:default"><span class="tt">' + t + '</span></div>'; }).join('')
+      + ['Pesati al mattino, appena sveglio, prima di mangiare.','Segna “Mangiato” dopo ogni pasto: vedi subito a che punto sei.','Se un pasto non ti va, tocca “Modifica” e poi “Cambia pasto”: il resto della giornata si sistema da solo.','Ogni tanto salva una copia dei dati da Io.'].map(function(t){ return '<div class="ios-li" style="cursor:default"><span class="tt">' + t + '</span></div>'; }).join('')
       + '</div><div style="height:20px"></div></div>';
   };
   // se la pagina Guida è già aperta, ridisegnala
@@ -28887,6 +28913,11 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tko-mrow .tkp-mt small i { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
 .tko-mhead .tkp-mt small i { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
 .tko-mrow.done .tkp-mt b { color: var(--ios-label2, #6e6e73); text-decoration: line-through; }
+/* v4.5 · pasto mangiato: niente barrato, un solo segno verde (il cerchio) e la parola «Mangiato» piccola */
+.tko-mrow.done .tkp-mt b, .tko-mrow.done .tko-nm b { text-decoration: none; color: var(--ios-label, #1c1c1e); font-weight: 600; }
+.tko-mrow.done .tkp-ic { opacity: .45; filter: grayscale(.6); }
+.tko-mrow.done .tko-ok { color: #248a3d; font-weight: 600; }
+.tko-mrow.done { padding-top: 9px; padding-bottom: 9px; }
 .tko-h2 { padding-top: 22px; }
 .tko-h2 small { font-size: 14px; font-weight: 500; color: var(--ios-label2, #6e6e73); text-transform: none; letter-spacing: 0; }
 .tko-h2 small a { font-weight: 600; }
@@ -29016,10 +29047,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   function btns(c, k, primary){
     var on = !!c.eaten[k];
+    // v4.5 · due tasti soli: Mangiato e Modifica (Cambia e «Non faccio questo pasto» stanno dentro Modifica)
     return '<div class="tko-b3">'
-      + (on ? '<button class="undo" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + CHECK + ' Mangiato</button>'
-            : '<button class="' + (primary ? 'pri' : '') + '" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + CHECK + ' Mangiato</button>')
-      + '<button onclick="event.stopPropagation();regenMealSection(\'' + c.dk + '\',\'' + k + '\')">' + SWAP + ' Cambia</button>'
+      + (on ? '<button onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">Non ancora mangiato</button>'
+            : '<button class="pri" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + CHECK + ' Mangiato</button>')
       + '<button onclick="event.stopPropagation();tkEditMeal(\'' + c.dk + '\',\'' + k + '\')">' + PEN + ' Modifica</button></div>';
   }
   function mealsHtml(c){
@@ -29029,8 +29060,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       var s = sum(c.meals[next]);
       h += '<div class="ios-card ios-pad tko-now" id="tk-now"><div class="tko-now-lbl">ADESSO</div>'
         + '<div class="tko-mhead"><span class="tkp-ic" style="background:' + mic(next)[1] + '">' + mic(next)[0] + '</span><span class="tkp-mt"><b>' + esc(mealName(next)) + '</b><small>' + quota(c, next, s.kcal) + '</small></span></div>'
-        + '<div style="margin-top:8px;">' + foodLines(c.meals[next]) + '</div>' + btns(c, next, true).replace('tko-b3', 'tko-b3 ios-btns')
-        + '<div class="tko-alt"><button onclick="regenMealSectionRicetta(\'' + c.dk + '\',\'' + next + '\')">Oppure prova una ricetta</button>' + (tkPastiList(c.p).indexOf(next) >= 0 ? '<span style="color:var(--ios-label3,#c7c7cc)"> · </span><button onclick="tkPastoOff(\'' + next + '\')">Non faccio questo pasto</button>' : '') + '</div></div>';
+        + '<div style="margin-top:8px;">' + foodLines(c.meals[next]) + '</div>' + btns(c, next, true).replace('tko-b3', 'tko-b3 ios-btns') + '</div>';
     } else if(c.keys.length) {
       h += '<div class="ios-card ios-pad" style="text-align:center;"><div style="font-size:17px;font-weight:600;">Hai segnato tutti i pasti di oggi</div><div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Ottimo lavoro. Domani trovi qui il nuovo giorno.</div></div>';
     }
@@ -29042,13 +29072,13 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         return '<div class="tko-mrow' + (on ? ' done' : '') + '" onclick="tkMealOpen(\'' + k + '\')">'
           + '<button class="ios-check' + (on ? ' on' : '') + '" aria-label="' + (on ? 'Segna come non mangiato' : 'Segna come mangiato') + '" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + (on ? CHECK.replace('currentColor', '#fff') : '') + '</button>'
           + '<span class="tkp-ic sm" style="background:' + mic(k)[1] + '">' + mic(k)[0] + '</span>'
-          + '<div class="tko-nm tkp-mt"><b>' + esc(mealName(k)) + '</b><small>' + quota(c, k, s.kcal) + '</small>' + (op ? '' : '<em>' + esc(names || 'Nessun alimento') + '</em>') + '</div>'
+          + '<div class="tko-nm tkp-mt"><b>' + esc(mealName(k)) + '</b><small>' + (on ? '<span class="tko-ok">Mangiato</span> · ' + fmt(s.kcal) + NB + 'kcal' : quota(c, k, s.kcal)) + '</small>' + (op || on ? '' : '<em>' + esc(names || 'Nessun alimento') + '</em>') + '</div>'
           + '<span class="ios-chev' + (op ? ' open' : '') + '">' + CHEV + '</span></div>'
-          + (op ? '<div class="tko-mopen">' + foodLines(arr) + btns(c, k, false) + (tkPastiList(c.p).indexOf(k) >= 0 ? '<div class="tko-alt"><button onclick="tkPastoOff(\'' + k + '\')">Non faccio questo pasto</button></div>' : '') + '</div>' : '');
+          + (op ? '<div class="tko-mopen">' + foodLines(arr) + btns(c, k, false) + '</div>' : '');
       }).join('') + '</div>';
     }
     if(TK_PASTI.some(function(x){ return tkPastiList(c.p).indexOf(x[0]) < 0; })) h += '<button class="tkp-add" onclick="tkPastoAddSheet()">+ Aggiungi un pasto</button>';
-    return h + '<div class="ios-note">Il cerchio a sinistra segna il pasto come mangiato. Tocca un pasto per vedere cosa c’è e per i tasti Cambia e Modifica.</div></div>';
+    return h + '<div class="ios-note">Il cerchio a sinistra segna il pasto come mangiato. Tocca un pasto per vedere cosa c’è; con «Modifica» lo cambi.</div></div>';
   }
   window.tkMealOpen = function(k){ _open[k] = !_open[k]; renderDashboard(); };
 
@@ -29437,6 +29467,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 .tkc-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .tkc-btns button { flex: 1; min-width: 130px; border: none; border-radius: 10px; padding: 10px; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.12); color: var(--ios-label, #1c1c1e); }
 .tkc-btns button.pri { background: var(--ios-accent, #d32f2f); color: #fff; }
+.tkc-undo { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(10,132,255,.10); font-size: 14px; line-height: 1.35; color: var(--ios-label, #1c1c1e); }
+.tkc-undo button { margin-left: auto; flex: none; border: none; border-radius: 9px; background: #0a84ff; color: #fff; padding: 7px 12px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font-body); width: auto !important; }
+.tkc-fix { display: block; margin: 10px auto 0; background: none; border: none; color: var(--ios-accent, #d32f2f); font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font-body); padding: 4px 8px; width: auto !important; }
 .tkc-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(175,82,222,.10); font-size: 14px; line-height: 1.45; color: var(--ios-label, #1c1c1e); }
 </style>
 <script>
@@ -29720,14 +29753,25 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       + '<div class="tkc-txt">' + esc(P.cosa) + '</div>'
       + '<div class="tkc-more" id="tkc-more"><h4>Cosa mangiare</h4><ul>' + P.mangia.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
       + '<h4>Il peso</h4><p>' + esc(P.peso) + '</p><h4>L’allenamento</h4><p>' + esc(P.all) + '</p></div>'
-      + (c.guess ? '<div class="tkc-note">Il giorno è una stima. Quando inizia il ciclo tocca «È iniziato oggi»: così resta preciso.</div>' : '')
-      + '<div class="tkc-btns"><button onclick="tkCycleMore(this)">Cosa mangiare</button><button onclick="tkCycleToday()">È iniziato oggi</button></div></div>';
+      + (c.guess ? '<div class="tkc-note">Il giorno è una stima. Quando inizia il ciclo tocca «È iniziato oggi»: così resta preciso.</div>' : '');
+    // v4.5 · si può annullare «È iniziato oggi» e correggere la data quando si vuole
+    var cc = APP.profile.ciclo || {}, justNow = cc.prev != null && cc.start === iso(today0());
+    if(justNow) h += '<div class="tkc-undo"><span>Hai segnato che il ciclo è iniziato oggi.</span><button onclick="tkCycleUndo()">Annulla</button></div>';
+    h += '<div class="tkc-btns"><button onclick="tkCycleMore(this)">Cosa mangiare</button>' + (justNow ? '' : '<button onclick="tkCycleToday()">È iniziato oggi</button>') + '</div>'
+      + '<button class="tkc-fix" onclick="tkCycleSheet()">Data sbagliata? Correggi</button></div>';
     return h;
   }
+  window.tkCycleUndo = function(){
+    var c = APP.profile.ciclo; if(!c || c.prev == null) return;
+    c.start = c.prev; delete c.prev; if(!c.start) c.on = false;
+    saveState(); notify('Annullato: torna la data di prima'); rr();
+  };
   window.tkCycleMore = function(b){ var m = document.getElementById('tkc-more'); if(!m) return; var on = m.classList.toggle('on'); b.textContent = on ? 'Chiudi' : 'Cosa mangiare'; };
   window.tkCycleNo = function(){ APP.profile.ciclo = { on: false }; saveState(); notify('Va bene. Puoi attivarlo quando vuoi da Io → I tuoi dati'); rr(); };
   window.tkCycleToday = function(){
-    var c = APP.profile.ciclo || {}; c.on = true; c.start = iso(today0()); APP.profile.ciclo = c; saveState(); notify('Segnato: il ciclo è iniziato oggi'); rr();
+    var c = APP.profile.ciclo || {}, t = iso(today0());
+    if(c.start !== t) c.prev = c.on ? (c.start || '') : '';
+    c.on = true; c.start = t; APP.profile.ciclo = c; saveState(); notify('Segnato: il ciclo è iniziato oggi'); rr();
   };
   function rr(){ try { if(currentTab === 'dashboard') renderDashboard(); } catch(e) {} }
 
