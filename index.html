@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.6 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.7 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -28579,6 +28579,197 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     return r;
   };
 
+})();
+</script>
+
+<style>
+/* v3.7 · Diario dei pasti mangiati e riepilogo della settimana */
+.tk-wk-card { background: var(--ios-card, #fff); border-radius: 12px; padding: 14px 16px; margin: 0 16px; cursor: pointer; }
+.tk-wk-card .top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tk-wk-card b { font-size: 17px; color: var(--ios-label, #1c1c1e); }
+.tk-wk-card .st { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tk-wk-card small { display: block; font-size: 13px; color: var(--ios-label2, #6e6e73); margin-top: 4px; line-height: 1.4; }
+.tk-wk-bar { height: 8px; border-radius: 4px; background: rgba(118,118,128,.16); margin-top: 10px; overflow: hidden; }
+.tk-wk-bar i { display: block; height: 100%; border-radius: 4px; }
+.tk-wk-more { font-size: 14px; color: var(--ios-accent, #d32f2f); font-weight: 600; margin-top: 10px; }
+.tk-wk-nav { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 8px; }
+.tk-wk-nav button { background: none; border: none; font-size: 15px; color: var(--ios-accent, #d32f2f); cursor: pointer; font-family: var(--font-body); padding: 6px 4px; }
+.tk-wk-nav button:disabled { color: var(--ios-label3, #c7c7cc); cursor: default; }
+.tk-wk-nav span { font-size: 15px; font-weight: 600; color: var(--ios-label, #1c1c1e); }
+.tk-wk-sum { margin: 0 16px 12px; }
+.tk-wk-days { background: var(--ios-card, #fff); border-radius: 12px; margin: 0 16px; }
+.tk-wk-day { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-top: .5px solid var(--ios-sep, rgba(60,60,67,.16)); cursor: pointer; }
+.tk-wk-day:first-child { border-top: none; }
+.tk-wk-day .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tk-wk-day .nm { flex: 1; font-size: 15px; color: var(--ios-label, #1c1c1e); }
+.tk-wk-day .nm small { display: block; font-size: 12px; color: var(--ios-label2, #6e6e73); }
+.tk-wk-day .vl { text-align: right; font-size: 14px; color: var(--ios-label, #1c1c1e); white-space: nowrap; }
+.tk-wk-day .vl small { display: block; font-size: 12px; }
+.tk-wk-meals { padding: 0 14px 10px 34px; font-size: 13px; color: var(--ios-label2, #6e6e73); }
+.tk-wk-meals div { padding: 2px 0; }
+.tk-wk-meals b { color: var(--ios-label, #1c1c1e); font-weight: 600; }
+</style>
+<script>
+/* v3.7 · Quando segni un pasto come mangiato l'app ne tiene una copia (alimenti, grammi, calorie):
+   così il dato resta anche se il menù cambia, e si può fare il riepilogo della settimana. */
+(function(){
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+  var DAYN = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+  var GREEN = '#34c759', YELLOW = '#ff9f0a', RED = '#ff3b30', GREY = '#c7c7cc';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function fmt(n){ return Math.round(n || 0).toLocaleString('it-IT'); }
+  function keyOf(d){ var x = new Date(d); x.setHours(12, 0, 0, 0); return x.toISOString().split('T')[0]; }
+  function mondayOf(d){ var x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function mealName(k){ try { return String(getMealLabel(k)).replace(/^[^A-Za-zÀ-ÿ]+/, ''); } catch(e) { return k; } }
+
+  // Obiettivo del giorno (come nella pagina Piano)
+  function targetFor(idx){
+    var p = APP.profile; if(!p || !p.macros) return null;
+    var isT = !!(APP.trainingDays || [])[idx];
+    var m = (typeof get52MacrosForDay === 'function') ? get52MacrosForDay(p.macros, idx) : p.macros;
+    return { kcal: Math.round(isT ? (m.kcalTraining || m.kcalActual) : m.kcalActual), pro: Math.round(m.pro || 0), meals: (typeof getActiveMealKeys === 'function' ? getActiveMealKeys(isT, DAYS[idx]) : []).length };
+  }
+  function copyMeal(arr){
+    var t = { kcal: 0, cho: 0, pro: 0, fat: 0 }, foods = [];
+    (arr || []).forEach(function(f){
+      if(!f) return; var x = getFoodTotal(f);
+      t.kcal += x.kcal || 0; t.cho += x.cho || 0; t.pro += x.pro || 0; t.fat += x.fat || 0;
+      var q = ''; try { q = getFoodQtyDisplay(f); } catch(e) { q = (f.grams || '') + ' g'; }
+      foods.push({ n: String(f.n || 'Alimento').replace(/^📖\s*/, '').slice(0, 70), q: String(q).slice(0, 30), kcal: Math.round(x.kcal || 0) });
+    });
+    return { kcal: Math.round(t.kcal), cho: Math.round(t.cho), pro: Math.round(t.pro), fat: Math.round(t.fat), foods: foods };
+  }
+  // Allinea la copia di oggi con quello che è segnato come mangiato
+  function syncToday(){
+    try {
+      if(!APP || !APP.profile || !APP.dailyData || typeof getTodayKey !== 'function') return;
+      var k = getTodayKey(), dd = APP.dailyData[k]; if(!dd) return;
+      var e = dd.eaten || {}, idx = (new Date().getDay() + 6) % 7, day = (APP.weekPlan || {})[DAYS[idx]] || {};
+      var log = dd.mangiato || {};
+      Object.keys(log).forEach(function(mk){ if(!e[mk]) delete log[mk]; });
+      Object.keys(e).forEach(function(mk){ if(e[mk] && Array.isArray(day[mk])) log[mk] = copyMeal(day[mk]); });
+      if(Object.keys(log).length) {
+        dd.mangiato = log;
+        var t = targetFor(idx); if(t) dd.obiettivo = t;
+      } else { delete dd.mangiato; }
+    } catch(x) {}
+  }
+  var _ss = window.saveState;
+  if(typeof _ss === 'function') window.saveState = function(){ syncToday(); return _ss.apply(this, arguments); };
+
+  // ───────── Conti di una settimana ─────────
+  function week(mon){
+    var days = [], tot = { kcal: 0, target: 0, pro: 0, proT: 0, withData: 0, full: 0 };
+    for(var i = 0; i < 7; i++) {
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
+      var k = keyOf(d), dd = (APP.dailyData || {})[k] || {}, log = dd.mangiato || null;
+      var future = d > new Date();
+      var row = { i: i, date: d, key: k, future: future, log: log, t: dd.obiettivo || null };
+      if(log) {
+        var s = { kcal: 0, pro: 0 }; Object.keys(log).forEach(function(mk){ s.kcal += log[mk].kcal || 0; s.pro += log[mk].pro || 0; });
+        row.kcal = s.kcal; row.pro = s.pro; row.n = Object.keys(log).length;
+        if(!row.t) row.t = targetFor(i);
+        row.full = row.t && row.t.meals ? row.n >= row.t.meals : true;
+        row.today = k === keyOf(new Date());
+        tot.withData++;
+        // il conto della settimana usa solo i giorni con tutti i pasti segnati
+        if(row.full) { tot.full++; tot.kcal += s.kcal; tot.pro += s.pro; tot.target += (row.t && row.t.kcal) || 0; tot.proT += (row.t && row.t.pro) || 0; }
+      }
+      days.push(row);
+    }
+    return { mon: mon, days: days, tot: tot };
+  }
+  function verdict(kcal, target){
+    if(!(target > 0)) return { c: GREY, t: '' };
+    var r = kcal / target, diff = Math.round(kcal - target);
+    if(Math.abs(r - 1) <= 0.05) return { c: GREEN, t: 'In linea ✅', d: diff };
+    if(Math.abs(r - 1) <= 0.10) return { c: YELLOW, t: (diff > 0 ? 'Un po’ sopra' : 'Un po’ sotto'), d: diff };
+    return { c: RED, t: (diff > 0 ? 'Sopra' : 'Sotto'), d: diff };
+  }
+  function diffText(d){ return d > 0 ? '+' + fmt(d) + ' kcal' : d < 0 ? '−' + fmt(-d) + ' kcal' : 'giusto'; }
+  function rangeTxt(mon){
+    var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    var same = mon.getMonth() === sun.getMonth();
+    return mon.toLocaleDateString('it-IT', same ? { day: 'numeric' } : { day: 'numeric', month: 'long' }) + '–' + sun.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+  }
+
+  // ───────── Riquadro nella pagina Io ─────────
+  function card(){
+    var w = week(mondayOf(new Date())), T = w.tot;
+    if(!T.full) {
+      return '<div class="ios-sec">Questa settimana</div><div class="tk-wk-card" onclick="tkWeekSheet(0)"><div class="top"><b>Calorie mangiate</b></div>'
+        + '<small>' + (T.withData ? 'Ancora nessun giorno completo. ' : '') + 'Segna tutti i pasti di un giorno con «Mangiato» nella pagina Oggi: qui vedrai quante calorie hai mangiato e se hai rispettato il piano.</small>'
+        + '<div class="tk-wk-more">' + (T.withData ? 'Vedi giorno per giorno ›' : 'Settimane passate ›') + '</div></div>';
+    }
+    var v = verdict(T.kcal, T.target), pct = T.target > 0 ? Math.min(100, Math.round(T.kcal / T.target * 100)) : 0;
+    return '<div class="ios-sec">Questa settimana</div><div class="tk-wk-card" onclick="tkWeekSheet(0)">'
+      + '<div class="top"><b>' + fmt(T.kcal) + ' kcal mangiate</b><span class="st" style="color:' + v.c + '">' + esc(v.t) + '</span></div>'
+      + '<small>Su ' + fmt(T.target) + ' kcal previste in ' + T.full + (T.full === 1 ? ' giorno completo' : ' giorni completi') + ' · ' + diffText(v.d) + '</small>'
+      + '<div class="tk-wk-bar"><i style="width:' + pct + '%;background:' + v.c + '"></i></div>'
+      + '<div class="tk-wk-more">Vedi giorno per giorno ›</div></div>';
+  }
+  var _pv = window.renderProfiloView;
+  if(typeof _pv === 'function') window.renderProfiloView = function(){
+    var r = _pv.apply(this, arguments);
+    try {
+      var el = document.getElementById('profilo-view-content'); if(!el || !APP.profile || document.getElementById('tk-wk-box')) return r;
+      var box = document.createElement('div'); box.id = 'tk-wk-box'; box.innerHTML = card();
+      var first = el.querySelector('.ios-sec');
+      if(first && first.parentNode) first.parentNode.insertBefore(box, first); else el.appendChild(box);
+    } catch(e) {}
+    return r;
+  };
+
+  // ───────── Dettaglio: giorno per giorno, anche le settimane prima ─────────
+  var _open = {};
+  window.tkWeekSheet = function(back){
+    back = Math.max(0, back || 0);
+    syncToday();
+    var mon = mondayOf(new Date()); mon.setDate(mon.getDate() - 7 * back);
+    var w = week(mon), T = w.tot;
+    var oldest = Object.keys(APP.dailyData || {}).filter(function(k){ return APP.dailyData[k] && APP.dailyData[k].mangiato; }).sort()[0];
+    var canBack = oldest && keyOf(mon) > oldest;
+    var title = back === 0 ? 'Questa settimana' : back === 1 ? 'Settimana scorsa' : 'Settimana del ' + mon.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+    var h = '<div class="grab"></div><div class="hd"><b>Calorie mangiate</b><button onclick="tkWeekClose()">Chiudi</button></div>'
+      + '<div class="tk-wk-nav"><button ' + (canBack ? '' : 'disabled ') + 'onclick="tkWeekSheet(' + (back + 1) + ')">‹ Prima</button><span>' + esc(title) + '<br><small style="font-weight:400;color:var(--ios-label2)">' + esc(rangeTxt(mon)) + '</small></span><button ' + (back > 0 ? '' : 'disabled ') + 'onclick="tkWeekSheet(' + (back - 1) + ')">Dopo ›</button></div>';
+    if(T.withData) {
+      var v = verdict(T.kcal, T.target), pct = T.target > 0 ? Math.min(100, Math.round(T.kcal / T.target * 100)) : 0;
+      h += '<div class="tk-wk-card tk-wk-sum" style="cursor:default"><div class="top"><b>' + fmt(T.kcal) + ' su ' + fmt(T.target) + ' kcal</b><span class="st" style="color:' + v.c + '">' + esc(v.t) + '</span></div>'
+        + '<small>' + diffText(v.d) + ' rispetto al piano · proteine ' + fmt(T.pro) + ' su ' + fmt(T.proT) + ' g</small>'
+        + '<div class="tk-wk-bar"><i style="width:' + pct + '%;background:' + v.c + '"></i></div>'
+        + '<small>Contano i ' + T.full + (T.full === 1 ? ' giorno' : ' giorni') + ' con tutti i pasti segnati come mangiati.</small></div>';
+    } else {
+      h += '<div class="ios-foot" style="padding-top:0">' + (T.withData ? 'Ancora nessun giorno con tutti i pasti segnati.' : 'Nessun pasto segnato come mangiato in questa settimana.') + '</div>';
+    }
+    h += '<div class="tk-wk-days">' + w.days.map(function(d){
+      var name = DAYN[d.i] + ' ' + d.date.getDate();
+      if(!d.log) return '<div class="tk-wk-day" style="cursor:default"><span class="dot" style="background:' + GREY + '"></span><span class="nm">' + name + '<small>' + (d.future ? 'Deve ancora arrivare' : 'Nessun pasto segnato') + '</small></span><span class="vl">—</span></div>';
+      var v = d.full ? verdict(d.kcal, d.t && d.t.kcal) : { c: GREY }, open = _open[d.key];
+      var miss = d.t && d.t.meals ? d.t.meals - d.n : 0;
+      var sub = d.full ? d.n + ' pasti segnati' : (d.today ? 'Oggi, in corso · ' : '') + d.n + ' di ' + d.t.meals + ' pasti segnati';
+      var right = d.full ? '<small style="color:' + v.c + '">' + diffText(v.d) + '</small>' : '<small style="color:var(--ios-label2)">' + (miss === 1 ? 'manca 1 pasto' : 'mancano ' + miss + ' pasti') + '</small>';
+      var row = '<div class="tk-wk-day" onclick="tkWeekToggle(\'' + d.key + '\',' + back + ')"><span class="dot" style="background:' + v.c + '"></span>'
+        + '<span class="nm">' + name + '<small>' + sub + '</small></span>'
+        + '<span class="vl">' + fmt(d.kcal) + ' / ' + fmt(d.t && d.t.kcal) + ' kcal' + right + '</span></div>';
+      if(open) {
+        row += '<div class="tk-wk-meals">' + Object.keys(d.log).map(function(mk){
+          var m = d.log[mk];
+          return '<div><b>' + esc(mealName(mk)) + '</b> · ' + fmt(m.kcal) + ' kcal</div>' + (m.foods || []).map(function(f){ return '<div>' + esc(f.n) + ' · ' + esc(f.q) + '</div>'; }).join('');
+        }).join('') + '</div>';
+      }
+      return row;
+    }).join('') + '</div>'
+      + '<div class="ios-foot">Verde: entro il 5% del piano. Giallo: entro il 10%. Rosso: oltre. Grigio: non tutti i pasti sono segnati, il giorno non entra nel conto. Tocca un giorno per vedere cosa hai mangiato.</div>';
+    var o = document.getElementById('tk-sheet');
+    if(o && o.getAttribute('data-wk')) { o.firstChild.innerHTML = h; return; }
+    if(o) o.remove();
+    var bg = document.createElement('div'); bg.className = 'tk-sheet-bg'; bg.id = 'tk-sheet'; bg.setAttribute('data-wk', '1');
+    bg.innerHTML = '<div class="tk-sheet" role="dialog" aria-modal="true">' + h + '</div>';
+    bg.addEventListener('click', function(e){ if(e.target === bg) bg.remove(); });
+    document.body.appendChild(bg);
+  };
+  window.tkWeekToggle = function(k, back){ _open[k] = !_open[k]; window.tkWeekSheet(back); };
+  window.tkWeekClose = function(){ var o = document.getElementById('tk-sheet'); if(o) o.remove(); };
 })();
 </script>
 
