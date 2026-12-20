@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.5 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.6 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -29291,12 +29291,11 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
         + (op ? '' : '<em>' + esc(names || 'Nessun alimento') + '</em>') + '</span>'
         + '<span class="tkp-chev">' + CHEV + '</span></button>';
       if(op) h += '<div class="tkp-mb">' + foodLines(meals[k])
-        + '<div class="tko-b3"><button onclick="regenMealSection(\'' + dk + '\',\'' + k + '\')">' + SWAP + ' Cambia</button><button onclick="tkEditMeal(\'' + dk + '\',\'' + k + '\')">' + PEN + ' Modifica</button></div>'
-        + (tkPastiList(p).indexOf(k) >= 0 ? '<div class="tko-alt"><button onclick="tkPastoOff(\'' + k + '\')">Non faccio questo pasto</button></div>' : '') + '</div>';
+        + '<div class="tko-b3"><button onclick="tkEditMeal(\'' + dk + '\',\'' + k + '\')">' + PEN + ' Modifica</button></div></div>'; // v4.6 · Cambia e «Non faccio questo pasto» stanno dentro Modifica
       h += '</div>';
     });
     if(TK_PASTI.some(function(x){ return tkPastiList(p).indexOf(x[0]) < 0; })) h += '<button class="tkp-add" onclick="tkPastoAddSheet()">+ Aggiungi un pasto</button>';
-    h += '</div><div class="ios-note">Tocca un pasto per aprirlo. Il pallino dice se il pasto è nella sua quota: verde in linea, arancio un po’ fuori, rosso fuori. Dentro trovi «Cambia», «Modifica» e «Non faccio questo pasto».</div>';
+    h += '</div><div class="ios-note">Tocca un pasto per aprirlo. Il pallino dice se il pasto è nella sua quota: verde in linea, arancio un po’ fuori, rosso fuori. Con «Modifica» cambi le quantità, il pasto intero o lo togli.</div>';
 
     // Il menù
     var nArch = (APP.menuArchive || []).length;
