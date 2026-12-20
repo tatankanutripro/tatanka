@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 3.9 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.0 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -1442,39 +1442,11 @@ function renderStep3() {
     </div>
 
     <div class="card">
-      <div class="card-title">🍽️ Quanti pasti riesci a fare al giorno?</div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6;">
-        Il sistema distribuirà calorie e macro esattamente sui tuoi pasti. Potrai sempre aggiungere uno spuntino dalla pagina <strong>Piano</strong>.
+      <div class="card-title">🍽️ Quali pasti fai di solito?</div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;line-height:1.6;">
+        Tocca i pasti che fai. Il piano dividerà calorie e nutrienti solo su questi. Potrai cambiarli quando vuoi dalla pagina <strong>Io</strong>.
       </p>
-      <div style="display:flex;flex-direction:column;gap:10px;" id="meal-freq-grid">
-        ${(function(){
-          var opts = [
-            {v:'3', e:'🍽️', l:'3 pasti — Essenziale',
-             d:'Colazione · Pranzo · Cena',
-             sub:'Nessuno spuntino di base. Potrai aggiungerne uno extra dalla pagina Oggi.'},
-            {v:'5', e:'⏱️', l:'5 pasti — Frequenza classica',
-             d:'Colazione · Spuntino mattina · Pranzo · Spuntino pomeriggio · Cena',
-             sub:'Schema tipico per chi ha tempo per gli spuntini.'},
-          ];
-          return opts.map(function(o){
-            var sel = (p.meal_freq||'') === o.v;
-            var brd = sel ? 'var(--tatanka-red)' : 'var(--border)';
-            var bg2 = sel ? 'rgba(211,47,47,0.06)' : 'var(--bg-card2)';
-            var chk = sel ? '✅' : '';
-            return '<div onclick="selectMealFreq(\''+o.v+'\')" id="mf-'+o.v+'"'
-              + ' style="border:2px solid '+brd+';background:'+bg2+';'
-              + 'border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .2s;">'
-              + '<span style="font-size:26px;">'+o.e+'</span>'
-              + '<div style="flex:1;">'
-              + '<div style="font-size:13px;font-weight:700;">'+o.l+'</div>'
-              + '<div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">'+o.d+'</div>'
-              + '<div style="font-size:10px;color:var(--text-muted);margin-top:3px;line-height:1.4;">'+o.sub+'</div>'
-              + '</div>'
-              + '<div style="font-size:20px;">'+chk+'</div>'
-              + '</div>';
-          }).join('');
-        })()}
-      </div>
+      ${tkPastiPicker('f-pasti', tkPastiOf(p) || (p.meal_freq ? tkPastiList(p) : ['colazione','pranzo','cena']))}
     </div>`;
 }
 
@@ -1517,7 +1489,8 @@ function collectStep3() {
   const p = APP.profile;
   if(!p.obiettivo)  { notify('⚠️ Scegli il tuo obiettivo'); return false; }
   if(!p.attivita)   { notify('⚠️ Indica il tuo livello di attività'); return false; }
-  if(!p.meal_freq)  { notify('⚠️ Indica quanti pasti riesci a fare al giorno'); return false; }
+  { var _pi = document.getElementById('f-pasti'); if(_pi) { var _ok = tkPastiOk(String(_pi.value || '').split(',')); if(!_ok) { notify('⚠️ Scegli almeno 2 pasti, tra cui il pranzo o la cena'); return false; } p.pasti = _ok; p.meal_freq = _ok.length <= 3 ? '3' : '5'; } }
+  if(!p.meal_freq)  { notify('⚠️ Indica quali pasti fai di solito'); return false; }
   if(!p.allenamento) p.allenamento = '3x_settimana'; // default if not selected
   // SICUREZZA: niente perdita di peso se il peso è già sotto la norma (BMI < 18,5)
   const _bmi = (p.peso && p.altezza) ? p.peso / Math.pow(p.altezza/100, 2) : 22;
@@ -12252,6 +12225,8 @@ function getActiveMealKeys(isTraining, dayKey) {
   const _skipK = (typeof _skippedMeals === 'function') ? _skippedMeals(APP.profile) : {};
   const _keptK = baseKeys.filter(function(k){ return !_skipK[k]; });
   if(_keptK.length >= 2) baseKeys = _keptK;
+  const _tkP = (typeof tkPastiOf === 'function') ? tkPastiOf(APP.profile) : null;
+  if(_tkP) baseKeys = _tkP.slice();
 
   // Interleave extra_after_XXX right after their anchor meal
   const result = [];
@@ -12263,7 +12238,7 @@ function getActiveMealKeys(isTraining, dayKey) {
 
   // Pre/Post workout solo nei giorni di allenamento e per chi ha scelto 5 pasti
   // (come nel generatore del piano)
-  if(isTraining && freq >= 5) {
+  if(isTraining && (typeof tkPrePost === 'function' ? tkPrePost(APP.profile) : freq >= 5)) {
     result.push('pre_workout', 'post_workout');
   }
 
@@ -12897,6 +12872,36 @@ function _habitPick(res, dieta, allergie, seed, rotate) {
   return null;
 }
 // Pasti che la persona salta (colazione, spuntini)
+// v4.0 · I pasti li sceglie la persona (profile.pasti), non più solo «3 o 5»
+var TK_PASTI = [['colazione','Colazione'],['spuntino_mattina','Spuntino a metà mattina'],['pranzo','Pranzo'],['spuntino_pomeriggio','Merenda (pomeriggio)'],['cena','Cena'],['spuntino_sera','Spuntino la sera']];
+function tkPastiOk(list) {
+  var a = TK_PASTI.map(function(x){ return x[0]; }).filter(function(k){ return (list || []).indexOf(k) >= 0; });
+  return (a.length >= 2 && (a.indexOf('pranzo') >= 0 || a.indexOf('cena') >= 0)) ? a : null;
+}
+function tkPastiOf(p) { return p && Array.isArray(p.pasti) ? tkPastiOk(p.pasti) : null; }
+function tkPastiList(p) {
+  var mine = tkPastiOf(p); if(mine) return mine;
+  var f = parseInt((p && p.meal_freq) || '5', 10);
+  var b = f <= 3 ? ['colazione','pranzo','cena'] : ['colazione','spuntino_mattina','pranzo','spuntino_pomeriggio','cena'];
+  var sk = _skippedMeals(p), k = b.filter(function(x){ return !sk[x]; });
+  return k.length >= 2 ? k : b;
+}
+function tkPrePost(p) { var a = tkPastiOf(p); return a ? a.length >= 4 : parseInt((p && p.meal_freq) || '5', 10) >= 5; }
+function tkPastiName(k) { var x = TK_PASTI.find(function(y){ return y[0] === k; }); return x ? x[1] : k; }
+// Caselle da toccare, come per le allergie: il valore resta in un campo nascosto
+function tkPastiPicker(id, list) {
+  var a = list || [];
+  return '<div class="tk-allg tk-pasti" data-for="' + id + '"><input type="hidden" id="' + id + '" value="' + a.join(',') + '">'
+    + TK_PASTI.map(function(x){ return '<button type="button" data-v="' + x[0] + '" class="' + (a.indexOf(x[0]) >= 0 ? 'on' : '') + '" onclick="tkPastiTap(this)">' + x[1] + '</button>'; }).join('')
+    + '<div class="tk-allg-hint">Almeno 2 pasti, tra cui il pranzo o la cena.</div></div>';
+}
+function tkPastiTap(b) {
+  b.classList.toggle('on');
+  var box = b.parentNode, sel = Array.prototype.slice.call(box.querySelectorAll('button.on')).map(function(x){ return x.getAttribute('data-v'); });
+  var inp = document.getElementById(box.getAttribute('data-for'));
+  if(inp) { inp.value = sel.join(','); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+}
+
 function _skippedMeals(profile) {
   var s = (profile && profile.abitudini && profile.abitudini.skip) || {};
   var out = {};
@@ -12960,6 +12965,8 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     const _skip = _skippedMeals(profile);
     const _kept = baseKeys.filter(k => !_skip[k]);
     if(_kept.length >= 2) baseKeys = _kept;
+    const _tkP = tkPastiOf(profile);
+    if(_tkP) baseKeys = _tkP.slice();
     // Includi spuntini extra esistenti nella distribuzione
     const allKeys = [...baseKeys, ...extraKeys];
     allKeys.forEach(k => {
@@ -12967,7 +12974,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     });
     // Pre/Post workout solo se giorno di allenamento E l'utente ha scelto 5 pasti
     // (chi ha scelto 3 pasti non riceve pasti in più)
-    if(isT && freq >= 5) {
+    if(isT && tkPrePost(profile)) {
       d['pre_workout']  = {...DIST_PRE};
       d['post_workout'] = {...DIST_POST};
     }
@@ -23606,7 +23613,7 @@ body { -webkit-font-smoothing: antialiased; }
     h += '<div class="ios-sec">Alimentazione</div><div class="ios-list">'
        + row({icon:'leaf', color:'#30b85a', title:'Tipo di dieta', detail:DIET[p.dieta] || '—', chev:false})
        + row({icon:'alert', color:'#ff9f0a', title:'Allergie e intolleranze', detail:tkAllgLabel(p.allergie), chev:false})
-       + row({icon:'fork', color:'#d32f2f', title:'Pasti al giorno', detail:p.meal_freq || '—', chev:false})
+       + row({icon:'fork', color:'#d32f2f', title:'I tuoi pasti', detail:tkPastiList(p).length + ' al giorno', chev:false})
        + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti tocca «Modifica i tuoi dati» in alto.</div>';
 
     // Dati e informazioni
@@ -24187,7 +24194,7 @@ html[data-theme="dark"] .ios-seg button.on { background: #636366; }
   var TITLES = {
     1: ['Parlaci di te'],
     2: ['Com\u2019è il tuo fisico?'],
-    3: ['Qual è il tuo obiettivo?', 'Quanto ti alleni?', 'Quanti pasti fai al giorno?'],
+    3: ['Qual è il tuo obiettivo?', 'Quanto ti alleni?', 'Quali pasti fai?'],
     4: ['Come mangi?', null, null, null, null, 'Prima di iniziare']
   };
   // schermate totali: 1, 2, 3a, 3b, 3c, 4a, 4b, riepilogo
@@ -24317,8 +24324,8 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
   function hbRender(m){
     var box = document.getElementById('hb-' + m.g); if(!box) return;
     var p = APP.profile || {}, a = ab(), dieta = p.dieta || 'onnivoro', all = p.allergie || 'nessuna';
-    if(m.g === 'spuntino' && String(p.meal_freq) === '3') {
-      box.innerHTML = '<div class="hb-note">Hai scelto 3 pasti al giorno, quindi nel piano non ci sono spuntini. Puoi andare avanti.</div>';
+    if(m.g === 'spuntino' && !tkPastiList(p).some(function(k){ return /^spuntino/.test(k); })) {
+      box.innerHTML = '<div class="hb-note">Non hai scelto spuntini, quindi nel piano non ci sono. Puoi andare avanti.</div>';
       return;
     }
     var chosen = {}; (a[m.g] || []).forEach(function(o){ if(o.key) chosen[o.key] = true; });
@@ -25427,7 +25434,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       + '<div class="ios-sec">Alimentazione</div><div class="tk-form">'
       + '<div class="tk-fr"><label for="tf-diet">Tipo di alimentazione</label>' + sel('tf-diet', DIET, _form.dieta) + '</div>'
       + '<div class="tk-fr tk-fr-col"><label>Allergie e intolleranze</label>' + tkAllgPicker('tf-allg', p.allergie) + '</div>'
-      + '<div class="tk-fr"><label>Pasti al giorno</label>' + seg('meal_freq', [['3','3 pasti'],['5','5 pasti']], _form.meal_freq) + '</div>'
+      + '<div class="tk-fr tk-fr-col"><label>I tuoi pasti</label>' + tkPastiPicker('tf-pasti', tkPastiList(p)) + '</div>'
       + '</div><div class="ios-foot">Se cambi allenamento o alimentazione, il piano della settimana viene rifatto.</div>'
       + '<div class="hb-save"><button class="btn btn-primary" onclick="tkSaveDati()">Salva</button></div></div>';
     el.innerHTML = h; try { window.scrollTo(0, 0); } catch(e) {}
@@ -25443,8 +25450,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var tr = TRAIN.find(function(x){ return x[0] === v('tf-all'); }) || TRAIN[2];
     var bmi = (p.peso || 70) / Math.pow(alt / 100, 2);
     if(bmi < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(p.obiettivo) !== -1) { notify('Con questi dati il peso risulta sotto la norma: cambia prima l’obiettivo in “Mantenermi” e parlane con un medico.'); return; }
-    var before = JSON.stringify([p.sesso, p.eta, p.altezza, p.bf_attuale, p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
-    var planBefore = JSON.stringify([p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
+    var before = JSON.stringify([p.sesso, p.eta, p.altezza, p.bf_attuale, p.allenamento, p.dieta, p.allergie, String(p.meal_freq), tkPastiList(p).join(',')]);
+    var planBefore = JSON.stringify([p.allenamento, p.dieta, p.allergie, String(p.meal_freq), tkPastiList(p).join(',')]);
+    var _np = tkPastiOk(String(v('tf-pasti') || '').split(',')); if(!_np) { notify('Scegli almeno 2 pasti, tra cui il pranzo o la cena'); return; }
     p.nome = nome; p.eta = eta; p.altezza = alt; p.sesso = _form.sesso;
     if(bf !== p.bf_attuale) { p.bf_attuale = bf; delete p.bf_obiettivo;
       if(p.obiettivo === 'dimagrimento') p.bf_obiettivo = Math.max(bf - 15, p.sesso === 'M' ? 12 : 20);
@@ -25455,9 +25463,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       if(p.bf_obiettivo > bf && p.obiettivo !== 'massa') p.bf_obiettivo = bf;
     }
     p.allenamento = tr[0]; p.attivita = tr[1];
-    p.dieta = v('tf-diet') || p.dieta; p.allergie = tkAllgValue(v('tf-allg')); p.meal_freq = _form.meal_freq;
-    var after = JSON.stringify([p.sesso, p.eta, p.altezza, p.bf_attuale, p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
-    var planChanged = planBefore !== JSON.stringify([p.allenamento, p.dieta, p.allergie, String(p.meal_freq)]);
+    p.dieta = v('tf-diet') || p.dieta; p.allergie = tkAllgValue(v('tf-allg')); p.pasti = _np; p.meal_freq = _np.length <= 3 ? '3' : '5';
+    var after = JSON.stringify([p.sesso, p.eta, p.altezza, p.bf_attuale, p.allenamento, p.dieta, p.allergie, String(p.meal_freq), tkPastiList(p).join(',')]);
+    var planChanged = planBefore !== JSON.stringify([p.allenamento, p.dieta, p.allergie, String(p.meal_freq), tkPastiList(p).join(',')]);
     if(after !== before) {
       p.macros = calcMacros(p);
       if(planChanged) APP.trainingDays = autoSetTrainingDays(p.allenamento);
@@ -27255,10 +27263,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var f = fast(), was = f && f.enabled, mf = profile.meal_freq;
     var full = profile.macros || macros;
     if(f) f.enabled = false;
-    profile.meal_freq = '3';
+    profile.meal_freq = '3'; var _pp = profile.pasti; profile.pasti = null;
     var day;
     try { day = window.generateMealPlanPrecise(profile, full, dayIndex, isTraining, seed); }
-    finally { if(f) f.enabled = was; profile.meal_freq = mf; }
+    finally { if(f) f.enabled = was; profile.meal_freq = mf; profile.pasti = _pp; }
     var out = [];
     ['pranzo','cena','colazione'].forEach(function(k){
       (day && day[k] || []).forEach(function(x){
@@ -27939,6 +27947,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       p = S.profile = deep(p, 0);
       if(p && (!p.macros || typeof p.macros !== 'object') && p.peso && p.altezza && p.eta) { try { p.macros = calcMacros(p); } catch(e) {} }
       if(p.meal_freq != null) p.meal_freq = String(p.meal_freq) === '3' ? '3' : '5';
+      if(p.pasti != null) { var _okP = Array.isArray(p.pasti) ? tkPastiOk(p.pasti) : null; if(_okP) p.pasti = _okP; else delete p.pasti; }
       ['peso','altezza','eta','bf_attuale','bf_obiettivo','peso_obiettivo'].forEach(function(k){ if(p[k] != null && !isFinite(Number(p[k]))) delete p[k]; else if(p[k] != null) p[k] = Number(p[k]); });
       if(typeof p.photo === 'string' && !IMG_RE.test(p.photo)) p.photo = null;
       if(p.macros && typeof p.macros === 'object') {
@@ -28956,7 +28965,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       h += '<div class="ios-card ios-pad tko-now" id="tk-now"><div class="tko-now-lbl">ADESSO</div>'
         + '<div class="ios-next-title"><b>' + esc(mealName(next)) + '</b><span>' + fmt(s.kcal) + NB + 'kcal</span></div>'
         + '<div style="margin-top:6px;">' + foodLines(c.meals[next]) + '</div>' + btns(c, next, true).replace('tko-b3', 'tko-b3 ios-btns')
-        + '<div class="tko-alt"><button onclick="regenMealSectionRicetta(\'' + c.dk + '\',\'' + next + '\')">Oppure prova una ricetta</button></div></div>';
+        + '<div class="tko-alt"><button onclick="regenMealSectionRicetta(\'' + c.dk + '\',\'' + next + '\')">Oppure prova una ricetta</button>' + (tkPastiList(c.p).indexOf(next) >= 0 ? '<span style="color:var(--ios-label3,#c7c7cc)"> · </span><button onclick="tkPastoOff(\'' + next + '\')">Non faccio questo pasto</button>' : '') + '</div></div>';
     } else if(c.keys.length) {
       h += '<div class="ios-card ios-pad" style="text-align:center;"><div style="font-size:17px;font-weight:600;">Hai segnato tutti i pasti di oggi</div><div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">Ottimo lavoro. Domani trovi qui il nuovo giorno.</div></div>';
     }
@@ -28969,9 +28978,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
           + '<button class="ios-check' + (on ? ' on' : '') + '" aria-label="' + (on ? 'Segna come non mangiato' : 'Segna come mangiato') + '" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + (on ? CHECK.replace('currentColor', '#fff') : '') + '</button>'
           + '<div class="tko-nm"><b>' + esc(mealName(k)) + '</b><small>' + esc(names || 'Nessun alimento') + '</small></div>'
           + '<span class="tko-kc">' + fmt(s.kcal) + NB + 'kcal</span><span class="ios-chev' + (op ? ' open' : '') + '">' + CHEV + '</span></div>'
-          + (op ? '<div class="tko-mopen">' + foodLines(arr) + btns(c, k, false) + '</div>' : '');
+          + (op ? '<div class="tko-mopen">' + foodLines(arr) + btns(c, k, false) + (tkPastiList(c.p).indexOf(k) >= 0 ? '<div class="tko-alt"><button onclick="tkPastoOff(\'' + k + '\')">Non faccio questo pasto</button></div>' : '') + '</div>' : '');
       }).join('') + '</div>';
     }
+    if(TK_PASTI.some(function(x){ return tkPastiList(c.p).indexOf(x[0]) < 0; })) h += '<button class="tkp-add" onclick="tkPastoAddSheet()">+ Aggiungi un pasto</button>';
     return h + '<div class="ios-note">Il cerchio a sinistra segna il pasto come mangiato. Tocca un pasto per vedere cosa c’è e per i tasti Cambia e Modifica.</div></div>';
   }
   window.tkMealOpen = function(k){ _open[k] = !_open[k]; renderDashboard(); };
@@ -29150,8 +29160,10 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       var s = sum(meals[k]);
       h += '<div class="ios-card ios-pad tkp-meal"><div class="ios-next-title"><b>' + esc(mealName(k)) + '</b><span>' + fmt(s.kcal) + NB + 'kcal</span></div>'
         + '<div style="margin-top:6px">' + foodLines(meals[k]) + '</div>'
-        + '<div class="tko-b3"><button onclick="regenMealSection(\'' + dk + '\',\'' + k + '\')">' + SWAP + ' Cambia</button><button onclick="tkEditMeal(\'' + dk + '\',\'' + k + '\')">' + PEN + ' Modifica</button></div></div>';
+        + '<div class="tko-b3"><button onclick="regenMealSection(\'' + dk + '\',\'' + k + '\')">' + SWAP + ' Cambia</button><button onclick="tkEditMeal(\'' + dk + '\',\'' + k + '\')">' + PEN + ' Modifica</button></div>'
+        + (tkPastiList(p).indexOf(k) >= 0 ? '<div class="tko-alt"><button onclick="tkPastoOff(\'' + k + '\')">Non faccio questo pasto</button></div>' : '') + '</div>';
     });
+    if(TK_PASTI.some(function(x){ return tkPastiList(p).indexOf(x[0]) < 0; })) h += '<button class="tkp-add" onclick="tkPastoAddSheet()">+ Aggiungi un pasto</button>';
     h += '</div><div class="ios-note">«Cambia» propone un’alternativa simile. «Modifica» serve per togliere, aggiungere o cambiare le quantità: le altre porzioni si adattano da sole.</div>';
 
     // Il menù
@@ -29180,6 +29192,112 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       el.innerHTML = page();
       if(y) window.scrollTo(0, y);
     } catch(e) { try { console.error(e); } catch(x) {} }
+    return r;
+  };
+})();
+</script>
+
+<style>
+/* v4.0 · I pasti li sceglie la persona */
+.tkp-add { display: block; width: calc(100% - 32px) !important; margin: 10px 16px 0; padding: 13px; border: 1.5px dashed var(--ios-sep, rgba(60,60,67,.3)); border-radius: 14px; background: transparent; color: var(--ios-accent, #d32f2f); font-size: 16px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+.tk-pasti button { font-size: 14px; }
+</style>
+<script>
+/* v4.0 · Togliere o aggiungere un pasto vale per tutti i giorni: gli altri pasti restano,
+   le calorie si ridistribuiscono. Anche da Io («I tuoi pasti») si passa da qui. */
+(function(){
+  var DAYS = ['lun','mar','mer','gio','ven','sab','dom'];
+  function copy(x){ try { return JSON.parse(JSON.stringify(x == null ? {} : x)); } catch(e) { return {}; } }
+  function todayIdx(){ return (new Date().getDay() + 6) % 7; }
+  function rerender(){ try { if(currentTab === 'settimana') renderSettimana(); else if(currentTab === 'dashboard') renderDashboard(); else if(currentTab === 'profilo-view' && typeof renderProfiloView === 'function') renderProfiloView(); } catch(e) {} }
+
+  // Applica la nuova scelta dei pasti a tutta la settimana
+  function apply(nw){
+    var p = APP.profile; if(!p || !APP.weekPlan) return false;
+    var old = tkPastiList(p);
+    if(nw.join(',') === old.join(',')) return false;
+    var ppBefore = tkPrePost(p);
+    var snap = { day: null, plan: copy(APP.weekPlan), training: (APP.trainingDays || []).slice(), at: Date.now(), why: 'pasti' };
+    p.pasti = nw; p.meal_freq = nw.length <= 3 ? '3' : '5';
+    var ppAfter = tkPrePost(p);
+    var add = nw.filter(function(k){ return old.indexOf(k) < 0; }), rem = old.filter(function(k){ return nw.indexOf(k) < 0; });
+    var dd = (APP.dailyData || {})[getTodayKey()], eaten = (dd && dd.eaten) || {};
+    var _n = window.notify, _c = window.confirm;
+    window.notify = function(){}; window.confirm = function(){ return true; }; window._tkInCrea = true;
+    try {
+      DAYS.forEach(function(dk, i){
+        var day = APP.weekPlan[dk]; if(!day) return;
+        var keep = function(k){ return i === todayIdx() && eaten[k]; };
+        var gone = rem.slice();
+        if(ppBefore && !ppAfter) gone.push('pre_workout', 'post_workout');
+        gone.forEach(function(k){ if(!keep(k)) { delete day[k]; delete day['extra_after_' + k]; } });
+        var plus = add.slice();
+        if(!ppBefore && ppAfter && (APP.trainingDays || [])[i]) plus.push('pre_workout', 'post_workout');
+        plus.forEach(function(k){ if(!(day[k] || []).length) { try { regenMealSection(dk, k); } catch(e) {} } });
+        try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {}
+      });
+    } finally { window.notify = _n; window.confirm = _c; window._tkInCrea = false; }
+    APP.menuPrev = snap; // «Torna a prima» rimette pasti e menù di prima
+    APP.menuPrevPasti = old;
+    saveState();
+    return true;
+  }
+  window.tkPastiApply = apply;
+
+  // «Torna a prima» rimette anche i pasti scelti prima
+  var _undo = window.tkMenuUndo;
+  if(typeof _undo === 'function') window.tkMenuUndo = function(){
+    var s = APP.menuPrev, op = APP.menuPrevPasti;
+    var r = _undo.apply(this, arguments);
+    if(s && s.why === 'pasti' && op && APP.menuPrev !== s && APP.profile) { var cur = tkPastiList(APP.profile); APP.profile.pasti = op; APP.profile.meal_freq = op.length <= 3 ? '3' : '5'; APP.menuPrevPasti = cur; if(APP.menuPrev) APP.menuPrev.why = 'pasti'; saveState(); rerender(); }
+    return r;
+  };
+
+  window.tkPastoOff = function(k){
+    var p = APP.profile, list = tkPastiList(p), nw = list.filter(function(x){ return x !== k; });
+    if(!tkPastiOk(nw)) { notify('Servono almeno 2 pasti, tra cui il pranzo o la cena'); return; }
+    if(!confirm('Non fai «' + tkPastiName(k) + '»?\n\nLo tolgo da tutti i giorni e le sue calorie vanno negli altri pasti. Puoi rimetterlo quando vuoi con «Aggiungi un pasto».')) return;
+    if(apply(nw)) notify('Tolto «' + tkPastiName(k) + '» da tutti i giorni');
+    rerender();
+  };
+  window.tkPastoAddSheet = function(){
+    var p = APP.profile, list = tkPastiList(p);
+    var miss = TK_PASTI.filter(function(x){ return list.indexOf(x[0]) < 0; });
+    var o = document.getElementById('tk-sheet'); if(o) o.remove();
+    var bg = document.createElement('div'); bg.className = 'tk-sheet-bg'; bg.id = 'tk-sheet';
+    bg.innerHTML = '<div class="tk-sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="hd"><b>Aggiungi un pasto</b><button onclick="document.getElementById(\'tk-sheet\').remove()">Chiudi</button></div>'
+      + '<div class="ios-foot" style="padding-top:0">Lo aggiungo a tutti i giorni. Le calorie del giorno restano le stesse: si dividono anche su questo pasto.</div>'
+      + '<div class="ios-card">' + miss.map(function(x){ return '<button class="tkp-li" onclick="tkPastoOn(\'' + x[0] + '\')"><span class="tx">' + x[1] + '</span><span class="chev">+</span></button>'; }).join('') + '</div></div>';
+    bg.addEventListener('click', function(e){ if(e.target === bg) bg.remove(); });
+    document.body.appendChild(bg);
+  };
+  window.tkPastoOn = function(k){
+    var o = document.getElementById('tk-sheet'); if(o) o.remove();
+    var list = tkPastiList(APP.profile).concat([k]), nw = tkPastiOk(list);
+    if(nw && apply(nw)) notify('Aggiunto «' + tkPastiName(k) + '» a tutti i giorni');
+    rerender();
+  };
+
+  // Registrazione: la scelta vale subito (le abitudini degli spuntini la usano)
+  document.addEventListener('change', function(e){
+    if(!e.target || e.target.id !== 'f-pasti' || !APP.profile) return;
+    var ok = tkPastiOk(String(e.target.value || '').split(','));
+    if(ok) { APP.profile.pasti = ok; APP.profile.meal_freq = ok.length <= 3 ? '3' : '5'; }
+  });
+
+  // Io → I tuoi dati: i pasti cambiano senza rifare tutto il menù
+  var _tsd = window.tkSaveDati;
+  if(typeof _tsd === 'function') window.tkSaveDati = function(){
+    var inp = document.getElementById('tf-pasti'), p = APP.profile, nw = null;
+    if(inp && p) {
+      nw = tkPastiOk(String(inp.value || '').split(','));
+      if(!nw) { notify('Scegli almeno 2 pasti, tra cui il pranzo o la cena'); return; }
+      inp.value = tkPastiList(p).join(','); // il resto dei dati si salva come sempre
+    }
+    var r = _tsd.apply(this, arguments);
+    // se il salvataggio si è fermato (un dato da correggere) il modulo è ancora aperto: la scelta resta lì
+    if(inp && document.getElementById('tf-pasti') === inp) { inp.value = nw.join(','); return r; }
+    if(nw && apply(nw)) { notify('Pasti aggiornati in tutti i giorni'); rerender(); }
     return r;
   };
 })();
