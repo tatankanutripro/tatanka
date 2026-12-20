@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.3 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.4 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -29641,26 +29641,64 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       peso: 'Il peso può muoversi di poco per qualche giorno: guarda la media della settimana.',
       all: 'Allenati pure forte, ma scalda bene muscoli e articolazioni prima di iniziare.' },
     lut: { c: '#af52de', t: 'Prima del ciclo',
-      cosa: 'Il corpo consuma un po’ di più (circa 100–200 kcal al giorno). Fame e voglia di dolce aumentano, e si trattiene più acqua.',
-      mangia: ['Se hai più fame, aggiungi uno spuntino di circa 150 kcal: per esempio uno yogurt greco con un quadratino di cioccolato fondente, o una banana. Va bene così', 'Magnesio: cioccolato fondente (almeno 70%), frutta secca, legumi, verdura a foglia verde', 'Meno sale e meno cibi confezionati: meno gonfiore', 'Pasti regolari, senza saltarli: la fame resta più tranquilla'],
+      cosa: 'Il corpo consuma un po’ di più (circa 100–200 kcal al giorno): per questo oggi il piano ha 150 kcal in più. Fame e voglia di dolce aumentano, e si trattiene più acqua.',
+      mangia: ['In questi giorni il tuo piano ha già circa 150 kcal in più: porzioni un po’ più grandi, soprattutto di carboidrati. Non è un errore, serve a tenere a bada la fame', 'Se hai voglia di dolce: un quadratino di cioccolato fondente o una banana, dentro le calorie del giorno', 'Magnesio: cioccolato fondente (almeno 70%), frutta secca, legumi, verdura a foglia verde', 'Meno sale e meno cibi confezionati: meno gonfiore', 'Pasti regolari, senza saltarli: la fame resta più tranquilla'],
       peso: 'Il peso può salire di 0,5–2 kg: è acqua, non grasso. Non tagliare le calorie per questo.',
       all: 'Puoi sentirti più stanca o più calda del solito: va bene ridurre un po’ l’intensità.' }
   };
   function today0(){ var d = new Date(); d.setHours(12, 0, 0, 0); return d; }
   function iso(d){ var m = d.getMonth() + 1, g = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (g < 10 ? '0' : '') + g; }
-  function cycleNow(){
+  function cycleNow(when){
     var p = APP.profile; if(!p || p.sesso !== 'F') return null;
     var c = p.ciclo;
     if(!c) return { ask: true };
     if(!c.on || !c.start) return { off: true };
     var len = Math.min(45, Math.max(21, +c.len || 28)), dur = Math.min(10, Math.max(2, +c.dur || 5));
-    var diff = Math.floor((today0() - new Date(c.start + 'T12:00:00')) / 864e5);
+    var diff = Math.floor(((when || today0()) - new Date(c.start + 'T12:00:00')) / 864e5);
     if(isNaN(diff) || diff < 0) return { off: true };
     var day = diff % len + 1, ovu = len - 14, ph;
     if(day <= dur) ph = 'mes'; else if(day < ovu - 1) ph = 'fol'; else if(day <= ovu + 1) ph = 'ovu'; else ph = 'lut';
     return { day: day, len: len, dur: dur, ovu: ovu, ph: ph, next: len - day + 1, guess: diff >= len };
   }
   window.tkCycleNow = cycleNow;
+
+  // Prima del ciclo il piano ha da solo circa 150 kcal in più (≈ 26 g di carboidrati e 5 g di grassi)
+  var LUT = { kcal: 150, cho: 26, fat: 5 };
+  function dateOfDay(i){ var d = today0(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + i); return d; }
+  function lutealDay(i){ if(i == null || i < 0 || i > 6) return false; var c = cycleNow(dateOfDay(i)); return !!(c && c.ph === 'lut'); }
+  window.tkCycleLuteal = lutealDay;
+  var _g52 = window.get52MacrosForDay;
+  window.get52MacrosForDay = function(macros, dayIndex){
+    var r = _g52.apply(this, arguments);
+    try {
+      if(!r || !macros || macros._ciclo || r._ciclo || r._is52Restricted || !lutealDay(dayIndex)) return r;
+      var o = Object.assign({}, r, { _ciclo: LUT.kcal });
+      ['kcalActual','kcalTraining','kcalTarget'].forEach(function(k){ if(o[k]) o[k] = Math.round(o[k] + LUT.kcal); });
+      ['cho','choPlusTraining'].forEach(function(k){ if(o[k] != null) o[k] = Math.round(o[k] + LUT.cho); });
+      if(o.fat != null) o.fat = Math.round(o.fat + LUT.fat);
+      return o;
+    } catch(e) { return r; }
+  };
+  // Quando la fase cambia, i giorni da oggi a domenica si sistemano da soli (le quantità scelte a mano restano)
+  function syncCycleDays(){
+    try {
+      var p = APP.profile; if(!p || !APP.weekPlan || typeof window.tkRebalanceDay !== 'function') return;
+      var wk = dateOfDay(0).toISOString().slice(0, 10), sig = [0,1,2,3,4,5,6].map(function(i){ return lutealDay(i) ? 1 : 0; }).join('');
+      var prev = p._cicloKcal || {};
+      if(prev.wk === wk && prev.sig === sig) return;
+      if(!prev.sig && sig.indexOf('1') < 0) { p._cicloKcal = { wk: wk, sig: sig }; return; }
+      var t = (new Date().getDay() + 6) % 7, done = false;
+      for(var i = t; i < 7; i++) {
+        if(prev.wk === wk && prev.sig && prev.sig.charAt(i) === sig.charAt(i)) continue;
+        try { if(window.tkRebalanceDay(i)) done = true; } catch(e) {}
+      }
+      p._cicloKcal = { wk: wk, sig: sig };
+      saveState();
+    } catch(e) {}
+  }
+  window.tkCycleSync = syncCycleDays;
+  var _rsw = window.renderSettimana;
+  if(typeof _rsw === 'function') window.renderSettimana = function(){ syncCycleDays(); return _rsw.apply(this, arguments); };
 
   function bar(c){
     var seg = [['mes', c.dur], ['fol', Math.max(0, c.ovu - 2 - c.dur)], ['ovu', 3], ['lut', c.len - c.ovu - 1]];
@@ -29726,6 +29764,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   // Oggi: la scheda del ciclo dopo «Da fare oggi»
   var _rd = window.renderDashboard;
   window.renderDashboard = function(){
+    syncCycleDays();
     var r = _rd.apply(this, arguments);
     try {
       var el = document.getElementById('dashboard-content');
@@ -29749,7 +29788,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var c = p.ciclo || {}, show = (p.sesso || 'M') === 'F';
     foot.insertAdjacentHTML('afterend', '<div id="tkc-io" style="display:' + (show ? 'block' : 'none') + '"><div class="ios-sec">Ciclo mestruale</div><div class="tk-form">'
       + '<div class="tk-fr"><label for="tci-on">Tieni conto del ciclo</label><label class="tk-sw"><input type="checkbox" id="tci-on"' + (c.on ? ' checked' : '') + '><span></span></label></div>'
-      + formRows(c, 'tci') + '</div><div class="ios-foot">Oggi ti dice in che fase sei, cosa cambia e cosa mangiare. Con la pillola senza pause, in gravidanza o in menopausa lascialo spento.</div></div>');
+      + formRows(c, 'tci') + '</div><div class="ios-foot">Oggi ti dice in che fase sei, cosa cambia e cosa mangiare. Nei giorni prima del ciclo il piano ha da solo circa 150 kcal in più. Con la pillola senza pause, in gravidanza o in menopausa lascialo spento.</div></div>');
     return r;
   };
   var _fs = window.tkFormSeg;
@@ -29767,7 +29806,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       if(rr2.err) { notify(rr2.err); return; }
       APP.profile.ciclo = rr2;
     }
-    return _sd.apply(this, arguments);
+    var r = _sd.apply(this, arguments);
+    syncCycleDays();
+    return r;
   };
 
   // Controllo: se il peso è alto nei giorni del ciclo, lo dico
