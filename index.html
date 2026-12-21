@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.8 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.9 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -26992,7 +26992,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       APP.history = arr(b.history); APP.controlloHistory = arr(b.controlloHistory);
       APP.menuArchive = arr(b.menuArchive).filter(function(e){ return e && /^\d{4}-\d{2}-\d{2}$/.test(String(e.from)) && e.plan && typeof e.plan === 'object' && !Array.isArray(e.plan); }).slice(0, 8)
         .map(function(e){ var pl = {}; DAYS.forEach(function(dk){ if(e.plan[dk] && typeof e.plan[dk] === 'object' && !Array.isArray(e.plan[dk])) pl[dk] = e.plan[dk]; }); return { from: String(e.from), to: /^\d{4}-\d{2}-\d{2}$/.test(String(e.to)) ? String(e.to) : String(e.from), plan: pl }; });
-      delete APP.menuPrev; APP.menuWeek = '';
+      delete APP.menuPrev; delete APP.menuHist; APP.menuWeek = '';
       APP.photos = arr(b.photos).filter(function(f){ return f && typeof f.data === 'string' && /^data:image\//.test(f.data); });
       if(p.photo && !(typeof p.photo === 'string' && /^data:image\//.test(p.photo))) p.photo = null;
       if(b.fasting && typeof b.fasting === 'object') { APP.fasting = b.fasting; norm52(APP.fasting); }
@@ -28440,9 +28440,23 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var now = s.day == null ? APP.weekPlan : (APP.weekPlan || {})[DAYS[s.day]];
     if(JSON.stringify(now || {}) === JSON.stringify(s.plan || {})) return;
     if(s.day != null && !hasMeals({ x: 0, lun: s.plan })) return; // il giorno prima era vuoto: niente da riprendere
+    histPush(s);
+  }
+  // v4.9 · Cronologia: si torna indietro un passo alla volta, fino a 20 cambi
+  function histPush(s){
+    if(!s) return;
+    if(!Array.isArray(APP.menuHist)) APP.menuHist = APP.menuPrev ? [APP.menuPrev] : [];
+    APP.menuHist.push(s);
+    if(APP.menuHist.length > 20) APP.menuHist.splice(0, APP.menuHist.length - 20);
     APP.menuPrev = s;
     try { saveState(); } catch(e) {}
   }
+  window.tkHistPush = histPush;
+  window.tkHistLabel = function(s){
+    if(!s) return '';
+    var w = { crea:'menù nuovo', pasto:'pasto cambiato', giorno:'giorno rifatto', dati:'dati cambiati', obiettivo:'obiettivo cambiato', pasti:'pasti cambiati', riusa:'settimana passata riusata', copia:'giorno copiato sulla settimana' }[s.why] || 'menù cambiato';
+    return w + (s.day == null ? '' : ' (' + DAYN[s.day].toLowerCase() + ')');
+  };
   function undoToast(text){
     var t = document.getElementById('tk-undo-toast'); if(t) t.remove();
     t = document.createElement('div'); t.id = 'tk-undo-toast';
@@ -28489,10 +28503,13 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
 
   window.tkMenuUndo = function(noAsk){
     var t = document.getElementById('tk-undo-toast'); if(t) t.remove();
-    var s = APP.menuPrev; if(!s) return;
+    if(!Array.isArray(APP.menuHist)) APP.menuHist = APP.menuPrev ? [APP.menuPrev] : [];
+    var s = APP.menuHist[APP.menuHist.length - 1]; if(!s) return;
     var label = s.day == null ? 'la settimana' : DAYN[s.day];
-    if(noAsk !== true && !confirm('Rimettere il menù di prima per ' + label + '?')) return;
-    var back = snap(s.day, 'annulla'); // così si può tornare anche indietro
+    if(noAsk !== true && !confirm('Annullare l’ultimo cambio (' + window.tkHistLabel(s) + ') e rimettere il menù di prima per ' + label + '?')) return;
+    APP.menuHist.pop();
+    var back = APP.menuHist[APP.menuHist.length - 1] || null;
+    if(s.day != null) APP.currentWeekDay = s.day; // si vede subito il giorno rimesso
     if(s.day == null) {
       APP.weekPlan = copy(s.plan);
       if(Array.isArray(s.training) && s.training.length === 7) APP.trainingDays = s.training.slice();
@@ -28643,6 +28660,18 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       + '<div class="hd" style="padding-top:0;"><b>' + esc(rangeLabel(e)) + '</b></div>'
       + '<div class="tk-mh-day">' + html + '</div>'
       + '<div class="tk-mh-row" style="padding:6px 16px 0;"><button class="btn btn-primary" onclick="tkMenuReuse(' + i + ')">Riusa questo menù</button></div>');
+  };
+  // v4.9 · Il menù di un giorno su tutta la settimana
+  window.tkCopyDayToWeek = function(){
+    var i = curIdx(), src = APP.weekPlan && APP.weekPlan[DAYS[i]];
+    if(!src || !hasMeals({ x: 0, lun: src })) { notify('Prima prepara i pasti di ' + DAYN[i].toLowerCase()); return; }
+    if(!confirm('Copiare il menù di ' + DAYN[i].toLowerCase() + ' su tutti gli altri giorni della settimana?\n\nSe cambi idea tocca «Torna indietro»: torna tutto come prima.')) return;
+    var s = snap(null, 'copia');
+    DAYS.forEach(function(dk, d){ if(d !== i) APP.weekPlan[dk] = copy(src); });
+    keepIfChanged(s);
+    saveState();
+    notify('✅ Menù di ' + DAYN[i].toLowerCase() + ' copiato su tutta la settimana' + (APP.menuLocked ? '' : '. Per tenerlo anche le prossime settimane tocca «Fissa questo menù»'));
+    rerender();
   };
   window.tkMenuReuse = function(i){
     var e = (APP.menuArchive || [])[i]; if(!e) return;
@@ -29277,9 +29306,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     }).join('') + '</div><div class="tkp-legend"><i></i> giorno di allenamento · tocca un giorno per vedere il suo menù</div>';
 
     // Annulla l'ultimo cambio, se c'è
-    var prev = APP.menuPrev;
-    if(prev && (prev.day == null || prev.day === i)) {
-      h += '<div class="tkp-undo"><span>Hai cambiato il menù ' + (prev.day == null ? 'della settimana' : 'di ' + DAYN[prev.day].toLowerCase()) + '.</span><button onclick="tkMenuUndo()">Torna a prima</button></div>';
+    var hist = Array.isArray(APP.menuHist) ? APP.menuHist : (APP.menuPrev ? [APP.menuPrev] : []);
+    var prev = hist[hist.length - 1];
+    if(prev) {
+      h += '<div class="tkp-undo"><span>Ultimo cambio: ' + esc(window.tkHistLabel ? window.tkHistLabel(prev) : 'menù cambiato') + '.' + (hist.length > 1 ? '<small style="display:block;color:var(--ios-label2);font-size:12px;margin-top:2px">Puoi tornare indietro di ' + hist.length + ' passi.</small>' : '') + '</span><button onclick="tkMenuUndo()">Torna indietro</button></div>';
     }
 
     // Il giorno
@@ -29327,6 +29357,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var nArch = (APP.menuArchive || []).length;
     h += '<div class="tkp-h2"><span>Il menù</span></div><div class="ios-card" id="tkp-menu">'
       + '<button class="tkp-li" onclick="generateCurrentDay()"><span class="ic" style="background:rgba(211,47,47,.12);color:#d32f2f">' + SWAP + '</span><span class="tx">Crea un menù nuovo per ' + DAYN[i].toLowerCase() + '<small>Rifà tutti i pasti del giorno</small></span><span class="chev">' + CHEV + '</span></button>'
+      + '<button class="tkp-li" onclick="tkCopyDayToWeek()"><span class="ic" style="background:rgba(48,184,90,.14);color:#30b85a">⧉</span><span class="tx">Usa questo menù tutta la settimana<small>Copia i pasti di ' + DAYN[i].toLowerCase() + ' su tutti gli altri giorni</small></span><span class="chev">' + CHEV + '</span></button>'
       + '<button class="tkp-li' + (APP.menuLocked ? ' on' : '') + '" onclick="tkMenuLock()"><span class="ic" style="background:rgba(255,159,10,.16)">📌</span><span class="tx">' + (APP.menuLocked ? 'Menù fissato' : 'Fissa questo menù') + '<small>' + (APP.menuLocked ? 'Resta uguale anche le prossime settimane. Tocca per sbloccare.' : 'Ogni lunedì ne arriva uno nuovo. Fissalo per tenerlo.') + '</small></span></button>'
       + '<button class="tkp-li" onclick="tkMenuHistory()"><span class="ic" style="background:rgba(10,132,255,.12)">🗂️</span><span class="tx">Settimane passate' + (nArch ? ' (' + nArch + ')' : '') + '<small>Guarda o riusa i menù di prima</small></span><span class="chev">' + CHEV + '</span></button>'
       + '<button class="tkp-li" onclick="tkPrint()"><span class="ic" style="background:rgba(118,118,128,.14)">🖨️</span><span class="tx">Stampa la settimana<small>Anche come PDF</small></span><span class="chev">' + CHEV + '</span></button>'
@@ -29405,9 +29436,9 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {}
       });
     } finally { window.notify = _n; window.confirm = _c; window._tkInCrea = false; }
-    APP.menuPrev = snap; // «Torna a prima» rimette pasti e menù di prima
+    snap.pasti = old; // «Torna a prima» rimette pasti e menù di prima
     APP.menuPrevPasti = old;
-    saveState();
+    if(window.tkHistPush) window.tkHistPush(snap); else { APP.menuPrev = snap; saveState(); }
     return true;
   }
   window.tkPastiApply = apply;
@@ -29415,9 +29446,9 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   // «Torna a prima» rimette anche i pasti scelti prima
   var _undo = window.tkMenuUndo;
   if(typeof _undo === 'function') window.tkMenuUndo = function(){
-    var s = APP.menuPrev, op = APP.menuPrevPasti;
+    var h = APP.menuHist || [], s = h.length ? h[h.length - 1] : APP.menuPrev, op = (s && s.pasti) || APP.menuPrevPasti;
     var r = _undo.apply(this, arguments);
-    if(s && s.why === 'pasti' && op && APP.menuPrev !== s && APP.profile) { var cur = tkPastiList(APP.profile); APP.profile.pasti = op; APP.profile.meal_freq = op.length <= 3 ? '3' : '5'; APP.menuPrevPasti = cur; if(APP.menuPrev) APP.menuPrev.why = 'pasti'; saveState(); rerender(); }
+    if(s && s.why === 'pasti' && op && APP.menuPrev !== s && APP.profile) { APP.profile.pasti = op; APP.profile.meal_freq = op.length <= 3 ? '3' : '5'; saveState(); rerender(); }
     return r;
   };
 
