@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.7 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.8 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -25283,7 +25283,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
 #tk-cook .nav .f { background: #d32f2f; color: #fff; }
 
 /* Guida dal vivo */
-#tk-gblock { position: fixed; inset: 0; z-index: 4000; }
+#tk-gblock { position: fixed; inset: 0; z-index: 4000; touch-action: none; }
+html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-behavior: none; }
 #tk-gspot { position: fixed; z-index: 4001; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); pointer-events: none; transition: all .3s ease; }
 #tk-gbub { position: fixed; z-index: 4002; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; background: var(--ios-card, #fff); border-radius: 18px; padding: 16px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 #tk-gbub .ct { font-size: 12px; font-weight: 600; color: var(--ios-label2, #6e6e73); text-transform: uppercase; letter-spacing: .3px; }
@@ -25837,8 +25838,18 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   CH.primi = { t:'Primi passi', s:[CH.oggi.s[0], CH.oggi.s[1], CH.oggi.s[2], CH.oggi.s[3], CH.piano.s[0], CH.piano.s[1], CH.piano.s[3]] };
 
   var G = null;
+  // Durante la guida la pagina non scorre: si vede solo il punto indicato
+  function gNoScroll(e){ var b = document.getElementById('tk-gbub'); if(b && b.contains(e.target)) return; e.preventDefault(); }
+  function gNoKeys(e){ if([' ','PageUp','PageDown','Home','End','ArrowUp','ArrowDown'].indexOf(e.key) >= 0 && !(e.target && /INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))) e.preventDefault(); }
+  function gLock(on){
+    document.documentElement.classList.toggle('tk-glock', on);
+    var m = on ? 'addEventListener' : 'removeEventListener', o = { passive: false };
+    document[m]('touchmove', gNoScroll, o); document[m]('wheel', gNoScroll, o); document[m]('keydown', gNoKeys);
+    window[m]('scroll', gPlace);
+  }
   function gEnd(){
     Voice.stop();
+    gLock(false);
     ['tk-gblock','tk-gspot','tk-gbub'].forEach(function(id){ var e = document.getElementById(id); if(e) e.remove(); });
     window.removeEventListener('resize', gPlace);
     G = null;
@@ -25892,6 +25903,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var sp = document.createElement('div'); sp.id = 'tk-gspot'; document.body.appendChild(sp);
     var bu = document.createElement('div'); bu.id = 'tk-gbub'; bu.setAttribute('role', 'dialog'); document.body.appendChild(bu);
     window.addEventListener('resize', gPlace);
+    gLock(true);
     gShow();
   };
   window.tkGuideGo = function(d){
