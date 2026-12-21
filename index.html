@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.6 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.7 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -24185,9 +24185,9 @@ html[data-theme="dark"] .ios-seg button.on { background: #636366; }
          function(p){ return p.attivita ? '' : 'Indica quanto ti alleni'; },
          null ],
     4: [ function(p){ return p.dieta ? '' : 'Scegli il tuo tipo di alimentazione'; },
-         function(p){ var a = p.abitudini || {}; return ((a.colazione || []).length || (a.skip && a.skip.colazione)) ? '' : 'Tocca almeno una cosa, oppure "Salto la colazione"'; },
-         function(p){ return ((p.abitudini || {}).pranzo || []).length ? '' : 'Tocca almeno una cosa che mangi a pranzo'; },
-         function(p){ return ((p.abitudini || {}).cena || []).length ? '' : 'Tocca almeno una cosa che mangi a cena'; },
+         function(p){ var a = p.abitudini || {}; return ((a.colazione || []).length || (a.skip && a.skip.colazione) || (a.altro && a.altro.colazione)) ? '' : 'Tocca almeno una cosa, oppure "Altro" o "Salto la colazione"'; },
+         function(p){ var a = p.abitudini || {}; return ((a.pranzo || []).length || (a.altro && a.altro.pranzo)) ? '' : 'Tocca almeno una cosa che mangi a pranzo, oppure "Altro"'; },
+         function(p){ var a = p.abitudini || {}; return ((a.cena || []).length || (a.altro && a.altro.cena)) ? '' : 'Tocca almeno una cosa che mangi a cena, oppure "Altro"'; },
          null,
          null ]
   };
@@ -24242,8 +24242,11 @@ html[data-theme="dark"] .ios-seg button.on { background: #636366; }
       if(err) { notify('⚠️ ' + err); return; }
       sub++; show(); return;
     }
+    // se il passo non va avanti (manca una risposta) si resta sulla stessa domanda
+    var before = currentStep, keep = sub;
     sub = 0;
     _next();
+    if(currentStep === before) { sub = keep; show(); }
   };
 
   var _prev = window.prevStep;
@@ -24303,6 +24306,7 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     var p = APP.profile || (APP.profile = {});
     if(!p.abitudini) p.abitudini = { colazione:[], pranzo:[], cena:[], spuntino:[], skip:{} };
     if(!p.abitudini.skip) p.abitudini.skip = {};
+    if(!p.abitudini.altro) p.abitudini.altro = {};
     return p.abitudini;
   }
 
@@ -24334,6 +24338,7 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
       if(!_habitBuild(m.group, pr.k, dieta, all)) return; // non adatto a dieta o allergie
       chips += '<button class="hb-chip' + (chosen[pr.k] ? ' on' : '') + '" onclick="hbToggle(\'' + m.g + '\',\'' + m.group + '\',\'' + pr.k + '\')">' + esc(pr.l) + '</button>';
     });
+    chips += '<button class="hb-chip skip' + (a.altro[m.g] ? ' on' : '') + '" onclick="hbAltro(\'' + m.g + '\')">Altro</button>';
     if(m.skip) chips += '<button class="hb-chip skip' + (a.skip[m.g] ? ' on' : '') + '" onclick="hbSkip(\'' + m.g + '\')">' + esc(m.skip) + '</button>';
     var mine = (a[m.g] || []).filter(function(o){ return !o.key; });
     var mineHtml = '';
@@ -24341,8 +24346,9 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
       mineHtml += '<div><span>' + esc(clean(f.n)) + ' <small>' + f.grams + ' g</small></span><button onclick="hbRemoveMine(\'' + m.g + '\',' + i + ')">Togli</button></div>';
     }); });
     box.innerHTML = '<div class="hb-chips">' + chips + '</div>'
+      + (a.altro[m.g] ? '<div class="hb-note">Va bene: per questo pasto ti proponiamo noi qualcosa di adatto a te. Potrai sempre cambiarlo nel piano.</div>' : '')
       + (a.skip[m.g] ? '' :
-        '<div class="hb-sub">Altro</div>'
+        '<div class="hb-sub">Cerca un altro alimento</div>'
         + '<div class="hb-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
         + '<input type="search" placeholder="Cerca un alimento" autocomplete="off" oninput="hbSearch(\'' + m.g + '\', this.value)"></div>'
         + '<div class="hb-res" id="hb-res-' + m.g + '"></div>'
@@ -24358,14 +24364,21 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     if(i >= 0) list.splice(i, 1);
     else {
       var opt = _habitBuild(group, key, p.dieta || 'onnivoro', p.allergie || 'nessuna');
-      if(opt) { list.push(opt); a.skip[g] = false; }
+      if(opt) { list.push(opt); a.skip[g] = false; a.altro[g] = false; }
     }
     hbRender(MEALS.find(function(m){ return m.g === g; }));
   };
   window.hbSkip = function(g){
     var a = ab();
     a.skip[g] = !a.skip[g];
-    if(a.skip[g]) a[g] = [];
+    if(a.skip[g]) { a[g] = []; a.altro[g] = false; }
+    hbRender(MEALS.find(function(m){ return m.g === g; }));
+  };
+  // "Altro": quello che mangio non c'è, il pasto lo propone l'app
+  window.hbAltro = function(g){
+    var a = ab();
+    a.altro[g] = !a.altro[g];
+    if(a.altro[g]) { a[g] = []; a.skip[g] = false; }
     hbRender(MEALS.find(function(m){ return m.g === g; }));
   };
   window.hbSearch = function(g, q){
@@ -24382,7 +24395,7 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     box.innerHTML = res.length ? res.map(function(i){
       var b = DB_BASES[i];
       return '<button onclick="hbAddMine(\'' + g + '\',' + i + ')"><span>' + esc(clean(b[0])) + '</span><small>Aggiungi</small></button>';
-    }).join('') : '<div class="hb-note">Nessun alimento trovato.</div>';
+    }).join('') : '<div class="hb-note">Nessun alimento trovato. Se non lo trovi, tocca «Altro» qui sopra: per questo pasto ti proponiamo noi qualcosa.</div>';
   };
   // Porzione tipica: dalla porzione del database o per categoria
   function typicalGrams(b){
@@ -24405,7 +24418,7 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     var mine = list.find(function(o){ return !o.key; });
     if(!mine) { mine = { label: 'I tuoi alimenti', items: [] }; list.push(mine); }
     mine.items.push(_habitFoodFromBase(b, typicalGrams(b)));
-    a.skip[g] = false;
+    a.skip[g] = false; a.altro[g] = false;
     hbRender(MEALS.find(function(m){ return m.g === g; }));
   };
   window.hbRemoveMine = function(g, idx){
@@ -24701,8 +24714,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
       renderProfiloView(); return;
     }
     var a = p.abitudini || {};
-    if(!(a.pranzo || []).length || !(a.cena || []).length) { notify('⚠️ Scegli almeno una cosa per pranzo e una per cena'); return; }
-    if(!(a.colazione || []).length && !(a.skip && a.skip.colazione)) { notify('⚠️ Scegli la colazione oppure "Salto la colazione"'); return; }
+    var al = a.altro || {};
+    if((!(a.pranzo || []).length && !al.pranzo) || (!(a.cena || []).length && !al.cena)) { notify('⚠️ Scegli almeno una cosa per pranzo e una per cena, oppure "Altro"'); return; }
+    if(!(a.colazione || []).length && !(a.skip && a.skip.colazione) && !al.colazione) { notify('⚠️ Scegli la colazione, oppure "Altro" o "Salto la colazione"'); return; }
     if(p.macros) {
       APP.trainingDays = APP.trainingDays || autoSetTrainingDays(p.allenamento);
       APP.weekPlan = generateWeekPlan(p, p.macros);
