@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.0 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.1 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -28924,6 +28924,12 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
 .tko-water button { width: auto !important; min-width: 40px; }
 .tko-b3 button { width: auto !important; margin: 0; }
 .tko-peso span { font-size: 15px; color: var(--ios-label2, #6e6e73); }
+/* v5.1 · misure del mattino: peso e temperatura, evidenziate finché mancano */
+.tko-todo .tko-step.tko-hot { background: rgba(211,47,47,.07); box-shadow: inset 4px 0 0 #d32f2f; }
+.tko-todo .tko-step.tko-hot .tko-num { background: #d32f2f; border-color: #d32f2f; color: #fff; }
+.tko-mis { flex-wrap: wrap; }
+.tko-mis label { display: flex; align-items: center; gap: 5px; margin: 0; }
+.tko-mis input { width: 78px !important; }
 .tko-peso button, .tko-water button, .tko-step .tko-lnk { border: none; border-radius: 10px; padding: 9px 14px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
 .tko-peso button { background: var(--ios-accent, #d32f2f); color: #fff; margin-left: auto; }
 .tko-water { display: flex; gap: 6px; align-items: center; flex: none; }
@@ -29028,16 +29034,20 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var pesoOk = !!c.td.peso;
     var nE = c.keys.filter(function(k){ return c.eaten[k]; }).length, pastiOk = c.keys.length && nE >= c.keys.length;
     var g = Number(c.td.acqua) || 0, gG = glassesGoal(c), acquaOk = g >= gG;
-    var n = (pesoOk ? 1 : 0) + (pastiOk ? 1 : 0) + (acquaOk ? 1 : 0);
+    var tempOk = !!c.td.temp, misOk = pesoOk && tempOk;
+    var n = (misOk ? 1 : 0) + (pastiOk ? 1 : 0) + (acquaOk ? 1 : 0);
     var h = '<div class="ios-sec">Da fare oggi<small>' + n + ' di 3</small></div><div class="ios-card tko-todo" id="tko-todo">';
     if(n === 3) {
       return h + '<div class="tko-done"><span class="tko-num" style="background:#34c759;border-color:#34c759;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;">' + CHECK + '</span>Tutto fatto per oggi. Ottimo lavoro!</div></div>';
     }
-    // 1 · peso
-    h += '<div class="tko-step' + (pesoOk ? ' ok' : '') + '"><span class="tko-num">' + (pesoOk ? CHECK : '1') + '</span><div class="tko-tx">';
-    if(pesoOk) h += '<b>Peso di oggi: ' + String(c.td.peso).replace('.', ',') + NB + 'kg</b><button class="tko-lnk" onclick="openDatiGiornalieri()">Modifica o aggiungi misure</button>';
-    else h += '<b>Pesati</b><small>Al mattino, a digiuno, prima di mangiare. Serve a capire se il piano funziona.</small>'
-      + '<div class="tko-peso"><input id="tko-peso-in" inputmode="decimal" placeholder="es. ' + esc(String(c.p.peso || '').replace('.', ',')) + '" aria-label="Peso di oggi in kg" onkeydown="if(event.key===\'Enter\')tkSavePeso()"><span>kg</span><button onclick="tkSavePeso()">Salva</button></div>';
+    // 1 · misure del mattino: peso e temperatura (v5.1)
+    h += '<div class="tko-step' + (misOk ? ' ok' : ' tko-hot') + '" id="tko-misure"><span class="tko-num">' + (misOk ? CHECK : '1') + '</span><div class="tko-tx">';
+    if(misOk) h += '<b>Misure del mattino: ' + String(c.td.peso).replace('.', ',') + NB + 'kg · ' + String(c.td.temp).replace('.', ',') + NB + '°C</b><button class="tko-lnk" onclick="openDatiGiornalieri()">Modifica o aggiungi misure</button>';
+    else h += '<b>' + (pesoOk ? 'Manca la temperatura' : 'Misure del mattino') + '</b><small>Appena sveglio, prima di mangiare, sempre allo stesso modo. Peso e temperatura insieme dicono al piano se deve cambiare.</small>'
+      + '<div class="tko-peso tko-mis">'
+      + (pesoOk ? '' : '<label><input id="tko-peso-in" inputmode="decimal" placeholder="es. ' + esc(String(c.p.peso || '').replace('.', ',')) + '" aria-label="Peso di oggi in kg" onkeydown="if(event.key===\'Enter\')tkSavePeso()"><span>kg</span></label>')
+      + '<label><input id="tko-temp-in" inputmode="decimal" placeholder="es. 36,5" aria-label="Temperatura di oggi in gradi" onkeydown="if(event.key===\'Enter\')tkSavePeso()"><span>°C</span></label>'
+      + '<button onclick="tkSavePeso()">Salva</button></div>';
     h += '</div></div>';
     // 2 · pasti
     h += '<div class="tko-step' + (pastiOk ? ' ok' : '') + '"><span class="tko-num">' + (pastiOk ? CHECK : '2') + '</span><div class="tko-tx">'
@@ -29054,15 +29064,19 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   };
   // Salva il peso passando dai controlli di sempre (numero sensato, avvisi, ricalcolo del piano)
   window.tkSavePeso = function(){
-    var inp = document.getElementById('tko-peso-in'); if(!inp) return;
-    var v = String(inp.value || '').trim().replace(',', '.');
-    var w = parseFloat(v);
-    if(!(w >= 30 && w <= 300)) { notify('Scrivi il peso in kg, per esempio ' + String(APP.profile.peso || 70).replace('.', ',')); inp.focus(); return; }
+    var inp = document.getElementById('tko-peso-in'), ti = document.getElementById('tko-temp-in');
+    if(!inp && !ti) return;
+    var rd = function(e){ return e ? parseFloat(String(e.value || '').trim().replace(',', '.')) : NaN; };
+    var w = rd(inp), t = rd(ti), hasW = inp && String(inp.value || '').trim() !== '', hasT = ti && String(ti.value || '').trim() !== '';
+    if(!hasW && !hasT) { notify(inp ? 'Scrivi il peso e la temperatura di stamattina' : 'Scrivi la temperatura di stamattina, per esempio 36,5'); (inp || ti).focus(); return; }
+    if(hasW && !(w >= 30 && w <= 300)) { notify('Scrivi il peso in kg, per esempio ' + String(APP.profile.peso || 70).replace('.', ',')); inp.focus(); return; }
+    if(hasT && !(t >= 34 && t <= 42)) { notify('Scrivi la temperatura in gradi, per esempio 36,5'); ti.focus(); return; }
     var modal = document.getElementById('modal-dati-giornalieri');
     if(modal) modal.style.visibility = 'hidden';
     try {
       openDatiGiornalieri();
-      var f = document.getElementById('input-peso-oggi'); if(f) f.value = String(w).replace('.', ',');
+      var f = document.getElementById('input-peso-oggi'); if(f && hasW) f.value = String(w).replace('.', ',');
+      var ft = document.getElementById('input-temp-oggi'); if(ft && hasT) ft.value = String(t).replace('.', ',');
       saveDatiGiornalieri();
     } finally {
       if(modal) { try { closeModal('modal-dati-giornalieri'); } catch(e) {} modal.style.visibility = ''; }
