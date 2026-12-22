@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 4.9 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.0 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -748,7 +748,7 @@ body {
       <input type="number" class="form-input" id="input-peso-oggi" placeholder="es. 78.5" step="0.1">
     </div>
     <div class="form-group">
-      <label class="form-label">Temperatura corporea (°C)</label>
+      <label class="form-label">Temperatura corporea (°C) · al mattino, appena sveglio</label>
       <input type="number" class="form-input" id="input-temp-oggi" placeholder="es. 36.6" step="0.1">
     </div>
     <div class="form-group">
@@ -6736,7 +6736,7 @@ const TTS_SCRIPTS = {
   ch5: [
     'Nella pagina Grafici puoi monitorare l andamento nel tempo. I grafici si aggiornano automaticamente ogni volta che inserisci le misurazioni mattutine.',
     'Il grafico del peso mostra l andamento nelle ultime due settimane. Ricorda: ciò che conta è il trend generale, non il singolo giorno.',
-    'Se vuoi, puoi annotare anche la temperatura corporea: è solo un diario personale, non un indicatore di salute.',
+    'Annota anche la temperatura corporea, ogni mattina appena sveglio e sempre allo stesso modo. Il giorno singolo non conta: l app guarda la media di più giorni e, insieme al peso, la usa per capire se il corpo si sta abituando alla dieta e adattare il piano.',
     'Aggiungi foto di progressione ogni due o tre settimane. Tocca la X rossa nell angolo della foto per eliminarla. Nel tempo vedrai la tua trasformazione fisica.',
   ],
   ch6: [
@@ -7265,7 +7265,7 @@ function getTutorialSteps(chId) {
           });
           if(show>1) drawText(ctx,'Peso attuale: '+pts[show-1]+'kg',200,180,10,'#aaa',400);
         }},
-      { title:'Diario temperatura', body:'Annotazione facoltativa: non è un indicatore di salute.', bg:'#0a0a0a', accent:'#e65100',
+      { title:'Temperatura corporea', body:'Conta la media di più giorni: insieme al peso aiuta l app ad adattare il piano.', bg:'#0a0a0a', accent:'#e65100',
         draw: (ctx,t) => {
           drawPhone(ctx,t);
           drawText(ctx,'🌡️ Temperatura Corporea',200,40,12,'#fff',700);
@@ -18604,7 +18604,7 @@ function renderTempChart() {
     return '<div class="mini-bar" style="background:'+c+';height:'+h+'px;"></div>';
   }).join('');
   return '<div class="mini-chart">'+bars+'</div>'
-    +'<div style="font-size:10px;color:var(--text-muted);margin-top:4px;">Diario personale · non è un indicatore di salute</div>';
+    +'<div style="font-size:10px;color:var(--text-muted);margin-top:4px;">Il giorno singolo non conta: conta la media di più giorni</div>';
 }
 function renderTimeline() {
   if(!APP.history||APP.history.length===0) return '<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:13px;"><div style="font-size:28px;margin-bottom:6px;">📅</div>Nessun evento registrato ancora.</div>';
@@ -23605,7 +23605,7 @@ body { -webkit-font-smoothing: antialiased; }
        + expRow({icon:'chart', color:'#30b85a', title:'Andamento del peso', detail:pesi.length ? (pesi.length === 1 ? '1 misura' : pesi.length + ' misure') : ''}, pesi.length < 2 ? empty('Registra il peso per almeno due giorni per vedere il grafico.') : renderMiniChart(pesi.map(function(x){ return x.v; }), '#d32f2f', pesi.map(function(x){ return x.d; })))
        + expRow({icon:'photo', color:'#ff9f0a', title:'Foto dei progressi', detail:(APP.photos || []).length || ''}, fotoHtml)
        + expRow({icon:'check', color:'#0a84ff', title:'Controlli', detail:hist.length || ''}, ctrlHtml)
-       + expRow({icon:'therm', color:'#8e8e93', title:'Diario temperatura'}, renderTempChart())
+       + expRow({icon:'therm', color:'#8e8e93', title:'Andamento temperatura'}, renderTempChart())
        + expRow({icon:'clock', color:'#5856d6', title:'Cronologia'}, cron)
        + '</div>';
 
@@ -29921,6 +29921,200 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         var box = document.getElementById('risultato-controllo-content');
         if(box && !box.querySelector('.tkc-note')) box.insertAdjacentHTML('beforeend', '<div class="tkc-note"><b>Sei nei giorni ' + (c.ph === 'mes' ? 'del ciclo' : 'prima del ciclo') + '.</b> Il peso di oggi può essere più alto di 0,5–2 kg per l’acqua trattenuta. Per un confronto giusto rifai il controllo qualche giorno dopo la fine delle mestruazioni.</div>');
       }, 60);
+    } catch(e) {}
+    return r;
+  };
+})();
+</script>
+
+<!-- ============================================================
+     TEMPERATURA E PESO GUIDANO IL PIANO (v5.0)
+     Conta solo la media di più giorni, mai il giorno singolo.
+     Ogni 2 settimane al massimo l'app confronta la media degli
+     ultimi 7 giorni con quella di 2 settimane prima (4 settimane
+     per le donne che non segnano il ciclo; con il ciclo segnato
+     i giorni prima del ciclo valgono 0,3 °C in meno).
+     Solo con un obiettivo di dimagrimento:
+     - peso fermo + temperatura in calo  → 5 giorni a mantenimento
+     - peso fermo + temperatura stabile  → −100 kcal
+     - peso che scende troppo + temp in calo → +100 kcal
+     Limiti: ±300 kcal in tutto, mai sotto le soglie minime,
+     niente modifiche con meno di 4 misure per periodo o con
+     una media degli ultimi 3 giorni da 37,5 °C in su.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  var DAY = 864e5, DEFICIT = ['dimagrimento','peaking'];
+  var COOLDOWN = 14, STEP = 100, MAXADJ = 300, PAUSA = 5, MIN_N = 4;
+  function keyAgo(n){ return new Date(Date.now() - n * DAY).toISOString().split('T')[0]; }
+  function fmt(x){ return String(Math.round(x * 10) / 10).replace('.', ','); }
+  function avg(a){ return a.length ? a.reduce(function(s, x){ return s + x; }, 0) / a.length : null; }
+  function dateTxt(k){ try { return new Date(k + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }); } catch(e) { return k; } }
+  function st(p){
+    var s = p.tkTemp;
+    if(!s || typeof s !== 'object' || Array.isArray(s)) s = p.tkTemp = {};
+    s.adj = Math.max(-MAXADJ, Math.min(MAXADJ, Math.round(Number(s.adj) || 0)));
+    if(s.pausaFino && !/^\d{4}-\d{2}-\d{2}$/.test(String(s.pausaFino))) delete s.pausaFino;
+    return s;
+  }
+  function cycleOn(p){ return !!(p && p.sesso === 'F' && p.ciclo && p.ciclo.on && p.ciclo.start && typeof window.tkCycleNow === 'function'); }
+  // temperatura di un giorno; con norm i giorni prima del ciclo valgono 0,3 °C in meno
+  function tempOf(k, v, p, norm){
+    var t = Number(v && v.temp); if(!(t >= 34 && t <= 42)) return null;
+    if(norm && cycleOn(p)) { try { var c = window.tkCycleNow(new Date(k + 'T12:00:00')); if(c && (c.ph === 'lut' || c.ph === 'ovu')) t -= 0.3; } catch(e) {} }
+    return t;
+  }
+  // valori da "from" giorni fa fino a "to" giorni fa (compresi)
+  function vals(field, from, to, norm){
+    var p = APP.profile, dd = APP.dailyData || {}, out = [];
+    for(var i = to; i <= from; i++) {
+      var k = keyAgo(i), v = dd[k]; if(!v) continue;
+      var x = field === 'temp' ? tempOf(k, v, p, norm) : (Number(v.peso) >= 30 && Number(v.peso) <= 300 ? Number(v.peso) : null);
+      if(x != null) out.push(x);
+    }
+    return out;
+  }
+  function gapDays(p){ return (p && p.sesso === 'F' && !cycleOn(p)) ? 28 : 14; }
+
+  // Tendenza della temperatura (per la pagina Io)
+  window.tkTempTrend = function(){
+    var p = APP.profile; if(!p) return null;
+    var raw = vals('temp', 6, 0, false), g = gapDays(p);
+    var now = vals('temp', 6, 0, true), prev = vals('temp', g + 6, g, true);
+    var r = { n: raw.length, avg: avg(raw), dir: null };
+    if(now.length >= 3 && prev.length >= 3) { var d = avg(now) - avg(prev); r.dir = d <= -0.15 ? 'calo' : d >= 0.15 ? 'salita' : 'stabile'; r.diff = d; }
+    return r;
+  };
+
+  function decide(p){
+    var g = gapDays(p);
+    var hot = vals('temp', 2, 0, false);
+    if(hot.length && avg(hot) >= 37.5) return { tipo: 'febbre' };
+    var tN = vals('temp', 6, 0, true), tP = vals('temp', g + 6, g, true), wN = vals('peso', 6, 0), wP = vals('peso', g + 6, g);
+    if(tN.length < MIN_N || tP.length < MIN_N || wN.length < MIN_N || wP.length < MIN_N) return { tipo: 'pochi' };
+    var dT = avg(tN) - avg(tP), w = avg(wN), rate = (w - avg(wP)) / (g / 7);   // kg a settimana
+    var calo = dT <= -0.15, fermo = rate > -0.1, veloce = rate < -0.01 * w;
+    if(fermo && calo) return { tipo: 'pausa', dT: dT, rate: rate };
+    if(fermo) return { tipo: 'taglio', dT: dT, rate: rate };
+    if(veloce && calo) return { tipo: 'alza', dT: dT, rate: rate };
+    return { tipo: 'ok', dT: dT, rate: rate };
+  }
+
+  // Le calorie del piano tengono conto dell'adeguamento e della pausa
+  var _cm = window.calcMacros;
+  if(typeof _cm === 'function') window.calcMacros = function(p){
+    var m = _cm.apply(this, arguments);
+    try {
+      if(!m || !p || !p.tkTemp || !(m.tdee > 0)) return m;
+      var s = st(p);
+      if(s.obj && s.obj !== p.obiettivo) { s.adj = 0; delete s.pausaFino; delete s.obj; }   // obiettivo cambiato: si riparte puliti
+      if(DEFICIT.indexOf(p.obiettivo) < 0) return m;
+      var today = getTodayKey(), floor = Math.max(p.sesso === 'F' ? 1200 : 1500, Math.round(m.tdee * 0.75));
+      var target = (s.pausaFino && today <= s.pausaFino) ? Math.max(m.kcalActual, Math.round(m.tdee)) : m.kcalActual + s.adj;
+      target = Math.max(floor, Math.min(Math.round(m.tdee * 1.1), target));
+      var d = target - m.kcalActual; if(Math.abs(d) < 20) return m;
+      var cho = Math.max(100, Math.round(m.cho + d / 4));
+      m.cho = cho; m.choPlusTraining = cho + 30;
+      m.kcalActual = Math.round(m.pro * 4 + m.fat * 9 + cho * 4);
+      m.kcalTraining = Math.round(m.pro * 4 + m.fat * 9 + m.choPlusTraining * 4);
+      m.kcalTarget = m.kcalActual;
+      if(window.tkGoalPlan) window.tkGoalPlan(p, m);
+    } catch(e) {}
+    return m;
+  };
+
+  function rerender(){
+    try {
+      if(currentTab === 'profilo-view' && typeof renderProfiloView === 'function') renderProfiloView();
+      else if(currentTab === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+      else if(currentTab === 'settimana' && typeof renderSettimana === 'function') renderSettimana();
+    } catch(e) {}
+  }
+  function apply(p, s, tipo, testo){
+    var kOld = p.macros.kcalActual;
+    p.macros = calcMacros(p);
+    var kNew = p.macros.kcalActual;
+    for(var i = 0; i < 7; i++) { try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
+    s.at = Date.now(); s.obj = p.obiettivo;
+    s.last = { date: getTodayKey(), tipo: tipo, testo: testo, da: kOld, a: kNew };
+    if(!APP.history) APP.history = [];
+    APP.history.push({ date: new Date().toISOString(), type: 'adattamento', text: testo + (kOld !== kNew ? ' (calorie ' + kOld + ' → ' + kNew + ')' : '') });
+    saveState();
+    notify(testo + (kOld !== kNew ? ': ' + kNew + ' kcal al giorno' : ''));
+    rerender();
+  }
+  function check(){
+    try {
+      var p = APP.profile; if(!p || !p.macros) return;
+      var s = st(p), today = getTodayKey();
+      if(s.pausaFino) {
+        if(today > s.pausaFino) { delete s.pausaFino; apply(p, s, 'ripresa', 'Pausa finita: si riparte con il piano per perdere grasso'); }
+        return;
+      }
+      if(DEFICIT.indexOf(p.obiettivo) < 0) return;
+      if(s.at && Date.now() - s.at < COOLDOWN * DAY) return;
+      var d = decide(p);
+      if(d.tipo === 'pausa') {
+        s.pausaFino = keyAgo(-(PAUSA - 1));
+        apply(p, s, 'pausa', 'Peso fermo e temperatura in calo: il corpo si è abituato. Per ' + PAUSA + ' giorni mangi a calorie di mantenimento, poi si riparte');
+      } else if(d.tipo === 'taglio') {
+        var kOld = p.macros.kcalActual, prev = s.adj;
+        s.adj = Math.max(-MAXADJ, s.adj - STEP);
+        var test = calcMacros(p);
+        if(s.adj === prev || test.kcalActual >= kOld - 20) {
+          s.adj = prev; s.at = Date.now(); s.obj = p.obiettivo;
+          s.last = { date: today, tipo: 'minimo', testo: 'Peso fermo, ma sei già alle calorie minime sicure: non scendo oltre. Aggiungi movimento ogni giorno (una camminata di 30 minuti)' };
+          saveState(); rerender();
+        } else apply(p, s, 'taglio', 'Peso fermo da ' + (gapDays(p) / 7) + ' settimane con temperatura stabile: calorie un po’ più basse');
+      } else if(d.tipo === 'alza') {
+        if(s.adj >= MAXADJ) return;
+        s.adj = Math.min(MAXADJ, s.adj + STEP);
+        apply(p, s, 'alza', 'Stai perdendo peso troppo in fretta e la temperatura scende: calorie un po’ più alte, per perdere grasso e non muscolo');
+      }
+    } catch(e) {}
+  }
+  window.tkTempCheck = check;
+
+  var _sdg = window.saveDatiGiornalieri;
+  if(typeof _sdg === 'function') window.saveDatiGiornalieri = function(){
+    var r = _sdg.apply(this, arguments);
+    setTimeout(check, 1200);   // dopo il ricalcolo dal peso
+    return r;
+  };
+  if(document.readyState === 'complete') setTimeout(check, 2500);
+  else window.addEventListener('load', function(){ setTimeout(check, 2500); });
+
+  // ───────── Pagina Io: la temperatura accanto al peso ─────────
+  var THERM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>';
+  var CV = '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>';
+  var DIR = { calo: 'in calo', salita: 'in salita', stabile: 'stabile' };
+  function note(p){
+    var s = p.tkTemp || {}, today = getTodayKey();
+    if(s.pausaFino && today <= s.pausaFino) return '<b>Pausa dalla dieta fino al ' + dateTxt(s.pausaFino) + '.</b> Mangi a calorie di mantenimento: il corpo si riprende, poi il piano riparte da solo.';
+    if(s.last && s.last.date && (Date.now() - new Date(s.last.date + 'T12:00:00')) < 21 * DAY) return '<b>' + dateTxt(s.last.date) + ' · Piano adattato.</b> ' + String(s.last.testo).replace(/</g, '&lt;') + '.';
+    if(DEFICIT.indexOf(p.obiettivo) < 0) return 'Misura peso e temperatura ogni mattina, appena sveglio, sempre allo stesso modo: conta la media di più giorni.';
+    var d = decide(p);
+    if(d.tipo === 'febbre') return '<b>Temperatura alta negli ultimi giorni.</b> Il piano non cambia finché non torna normale. Se non stai bene, senti il medico.';
+    if(d.tipo === 'pochi') return 'Misura peso e temperatura ogni mattina, appena sveglio. Con 2–3 settimane di misure il piano si adatta da solo a come risponde il tuo corpo.';
+    if(d.tipo === 'ok') return 'Peso e temperatura vanno bene: il piano resta così. Lo ricontrollo da solo ogni due settimane.';
+    return 'Controllo peso e temperatura da solo ogni due settimane e, se serve, adatto il piano. Tu continua a misurarti ogni mattina.';
+  }
+  var _pv = window.renderProfiloView;
+  if(typeof _pv === 'function') window.renderProfiloView = function(){
+    var r = _pv.apply(this, arguments);
+    try {
+      var el = document.getElementById('profilo-view-content'), p = APP.profile;
+      if(!el || !p || document.getElementById('io-temp')) return r;
+      var sec = Array.prototype.find.call(el.querySelectorAll('.ios-sec'), function(x){ return x.textContent.trim() === 'Corpo e obiettivo'; });
+      var list = sec && sec.nextElementSibling; if(!list) return r;
+      var t = window.tkTempTrend() || {};
+      var detail = t.n ? fmt(t.avg) + ' °C' + (t.dir ? ' · ' + DIR[t.dir] : '') : '—';
+      var sub = t.n ? 'Media degli ultimi 7 giorni' : 'Misurala ogni mattina';
+      var html = '<button class="ios-li" id="io-temp" onclick="openDatiGiornalieri()"><span class="ios-ic" style="background:#ff6b35">' + THERM + '</span><span class="tt">Temperatura<small>' + sub + '</small></span><span class="dt">' + detail + '</span>' + CV + '</button>';
+      var first = list.firstElementChild;
+      if(first) first.insertAdjacentHTML('afterend', html); else list.insertAdjacentHTML('beforeend', html);
+      list.insertAdjacentHTML('afterend', '<div class="ios-foot" id="io-temp-note">' + note(p) + '</div>');
     } catch(e) {}
     return r;
   };
