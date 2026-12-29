@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TATANKA Nutrition Pro</title>
+<meta name="description" content="Il menù della tua settimana, con i pasti che fai davvero. Gratis, senza pubblicità e senza account.">
+<link rel="canonical" href="https://tatankanutripro.github.io/tatanka/installa/">
+
+<!-- Anteprima del link su WhatsApp, Facebook, Instagram -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="TATANKA">
+<meta property="og:title" content="TATANKA Nutrition Pro: installala gratis">
+<meta property="og:description" content="Il menù della tua settimana, con i pasti che fai davvero. Senza pubblicità e senza account.">
+<meta property="og:url" content="https://tatankanutripro.github.io/tatanka/installa/">
+<meta property="og:image" content="https://tatankanutripro.github.io/tatanka/installa/anteprima.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo TATANKA e scritta: il tuo menù della settimana, gratis">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="manifest" href="/tatanka/manifest.json">
+<link rel="icon" type="image/png" href="/tatanka/icon_192.png">
+<link rel="apple-touch-icon" href="/tatanka/icon_192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tatanka">
+<meta name="theme-color" content="#111111">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;background:#111;color:#fff;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:28px 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
+.logo{width:112px;height:112px;display:block;margin:0 auto 14px}
+h1{font-size:29px;line-height:1.15;letter-spacing:-.4px;text-wrap:balance}
+.sub{color:#c9c9c9;margin:10px 0 22px;text-wrap:balance}
+[hidden]{display:none!important}
+.btn{display:block;width:100%;border:0;border-radius:16px;background:#d32f2f;color:#fff;font:700 20px/1.2 inherit;font-family:inherit;font-size:20px;font-weight:700;padding:19px 16px;text-decoration:none;cursor:pointer}
+.btn:active{background:#b02525}
+.btn:focus-visible,.link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.note{color:#c9c9c9;font-size:15px;margin-top:12px}
+.steps{list-style:none;background:#fff;color:#111;border-radius:18px;text-align:left;padding:6px 18px;margin-top:18px}
+.steps li{display:flex;gap:14px;align-items:center;padding:15px 0;border-top:1px solid #e4e4e4}
+.steps li:first-child{border-top:0}
+.steps i{flex:0 0 32px;height:32px;border-radius:50%;background:#d32f2f;color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
+.steps svg{vertical-align:-5px;margin:0 2px}
+h2{font-size:19px;margin-top:22px}
+.link{display:inline-block;color:#c9c9c9;margin-top:24px;padding:8px;font-size:15px}
+.legal{color:#9b9b9b;font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/tatanka/icon_192.png" alt="TATANKA" width="112" height="112">
+  <h1>Il menù della tua settimana, già pronto</h1>
+  <p class="sub">Con i pasti che fai davvero. Gratis, senza pubblicità e senza account.</p>
+
+  <!-- Dentro Instagram, Facebook, TikTok: prima si esce nel browser vero -->
+  <section id="v-social" hidden>
+    <a class="btn" id="esci" href="#">Continua e installa</a>
+    <h2>Non succede niente?</h2>
+    <ol class="steps">
+      <li><i>1</i><span>Tocca i <b>tre puntini</b>, di solito in alto a destra</span></li>
+      <li><i>2</i><span>Tocca <b id="apri-in">Apri nel browser</b></span></li>
+    </ol>
+  </section>
+
+  <!-- Android: un tocco solo -->
+  <section id="v-android" hidden>
+    <button class="btn" id="installa" type="button">Installa l’app</button>
+    <p class="note" id="n-android">Poi conferma: l’icona TATANKA compare sul telefono.</p>
+    <ol class="steps" id="s-android" hidden>
+      <li><i>1</i><span>Tocca il menu del browser, di solito i <b>tre puntini</b></span></li>
+      <li><i>2</i><span>Tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b></span></li>
+      <li><i>3</i><span>Conferma: l’icona TATANKA è tra le tue app</span></li>
+    </ol>
+  </section>
+
+  <!-- iPhone: Apple non permette il tasto, servono i passaggi -->
+  <section id="v-iphone" hidden>
+    <h2>Installala in 3 tocchi</h2>
+    <ol class="steps">
+      <li><i>1</i><span>Tocca <b>Condividi</b>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.500 4.500M8 10H6v11h12V10h-2"/></svg>
+        <small>(se non lo vedi, tocca prima i tre puntini)</small></span></li>
+      <li><i>2</i><span>Scorri e tocca <b>Aggiungi alla schermata Home</b></span></li>
+      <li><i>3</i><span>Tocca <b>Aggiungi</b>, poi apri l’app dall’icona TATANKA</span></li>
+    </ol>
+  </section>
+
+  <section id="v-fatto" hidden>
+    <h2>Fatto, è installata</h2>
+    <p class="note">Cerca l’icona TATANKA tra le app del telefono e aprila da lì.</p>
+  </section>
+
+  <section id="v-pc" hidden>
+    <a class="btn" href="/tatanka/">Apri l’app</a>
+    <p class="note">Per averla sul telefono, apri questo stesso indirizzo dal telefono.</p>
+  </section>
+
+  <a class="link" id="prova" href="/tatanka/">Voglio solo provarla, senza installare</a>
+  <p class="legal">Per adulti in salute: non sostituisce il medico o il dietista.</p>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /android/i.test(ua);
+  var social = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|Bytedance|BytedanceWebview|trill_|Snapchat|Line\/|; wv\)/i.test(ua);
+  var qui = location.host + location.pathname;
+
+  // Già aperta come app: si va dritti dentro
+  if((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true){
+    location.replace('/tatanka/'); return;
+  }
+  function mostra(id){ ['v-social','v-android','v-iphone','v-fatto','v-pc'].forEach(function(v){ $(v).hidden = v !== id; }); }
+
+  if(social && (ios || android)){
+    $('esci').href = android
+      ? 'intent://' + qui + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;end'
+      : 'x-safari-https://' + qui;
+    $('apri-in').textContent = android ? 'Apri nel browser' : 'Apri nel browser esterno';
+    $('prova').hidden = true;
+    mostra('v-social'); return;
+  }
+
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/tatanka/sw.js', { scope: '/tatanka/' }).catch(function(){});
+
+  if(ios){ mostra('v-iphone'); return; }
+  if(!android){ $('prova').hidden = true; mostra('v-pc'); return; }
+
+  mostra('v-android');
+  var pronto = null;
+  function aMano(){ $('s-android').hidden = false; $('n-android').textContent = 'Fai così, ci vogliono pochi secondi:'; $('installa').hidden = true; }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); pronto = e;
+    $('installa').hidden = false; $('s-android').hidden = true;
+    $('n-android').textContent = 'Poi conferma: l’icona TATANKA compare sul telefono.';
+  });
+  window.addEventListener('appinstalled', function(){ $('prova').hidden = true; mostra('v-fatto'); });
+  $('installa').addEventListener('click', function(){
+    if(!pronto){ aMano(); return; }
+    var p = pronto; pronto = null;
+    p.prompt();
+    p.userChoice.then(function(c){ if(c && c.outcome === 'accepted'){ $('n-android').textContent = 'Installazione in corso, aspetta qualche secondo.'; } else { aMano(); } });
+  });
+})();
+</script>
+</body>
+</html>
