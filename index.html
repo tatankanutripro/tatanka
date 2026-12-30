@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.2 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.3 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -23211,7 +23211,6 @@ function _mapdConfirm() {
        + '<div class="ios-tile" onclick="openDatiGiornalieri()"><div class="t">' + ICON.scale + ' Peso di oggi</div><div><div class="v">' + (td.peso ? String(td.peso).replace('.', ',') + NBSP + '<span style="font-size:14px;font-weight:500;">kg</span>' : '—') + '</div><div class="s">' + (td.peso ? 'Tocca per modificare' : 'Tocca per registrare') + '</div></div></div>'
        + '<div class="ios-tile" onclick="showMainTab(\'digiuno\')"><div class="t">' + ICON.timer + ' Digiuno</div><div><div class="v" style="font-size:18px;">' + esc(fastV) + '</div><div class="s">' + esc(fastS) + '</div></div></div>'
        + '<div class="ios-tile" style="cursor:default;"><div class="t">' + ICON.drop + ' Acqua</div><div><div class="v">' + String(m.water || '').replace('.', ',') + NBSP + '<span style="font-size:14px;font-weight:500;">litri</span></div><div class="s">Obiettivo del giorno</div></div></div>'
-       + '<div class="ios-tile" onclick="showMainTab(\'guida\')"><div class="t">' + ICON.book + ' Guida</div><div><div class="v" style="font-size:18px;">Come funziona</div><div class="s">Tutorial passo passo</div></div></div>'
        + '</div>';
 
     // Obiettivo
@@ -23242,12 +23241,13 @@ function _mapdConfirm() {
     renderDashboard();
   };
 
-  // Barra in basso: 4 schede (Oggi, Piano, Cibi, Io). Digiuno e Guida sono nella schermata Oggi.
+  // Barra in basso: 5 schede (Oggi, Piano, Cibi, Io, Guida). Il Digiuno è nella schermata Oggi.
   var TABS = [
     ['dashboard','Oggi','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="10"/><circle cx="14" cy="14" r="5.5"/></svg>'],
     ['settimana','Piano','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="18" rx="4"/><path d="M4 11.5h20M9.5 3.5v5M18.5 3.5v5"/></svg>'],
     ['database','Cibi','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.5" cy="12.5" r="7.5"/><path d="M18.5 18.5l5.5 5.5"/></svg>'],
-    ['profilo-view','Io','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="10" r="4.5"/><path d="M5.5 24c1.3-4.6 4.6-7 8.5-7s7.2 2.4 8.5 7"/></svg>']
+    ['profilo-view','Io','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="10" r="4.5"/><path d="M5.5 24c1.3-4.6 4.6-7 8.5-7s7.2 2.4 8.5 7"/></svg>'],
+    ['guida','Guida','<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="11.500" fill="#d32f2f" stroke="none"/><g stroke="#fff" stroke-width="2.400"><path d="M10.800 11.300a3.200 3.200 0 1 1 4.600 2.900c-1 .5-1.400 1-1.400 2.100"/><path d="M14 19.900v.1"/></g></svg>']
   ];
   function buildTabBars(){
     var cur = (typeof currentTab !== 'undefined' && currentTab) || 'dashboard';
@@ -23351,7 +23351,7 @@ body { -webkit-font-smoothing: antialiased; }
     'ricette':      { t: 'Ricette',   s: 'Alimenti e ricette' },
     'grafici':      { t: 'Progressi', s: 'Grafici e obiettivi', back: 'profilo-view', backLbl: 'Io' },
     'digiuno':      { t: 'Digiuno',   s: 'Intermittente', back: 'dashboard', backLbl: 'Oggi', dark: true },
-    'guida':        { t: 'Guida',     s: 'Come funziona TATANKA', back: 'dashboard', backLbl: 'Oggi' }
+    'guida':        { t: 'Guida',     s: 'Come si usa l’app' }
   };
   var CHEV = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9l7 7"/></svg>';
 
@@ -23386,7 +23386,7 @@ body { -webkit-font-smoothing: antialiased; }
       if(head && steps && steps.querySelector('#step-ind-1')) {
         var h = document.createElement('div');
         h.className = 'ios-pagehdr';
-        h.innerHTML = '<div><div class="ios-sub">Primo accesso</div><div class="ios-title">Il tuo profilo</div></div>';
+        h.innerHTML = '<div><div class="ios-sub">Primo accesso</div><div class="ios-title">Il tuo profilo</div></div><button type="button" class="tk-aiuto" onclick="tkFilmInizio()">Aiuto</button>';
         onb.replaceChild(h, head);
         steps.className = 'ios-onb-steps';
         steps.removeAttribute('style');
@@ -25427,8 +25427,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       old.setAttribute('data-v26', '1');
       old.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Benvenuto">'
         + '<div class="ic" style="background:#d32f2f"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></div>'
-        + '<h2>Il tuo piano è pronto</h2><p>Ti mostro come funziona in un minuto: cosa trovi in Oggi e come leggere il Piano della settimana.</p>'
-        + '<div class="row"><button class="skip" onclick="tkTour(\'end\')">Più tardi</button><button class="go" onclick="tkTour(\'end\');tkGuide(\'primi\',true)">Mostrami</button></div></div>';
+        + '<h2>Il tuo piano è pronto</h2><p>Se non sai come si fa una cosa, tocca Guida, in basso: trovi il video e le risposte.</p>'
+        + '<div class="row"><button class="go" onclick="tkTour(\'end\');tkGuidaMostra()">Ho capito</button></div></div>';
     }
   };
 
@@ -25797,144 +25797,6 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var b = document.getElementById('tk-cook'); if(b) b.remove(); _cook = null;
   };
 
-  // ═════════════ Guida dal vivo ═════════════
-  function q(s, root){ return (root || document).querySelector(s); }
-  function byText(root, sel, re){ root = typeof root === 'string' ? q(root) : root; if(!root) return null; return Array.prototype.find.call(root.querySelectorAll(sel), function(e){ return re.test(e.textContent); }) || null; }
-  function secCard(re){ var s = byText('#dashboard-content', '.ios-sec', re); return s && s.nextElementSibling; }
-  function openSampleRecipe(){
-    var dk = DAYS[todayIdx()], plan = APP.weekPlan || {}, found = null;
-    [dk].concat(DAYS).some(function(d){ return Object.keys(plan[d] || {}).some(function(k){ return (plan[d][k] || []).some(function(f){ if(f && f._isRecipe && f._recipeDbDiet && f._recipeDbSec) { found = f; return true; } }); }); });
-    showMainTab('dashboard');
-    if(found) { var t = getFoodTotal(found); openRecipeFromMeal(found.n, found._recipeId || '', (found.grams || 100) / 100, found._recipeDbDiet, found._recipeDbSec, t.kcal, t.cho, t.pro, t.fat); return; }
-    var dmap = { onnivoro:'onnivori', vegetariano:'vegetariani', vegano:'vegani', pescetariano:'pescetariani' };
-    var d = dmap[(APP.profile || {}).dieta] || 'onnivori', R = RICETTE_PER_DIETA[d].pranzo_cena[0];
-    showMainTab('database'); setTimeout(function(){ _renderRicettaDbDetail(R.n, R.kcal, R.cho, R.pro, R.fat, d, 'pranzo_cena', 1); }, 60);
-  }
-  var CH = {
-    oggi: { t:'Oggi', d:'Cosa fare oggi e come segnare i pasti', s:[
-      { tab:'dashboard', el:function(){ return q('#tko-todo'); }, h:'Da fare oggi', p:'Ogni giorno tre cose: pesati al mattino, segna i pasti quando li mangi e bevi l’acqua. Si spuntano da sole.' },
-      { tab:'dashboard', el:function(){ return q('#tk-day'); }, h:'Il tuo giorno', p:'L’anello mostra le calorie che hai mangiato. Le tre barre: proteine, carboidrati e grassi. Si riempiono quando segni un pasto come mangiato.' },
-      { tab:'dashboard', el:function(){ return q('#tk-now'); }, h:'Il tuo pasto', p:'Cosa mangiare adesso, o al prossimo pasto, con le quantità. Quando hai finito tocca “Mangiato”. “Modifica” serve per cambiare le quantità, aggiungere un alimento, avere un pasto diverso o togliere il pasto.' },
-      { tab:'dashboard', el:function(){ return q('#tk-meals .ios-card:last-of-type') || q('#tk-meals'); }, h:'Tutti i pasti di oggi', p:'Qui vedi cosa c’è in ogni pasto. Toccane uno per avere gli stessi tasti. Il cerchio a sinistra lo segna come mangiato.' },
-      { tab:'dashboard', el:function(){ return q('#dashboard-content .ios-tiles'); }, h:'Strumenti', p:'Il digiuno, se lo fai, e la guida dell’app.' }
-    ]},
-    piano: { t:'Piano', d:'La settimana, giorno per giorno', s:[
-      { tab:'settimana', el:function(){ return q('#tkp-strip'); }, h:'La tua settimana', p:'Tocca un giorno per vedere il suo menù. Il puntino rosso indica i giorni di allenamento.' },
-      { tab:'settimana', el:function(){ return q('#tkp-day'); }, h:'Il giorno', p:'L’anello sono le calorie del menù, le barre proteine, carboidrati e grassi. In alto la scritta: verde “In linea” vuol dire che il menù rispetta il tuo obiettivo.' },
-      { tab:'settimana', el:function(){ return q('#tkp-train'); }, h:'Ti alleni?', p:'Accendilo nei giorni in cui ti alleni: l’app aggiunge un po’ di energia in più e i pasti prima e dopo l’allenamento.' },
-      { tab:'settimana', el:function(){ return q('#tkp-meals .tkp-meal'); }, h:'I pasti', p:'Per ogni pasto vedi cosa mangiare. “Cambia” propone un’alternativa, “Modifica” serve per togliere, aggiungere o cambiare le quantità.' },
-      { tab:'settimana', el:function(){ return q('#tkp-menu'); }, h:'Il menù', p:'Qui rifai il menù del giorno, lo fissi perché resti uguale, rivedi le settimane passate e stampi la settimana.' }
-    ]},
-    ricette: { t:'Ricette', d:'Come prepararle passo passo', s:[
-      { run: openSampleRecipe, el:function(){ var s = byText('#database-page-content', '.ios-sec', /^Ingredienti/); return s && s.nextElementSibling; }, h:'Gli ingredienti', p:'Le quantità sono già calcolate per la tua porzione.' },
-      { el:function(){ return q('#rc-cook'); }, h:'Cucina passo passo', p:'Un passaggio alla volta, scritto in grande. Con “Leggi ad alta voce” la voce ti guida mentre cucini, e il timer ti avvisa quando è pronto.' },
-      { el:function(){ var s = byText('#database-page-content', '.ios-sec', /^Preparazione/); return s && s.nextElementSibling; }, h:'Tutti i passaggi', p:'Qui trovi anche la ricetta completa da leggere. Dove c’è un tempo di cottura, tocca “Timer”.' }
-    ]},
-    cibi: { t:'Cibi', d:'Cercare un alimento o una ricetta', s:[
-      { tab:'database', el:function(){ return q('#page-database .ios-search') || q('#database-page-content .ios-search'); }, h:'Cerca', p:'Scrivi il nome di un alimento o di una ricetta per vedere calorie e valori.' },
-      { tab:'database', el:function(){ return q('#database-page-content .ios-list'); }, h:'Sfoglia', p:'Oppure apri una categoria. Da ogni alimento puoi aggiungerlo a un pasto del tuo piano.' }
-    ]},
-    io: { t:'Io', d:'Profilo, abitudini e backup', s:[
-      { tab:'profilo-view', el:function(){ return q('#io-edit'); }, h:'I tuoi dati', p:'Qui cambi nome, età, altezza, allenamento, tipo di alimentazione, allergie e numero di pasti. Il piano si aggiorna da solo.' },
-      { tab:'profilo-view', el:function(){ return byText('#profilo-view-content', '.ios-li', /Cosa mangi di solito/); }, h:'Le tue abitudini', p:'Dicci cosa mangi di solito: il piano resta vicino a come mangi già.' },
-      { tab:'profilo-view', el:function(){ return byText('#profilo-view-content', '.ios-li', /^Peso/); }, h:'Peso e obiettivo', p:'Aggiorna il peso e, se vuoi, cambia obiettivo.' },
-      { tab:'profilo-view', el:function(){ return byText('#profilo-view-content', '.ios-li', /Esporta backup/); }, h:'Salva una copia', p:'I tuoi dati restano solo su questo telefono. Ogni tanto salva una copia, così non perdi niente.' }
-    ]}
-  };
-  CH.primi = { t:'Primi passi', s:[CH.oggi.s[0], CH.oggi.s[1], CH.oggi.s[2], CH.oggi.s[3], CH.piano.s[0], CH.piano.s[1], CH.piano.s[3]] };
-
-  var G = null;
-  // Durante la guida la pagina non scorre: si vede solo il punto indicato
-  function gNoScroll(e){ var b = document.getElementById('tk-gbub'); if(b && b.contains(e.target)) return; e.preventDefault(); }
-  function gNoKeys(e){ if([' ','PageUp','PageDown','Home','End','ArrowUp','ArrowDown'].indexOf(e.key) >= 0 && !(e.target && /INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))) e.preventDefault(); }
-  function gLock(on){
-    document.documentElement.classList.toggle('tk-glock', on);
-    var m = on ? 'addEventListener' : 'removeEventListener', o = { passive: false };
-    document[m]('touchmove', gNoScroll, o); document[m]('wheel', gNoScroll, o); document[m]('keydown', gNoKeys);
-    window[m]('scroll', gPlace);
-  }
-  function gEnd(){
-    Voice.stop();
-    gLock(false);
-    ['tk-gblock','tk-gspot','tk-gbub'].forEach(function(id){ var e = document.getElementById(id); if(e) e.remove(); });
-    window.removeEventListener('resize', gPlace);
-    G = null;
-  }
-  function gPlace(){
-    if(!G) return;
-    var spot = document.getElementById('tk-gspot'), bub = document.getElementById('tk-gbub'); if(!spot || !bub) return;
-    var t = G.target, vh = window.innerHeight;
-    if(t && t.getBoundingClientRect) {
-      var r = t.getBoundingClientRect(), pad = 6;
-      spot.style.display = 'block';
-      spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
-      spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = Math.min(r.height + pad * 2, vh * 0.6) + 'px';
-      var below = r.top + r.height / 2 < vh / 2;
-      bub.style.top = below ? Math.min(vh - bub.offsetHeight - 16, r.top + Math.min(r.height, vh * 0.6) + 14) + 'px' : '';
-      bub.style.bottom = below ? '' : Math.max(16, vh - r.top + 14) + 'px';
-      if(!below && vh - r.top + 14 + bub.offsetHeight > vh - 10) { bub.style.bottom = '16px'; }
-    } else {
-      spot.style.display = 'block'; spot.style.left = '50%'; spot.style.top = '50%'; spot.style.width = '0'; spot.style.height = '0';
-      bub.style.top = ''; bub.style.bottom = '24px';
-    }
-  }
-  function gShow(){
-    var c = G.ch, s = c.s[G.i];
-    var go = function(){
-      var t = null; try { t = s.el && s.el(); } catch(e) {}
-      if(t && t.scrollIntoView) t.scrollIntoView({ block: 'center' });
-      setTimeout(function(){
-        if(!G) return;
-        G.target = t;
-        var last = G.i === c.s.length - 1;
-        var bub = document.getElementById('tk-gbub');
-        bub.innerHTML = '<div class="ct">' + esc(c.t) + ' · ' + (G.i + 1) + ' di ' + c.s.length + '</div><h3>' + esc(s.h) + '</h3><p>' + esc(s.p) + '</p>'
-          + '<div class="row"><button class="x" onclick="tkGuideEnd()">Esci</button><button class="v' + (G.voice ? ' on' : '') + '" onclick="tkGuideVoice()" aria-label="Voce">' + IC.spk + (G.voice ? ' Voce' : '') + '</button><span class="sp"></span>'
-          + (G.i > 0 ? '<button class="b" onclick="tkGuideGo(-1)">Indietro</button>' : '')
-          + '<button class="f" onclick="tkGuideGo(1)">' + (last ? 'Fine' : 'Avanti') + '</button></div>';
-        gPlace();
-        if(G.voice) { var my = G.i, myCh = G.ch; Voice.say(s.h + '. ' + s.p, function(){ if(G && G.auto && G.ch === myCh && G.i === my) setTimeout(function(){ if(G && G.i === my) tkGuideGo(1); }, 900); }); }
-      }, 380);
-    };
-    if(s.run) { s.run(); setTimeout(go, 450); }
-    else if(s.tab && (typeof currentTab === 'undefined' || currentTab !== s.tab)) { showMainTab(s.tab); setTimeout(go, 250); }
-    else if(s.tab === 'profilo-view' && !q('#io-edit')) { renderProfiloView(); setTimeout(go, 150); }
-    else go();
-  }
-  window.tkGuide = function(id, quiet){
-    var c = CH[id]; if(!c) return;
-    gEnd(); closeSheet();
-    var _tts = !!window.speechSynthesis; G = { ch: c, i: 0, voice: !quiet && _tts, auto: !quiet && _tts, target: null };
-    var bl = document.createElement('div'); bl.id = 'tk-gblock'; document.body.appendChild(bl);
-    var sp = document.createElement('div'); sp.id = 'tk-gspot'; document.body.appendChild(sp);
-    var bu = document.createElement('div'); bu.id = 'tk-gbub'; bu.setAttribute('role', 'dialog'); document.body.appendChild(bu);
-    window.addEventListener('resize', gPlace);
-    gLock(true);
-    gShow();
-  };
-  window.tkGuideGo = function(d){
-    if(!G) return; Voice.stop();
-    var n = G.i + d;
-    if(n >= G.ch.s.length) { var back = G.ch === CH.primi ? 'dashboard' : null; gEnd(); if(back) { showMainTab('dashboard'); try { window.scrollTo(0, 0); } catch(e) {} } return; }
-    G.i = Math.max(0, n); gShow();
-  };
-  window.tkGuideVoice = function(){ if(!G) return; G.voice = !G.voice; G.auto = G.voice; if(!G.voice) Voice.stop(); gShow(); };
-  window.tkGuideEnd = gEnd;
-
-  window.renderGuida = function(){
-    var el = document.getElementById('guida-content'); if(!el) return;
-    var rows = ['oggi','piano','ricette','cibi','io'].map(function(id, i){
-      var c = CH[id];
-      return '<button class="ios-li" onclick="tkGuide(\'' + id + '\')"><span class="ios-ic" style="background:#d32f2f">' + IC.play + '</span><span class="tt">' + (i + 1) + '. ' + esc(c.t) + '<small>' + esc(c.d) + ' · ' + c.s.length + ' passaggi</small></span><span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span></button>';
-    }).join('');
-    el.innerHTML = '<div class="ios-wrap"><div class="gd-hero"><b>Ti mostro l’app dal vivo</b>Scegli un argomento: la guida apre la schermata vera e ti indica cosa toccare. Con la voce attiva va avanti da sola, come un video.</div>'
-      + '<div class="ios-sec">Argomenti</div><div class="ios-list">' + rows + '</div>'
-      + '<div class="ios-sec">Consigli</div><div class="ios-list noicon">'
-      + ['Pesati al mattino, appena sveglio, prima di mangiare.','Segna “Mangiato” dopo ogni pasto: vedi subito a che punto sei.','Se un pasto non ti va, tocca “Modifica” e poi “Cambia pasto”: il resto della giornata si sistema da solo.','Ogni tanto salva una copia dei dati da Io.'].map(function(t){ return '<div class="ios-li" style="cursor:default"><span class="tt">' + t + '</span></div>'; }).join('')
-      + '</div><div style="height:20px"></div></div>';
-  };
-  // se la pagina Guida è già aperta, ridisegnala
-  try { if(typeof currentTab !== 'undefined' && currentTab === 'guida') renderGuida(); } catch(e) {}
 })();
 </script>
 
@@ -30326,13 +30188,13 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
 })();
 </script>
 
-<!-- v5.2 · Video guida con la voce: alla prima apertura e sempre nella pagina Guida.
+<!-- v5.3 · Guida unica: il video, poi «Cosa vuoi fare?» con i passi, il pezzo di video e le risposte per chi si blocca.
      Il video si scarica solo quando la persona lo fa partire. -->
 <style>
 #tk-film { position: fixed; inset: 0; z-index: 100002; background: #17171a; color: #fff; overflow-y: auto; display: flex; justify-content: center; }
 #tk-film .in { width: 100%; max-width: 430px; min-height: 100%; padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
-#tk-film h2 { font-size: 24px; font-weight: 700; line-height: 1.2; text-align: center; margin: 0; }
-#tk-film p { font-size: 15px; line-height: 1.4; color: #c9c9ce; text-align: center; margin: 0; }
+#tk-film h2 { font-size: 24px; font-weight: 700; line-height: 1.2; text-align: center; margin: 0; text-wrap: balance; }
+#tk-film p { font-size: 16px; line-height: 1.4; color: #c9c9ce; text-align: center; margin: 0; }
 #tk-film video { display: block; width: auto; max-width: 100%; height: calc(100vh - 270px); height: calc(100dvh - 270px); min-height: 260px; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 16px; background: #000; }
 #tk-film button { width: 100%; border: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; }
 #tk-film .go { background: #d32f2f; color: #fff; }
@@ -30340,31 +30202,82 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
 #tk-film .no.end { background: #d32f2f; }
 #tk-film .err { color: #ff8a80; }
 #tk-film [hidden] { display: none; }
+/* Pagina Guida */
+.gu { padding: 8px 16px 28px; color: var(--text-primary); }
+.gu button { font-family: var(--font-body); cursor: pointer; }
+.gu-video { display: flex; align-items: center; gap: 16px; width: 100%; border: none; border-radius: 18px; background: #d32f2f; color: #fff; padding: 20px 18px; text-align: left; }
+.gu-video svg { width: 46px; height: 46px; flex: none; }
+.gu-video b { display: block; font-size: 21px; line-height: 1.2; }
+.gu-video small { display: block; font-size: 16px; margin-top: 3px; }
+.gu h2 { font-size: 24px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; margin: 28px 4px 4px; }
+.gu .sub { font-size: 16px; line-height: 1.4; color: var(--text-secondary); margin: 0 4px; }
+.gu h3 { font-size: 16px; font-weight: 700; color: var(--text-secondary); margin: 20px 4px 8px; }
+.gu-l { background: var(--ios-card, #fff); border-radius: 16px; overflow: hidden; }
+.gu-t + .gu-t { border-top: 1px solid rgba(120,120,128,.22); }
+.gu-q { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; border: none; background: none; color: var(--text-primary); padding: 12px 16px; text-align: left; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.gu-q span { flex: 1; }
+.gu-q svg { width: 20px; height: 20px; flex: none; color: #d32f2f; transition: transform .2s; }
+.gu-q[aria-expanded="true"] svg { transform: rotate(180deg); }
+.gu-a { padding: 2px 16px 20px; }
+.gu-a ol { list-style: none; margin: 0; padding: 0; counter-reset: g; }
+.gu-a li { counter-increment: g; position: relative; padding: 6px 0 6px 42px; min-height: 30px; font-size: 17px; line-height: 1.4; }
+.gu-a li::before { content: counter(g); position: absolute; left: 0; top: 4px; width: 29px; height: 29px; border-radius: 50%; background: #d32f2f; color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.gu-a .b { display: block; width: 100%; border: none; border-radius: 14px; padding: 15px 12px; font-size: 17px; font-weight: 600; margin-top: 10px; background: #d32f2f; color: #fff; }
+.gu-a .b.g { background: rgba(120,120,128,.18); color: var(--text-primary); }
+.gu-p { margin-top: 18px; border-radius: 14px; background: rgba(255,159,10,.14); padding: 14px 16px; }
+.gu-p > b { display: block; font-size: 18px; margin-bottom: 2px; }
+.gu-p div { font-size: 17px; line-height: 1.4; padding-top: 10px; }
+.gu-p div b { display: block; }
+.gu-c { list-style: none; margin: 0; padding: 4px 16px; }
+.gu-c li { font-size: 17px; line-height: 1.4; padding: 12px 0; }
+.gu-c li + li { border-top: 1px solid rgba(120,120,128,.22); }
+/* «Portami lì»: cerchia il tasto giusto, senza bloccare niente */
+#tk-qui { position: fixed; z-index: 99990; pointer-events: none; border: 4px solid #d32f2f; border-radius: 16px; box-sizing: border-box; animation: tkQui 1s ease-in-out infinite alternate; }
+#tk-qui-t { position: fixed; z-index: 99991; pointer-events: none; left: 16px; right: 16px; max-width: 400px; margin: 0 auto; background: #1c1c1e; color: #fff; border-radius: 14px; padding: 13px 16px; font-size: 18px; font-weight: 600; line-height: 1.3; text-align: center; font-family: var(--font-body); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+@keyframes tkQui { from { box-shadow: 0 0 0 0 rgba(211,47,47,.5); } to { box-shadow: 0 0 0 10px rgba(211,47,47,.12); } }
+.tk-aiuto { border: 2px solid #d32f2f; background: none; color: #d32f2f; border-radius: 99px; padding: 9px 18px; font-size: 17px; font-weight: 700; font-family: var(--font-body); cursor: pointer; flex: none; }
+.bottom-nav .nav-item { font-size: 12px; }
+#tk-tour .sheet p { margin-bottom: 18px; }
+.ios-tiles .ios-tile:only-child { grid-column: 1 / -1; }
+html[data-theme="dark"] .gu-q svg, html[data-theme="dark"] .tk-aiuto { color: #ff6961; }
+html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
 </style>
 <script>
 (function(){
   'use strict';
   var KEY = 'tatanka_film_visto';
   function el(id){ return document.getElementById(id); }
+  function q(s){ return document.querySelector(s); }
+  function txt(sel, re){ return Array.prototype.find.call(document.querySelectorAll(sel), function(e){ return re.test(e.textContent); }) || null; }
+
+  // ───────── Il video: intero, oppure solo un pezzo (da, a) ─────────
   window.tkFilmClose = function(){ var d = el('tk-film'); if(!d) return false; var v = el('tk-film-v'); if(v) v.pause(); d.remove(); return true; };
-  window.tkFilm = function(primo){
-    tkFilmClose();
+  window.tkFilm = function(primo, pezzo){
+    tkFilmClose(); via();
     try { if(window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
     var d = document.createElement('div'); d.id = 'tk-film'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Video: come si usa');
-    d.innerHTML = '<div class="in"><h2>' + (primo ? 'Prima guarda come si usa' : 'Come si usa') + '</h2><p>Dura circa due minuti. Alza il volume.</p>'
-      + '<video id="tk-film-v" src="/tatanka/video-guida.mp4" poster="/tatanka/video-guida.jpg" controls playsinline preload="none"></video>'
+    d.innerHTML = '<div class="in"><h2>' + (pezzo ? pezzo.t : primo ? 'Prima guarda come si usa' : 'Come si usa') + '</h2><p>' + (pezzo ? 'Dura ' + Math.round(pezzo.a - pezzo.da) + ' secondi.' : 'Dura circa due minuti.') + ' Alza il volume.</p>'
+      + '<video id="tk-film-v" src="/tatanka/video-guida.mp4" poster="/tatanka/video-guida.jpg"' + (pezzo ? '' : ' controls') + ' playsinline preload="none"></video>'
       + '<p class="err" id="tk-film-err" hidden>Il video non parte. Controlla internet e riprova.</p>'
       + '<button class="go" id="tk-film-go">Fai partire il video</button>'
       + '<button class="no" id="tk-film-no">' + (primo ? 'Lo guardo dopo' : 'Chiudi') + '</button>'
-      + (primo ? '<p>Lo ritrovi quando vuoi: in Oggi, tocca Guida.</p>' : '') + '</div>';
+      + (primo ? '<p>Lo ritrovi quando vuoi: tocca Guida, in basso.</p>' : '') + '</div>';
     document.body.appendChild(d);
-    var v = el('tk-film-v'), go = el('tk-film-go'), no = el('tk-film-no'), err = el('tk-film-err');
-    go.onclick = function(){ err.hidden = true; if(v.error) v.load(); var r = v.play(); if(r && r.catch) r.catch(function(){}); };
+    var v = el('tk-film-v'), go = el('tk-film-go'), no = el('tk-film-no'), err = el('tk-film-err'), fermo = false;
+    function vai(){ if(v.readyState >= 1) v.currentTime = pezzo.da; else v.addEventListener('loadedmetadata', function(){ v.currentTime = pezzo.da; }, { once: true }); }
+    go.onclick = function(){ err.hidden = true; if(v.error) v.load(); if(pezzo) { fermo = false; vai(); } var r = v.play(); if(r && r.catch) r.catch(function(){}); };
     no.onclick = tkFilmClose;
     v.addEventListener('play', function(){ go.hidden = true; err.hidden = true; });
     v.addEventListener('error', function(){ err.hidden = false; go.hidden = false; });
     v.addEventListener('ended', function(){ no.textContent = primo ? 'Ho capito, inizio' : 'Chiudi'; no.classList.add('end'); });
+    if(pezzo) {
+      // senza comandi sopra: coprirebbero le scritte. Un tocco sul video lo ferma e lo fa ripartire
+      v.onclick = function(){ if(v.paused) { if(fermo) go.onclick(); else v.play(); } else v.pause(); };
+      v.addEventListener('timeupdate', function(){ if(!fermo && v.currentTime >= pezzo.a) { fermo = true; v.pause(); go.textContent = 'Rivedi'; go.hidden = false; } });
+      go.onclick(); // il tocco su «Guarda» basta: parte da solo
+    }
   };
+  window.tkFilmInizio = function(){ tkFilm(false, { t: 'Come si risponde alle domande', da: 2.6, a: 32.4 }); };
   // Indietro del telefono ed Esc chiudono prima il video
   window.addEventListener('keydown', function(e){ if(e.key === 'Escape' && el('tk-film')) { e.stopImmediatePropagation(); tkFilmClose(); } }, true);
   // prima apertura: subito prima delle domande, una volta sola
@@ -30377,17 +30290,113 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     } catch(e) {}
     return r;
   };
-  // pagina Guida: il video sta in cima
-  var _rg = window.renderGuida;
-  if(typeof _rg === 'function') window.renderGuida = function(){
-    var r = _rg.apply(this, arguments);
-    var hero = document.querySelector('#guida-content .gd-hero');
-    if(hero && !el('gd-film')) hero.insertAdjacentHTML('beforebegin', '<div class="ios-list" style="margin-top:12px"><button class="ios-li" id="gd-film" onclick="tkFilm()"><span class="ios-ic" style="background:#d32f2f"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="tt"><b>Guarda il video</b><small>Come si usa l’app, passo per passo · 2 minuti</small></span></button></div>');
-    return r;
+
+  // ───────── «Portami lì» ─────────
+  var _t = null, _f = null;
+  function via(){ clearTimeout(_t); cancelAnimationFrame(_f); ['tk-qui','tk-qui-t'].forEach(function(i){ var e = el(i); if(e) e.remove(); }); document.removeEventListener('click', via, true); }
+  window.tkQuiVia = via;
+  function cerchia(trova, frase){
+    via();
+    var x = trova && trova();
+    var t = document.createElement('div'); t.id = 'tk-qui-t'; t.setAttribute('role', 'status'); t.textContent = frase; document.body.appendChild(t);
+    if(x) {
+      if(!x.closest('.bottom-nav')) x.scrollIntoView({ block: 'center' });
+      var c = document.createElement('div'); c.id = 'tk-qui'; document.body.appendChild(c);
+      (function segui(){
+        if(!x.isConnected) x = trova() || x;
+        var r = x.getBoundingClientRect(), h = window.innerHeight;
+        var sx = Math.max(3, r.left - 7), dx = Math.min(document.documentElement.clientWidth - 3, r.right + 7);
+        c.style.left = sx + 'px'; c.style.top = (r.top - 7) + 'px'; c.style.width = (dx - sx) + 'px'; c.style.height = (r.height + 14) + 'px';
+        if(r.top - t.offsetHeight - 22 > 8) t.style.top = (r.top - t.offsetHeight - 22) + 'px'; else t.style.top = Math.min(h - t.offsetHeight - 90, r.bottom + 22) + 'px';
+        _f = requestAnimationFrame(segui);
+      })();
+    } else t.style.top = '40%';
+    _t = setTimeout(via, 9000);
+    setTimeout(function(){ if(el('tk-qui-t') === t) document.addEventListener('click', via, true); }, 50);
+  }
+  window.tkGuidaMostra = function(){ setTimeout(function(){ cerchia(function(){ return q('.page.active .bottom-nav .nav-item:last-child'); }, 'La Guida è qui. La trovi sempre.'); }, 250); };
+
+  // ───────── Le risposte ─────────
+  var MOD = function(){ return txt('#tk-now button', /Modifica/); };
+  var A = [
+    ['Ogni giorno', [
+      { t:'Segnare quello che ho mangiato', da:43.9, a:51.5, tab:'dashboard', el:function(){ return txt('#tk-now button', /Mangiato/); }, m:'Quando hai finito, tocca Mangiato', no:'Oggi hai già segnato tutti i pasti',
+        s:['Tocca Oggi, in basso.', 'Scendi fino a I tuoi pasti.', 'Quando hai finito di mangiare, tocca Mangiato.'],
+        p:[['Ho segnato un pasto per sbaglio', 'Tocca il cerchio verde accanto al pasto. Torna da segnare.'], ['Ho mangiato un’altra cosa', 'Tocca Modifica. Con la × togli quello che non hai mangiato, con Aggiungi metti quello che hai mangiato. Poi tocca Fatto e Mangiato.'], ['Mi sono dimenticato di segnarlo', 'Puoi farlo più tardi, nello stesso giorno: tocca il cerchio accanto al pasto.']] },
+      { t:'Scrivere peso e temperatura', da:32.9, a:43.4, tab:'dashboard', el:function(){ return el('tko-misure') || el('tko-todo'); }, m:'Scrivi qui i numeri, poi tocca Salva', fatto:function(){ var e = el('tko-misure'); return !e || e.classList.contains('ok'); }, mf:'Per oggi hai già scritto tutto',
+        s:['Tocca Oggi, in basso.', 'In alto trovi Misure del mattino.', 'Scrivi il peso e la temperatura.', 'Tocca Salva.'],
+        p:[['Ho sbagliato a scrivere', 'Quando ci sono tutti e due i numeri, tocca Modifica o aggiungi misure, scrivi quello giusto e salva.'], ['Non ho il termometro', 'Scrivi solo il peso e tocca Salva. La temperatura puoi aggiungerla quando vuoi.'], ['Il peso va su e giù', 'È normale: cambia da un giorno all’altro. L’app guarda più giorni insieme.']] },
+      { t:'Capire l’anello e i colori', da:51.95, a:56.4, tab:'dashboard', el:function(){ return el('tk-day'); }, m:'Questo è il tuo giorno',
+        s:['L’anello si riempie quando segni un pasto come mangiato.', 'Le tre barre sono proteine, carboidrati e grassi.', 'Pallino verde: il pasto è giusto. Arancio: un po’ fuori. Rosso: fuori.'],
+        p:[['L’anello è vuoto', 'Oggi non hai ancora segnato pasti. Dopo aver mangiato, tocca Mangiato.'], ['Vedo un pallino rosso', 'Quel pasto ha più o meno cibo del previsto. Guarda il totale della giornata: è quello che conta.']] },
+      { t:'Segnare l’acqua', da:56.7, a:59.9, tab:'dashboard', el:function(){ return q('#tko-todo .plus'); }, m:'Tocca il più a ogni bicchiere', no:'Per oggi hai già fatto tutto',
+        s:['Tocca Oggi, in basso.', 'Cerca la riga dell’acqua.', 'Tocca il più ogni volta che bevi un bicchiere.'],
+        p:[['Ho toccato una volta di troppo', 'Tocca il meno, accanto al più.']] }
+    ]],
+    ['Il menù', [
+      { t:'Cambiare un pasto che non mi va', da:60.35, a:66.2, tab:'dashboard', el:MOD, m:'Tocca Modifica, poi Cambia pasto', no:'Oggi hai già segnato tutti i pasti',
+        s:['Tocca Oggi, in basso.', 'Nel pasto, tocca Modifica.', 'Tocca Cambia pasto. Puoi toccarlo più volte.', 'Quando ti piace, tocca Fatto.'],
+        p:[['Rivoglio il pasto di prima', 'Tocca Piano, in basso. In alto tocca Torna indietro.'], ['Voglio cambiare un altro giorno', 'Tocca Piano, poi il giorno, poi il pasto. Lì trovi Modifica.'], ['Quel pasto non lo faccio mai', 'Tocca Modifica, poi Non faccio questo pasto. L’app sposta il cibo negli altri pasti.']] },
+      { t:'Cambiare le quantità o aggiungere un cibo', da:66.7, a:73.8, tab:'dashboard', el:MOD, m:'Tocca Modifica', no:'Oggi hai già segnato tutti i pasti',
+        s:['Nel pasto, tocca Modifica.', 'Con più e meno cambi la quantità. Con la × togli il cibo.', 'Con Aggiungi metti un altro cibo.', 'Alla fine tocca Fatto.'],
+        p:[['Non trovo il cibo che cerco', 'Scrivi una parola sola, per esempio pane. Se non c’è, tocca Aggiungi un alimento tuo.'], ['Le altre quantità sono cambiate da sole', 'È normale: l’app sistema il resto della giornata per te.']] },
+      { t:'Vedere i pasti della settimana', da:74.3, a:81.2, tab:'settimana', el:function(){ return el('tkp-strip'); }, m:'Tocca un giorno',
+        s:['Tocca Piano, in basso.', 'Tocca un giorno, in alto.', 'Scendi e tocca un pasto per aprirlo.'],
+        p:[['Voglio stampare il menù', 'In Piano scendi fino a Il menù e tocca Stampa la settimana.'], ['Voglio rivedere un menù vecchio', 'In Piano scendi fino a Il menù e tocca Settimane passate.']] },
+      { t:'Avere un menù nuovo', da:86.7, a:95.3, tab:'settimana', el:function(){ return q('#tkp-menu button'); }, m:'Tocca qui per il menù nuovo',
+        s:['Tocca Piano, in basso, e scegli il giorno.', 'Scendi fino a Il menù.', 'Tocca Crea un menù nuovo.'],
+        p:[['Non mi piace, rivoglio quello di prima', 'Torna in cima a Piano e tocca Torna indietro.'], ['Il menù è cambiato da solo', 'Ogni lunedì ne arriva uno nuovo. Se vuoi tenere il tuo, tocca Fissa questo menù.']] },
+      { t:'Dire in quali giorni mi alleno', da:81.7, a:86.3, tab:'settimana', el:function(){ return el('tkp-train'); }, m:'Accendi il tasto se ti alleni',
+        s:['Tocca Piano, in basso.', 'Tocca il giorno in cui ti alleni.', 'Accendi il tasto Ti alleni.'],
+        p:[['Poi non mi sono allenato', 'Torna su quel giorno e spegni il tasto.']] },
+      { t:'Cucinare una ricetta', da:95.8, a:105.4, tab:'database', el:function(){ return txt('#database-page-content .ios-li', /^\s*Ricette/); }, m:'Tocca Ricette',
+        s:['Tocca Cibi, in basso.', 'Tocca Ricette e scegline una.', 'Tocca Cucina passo passo.'],
+        p:[['Voglio che l’app legga la ricetta', 'In Cucina passo passo tocca Leggi ad alta voce, in alto.'], ['Non sento la voce', 'Alza il volume e controlla che il telefono non sia in silenzioso.'], ['Cerco la ricetta di un mio pasto', 'Se il pasto è una ricetta, tocca il suo nome dentro il pasto.']] }
+    ]],
+    ['I miei dati', [
+      { t:'Cambiare allergie, dieta o numero di pasti', da:115, a:119.9, tab:'profilo-view', el:function(){ return el('io-edit'); }, m:'Tocca qui per cambiare i tuoi dati',
+        s:['Tocca Io, in basso.', 'Tocca Modifica i tuoi dati.', 'Cambia quello che serve.', 'Scendi e tocca Salva.'],
+        p:[['Vedo un cibo a cui sono allergico', 'Non mangiarlo. Controlla che la tua allergia sia indicata qui, e leggi sempre l’etichetta.'], ['Ho una malattia o aspetto un bambino', 'Non usare l’app. Parla con il tuo medico.']] },
+      { t:'Segnare il ciclo', donna:1, da:105.9, a:114.5, tab:'dashboard', el:function(){ return el('tkc-card'); }, m:'Il tuo ciclo è qui', no:'Lo accendi in Io, Modifica i tuoi dati',
+        s:['Tocca Oggi e scendi fino a Il tuo ciclo.', 'Tocca Imposta.', 'Scrivi quando è iniziato l’ultimo e tocca Salva.'],
+        p:[['Ho sbagliato la data', 'Tocca Data sbagliata? Correggi, nello stesso riquadro.'], ['È arrivato in un giorno diverso', 'Tocca È iniziato oggi. I giorni sono solo una stima.']] },
+      { t:'Salvare i miei dati o cambiare telefono', da:120.4, a:124.4, tab:'profilo-view', el:function(){ return txt('#profilo-view-content .ios-li', /Esporta backup/); }, m:'Tocca qui per salvare una copia',
+        s:['Tocca Io, in basso.', 'Scendi fino a I tuoi dati.', 'Tocca Esporta backup. L’app salva un file.'],
+        p:[['Ho un telefono nuovo', 'Manda il file al telefono nuovo. Lì apri l’app, rispondi alle domande, poi in Io tocca Importa backup e scegli il file.'], ['Ho cancellato l’app', 'I dati erano solo sul telefono. Se hai salvato una copia, rimettila con Importa backup.']] }
+    ]]
+  ];
+  var L = []; A.forEach(function(g){ g[1].forEach(function(x){ L.push(x); }); });
+  var aperta = -1;
+  var GIU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
+  function voce(x){
+    var i = L.indexOf(x), on = i === aperta;
+    var h = '<div class="gu-t"><button class="gu-q" id="gu-q' + i + '" aria-expanded="' + on + '" onclick="tkGuidaApri(' + i + ')"><span>' + x.t + '</span>' + GIU + '</button>';
+    if(on) h += '<div class="gu-a"><ol>' + x.s.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>'
+      + '<button class="b" onclick="tkGuidaVai(' + i + ')">Portami lì</button><button class="b g" onclick="tkGuidaVideo(' + i + ')">Guarda il video, ' + Math.round(x.a - x.da) + ' secondi</button>'
+      + '<div class="gu-p"><b>Ti sei bloccato?</b>' + x.p.map(function(p){ return '<div><b>' + p[0] + '</b>' + p[1] + '</div>'; }).join('') + '</div></div>';
+    return h + '</div>';
+  }
+  window.tkGuidaApri = function(i){
+    aperta = aperta === i ? -1 : i; renderGuida();
+    var b = el('gu-q' + i); if(!b) return;
+    b.focus({ preventScroll: true });
+    if(aperta === i) { var r = b.getBoundingClientRect(); window.scrollBy(0, r.top - 12); }
+  };
+  window.tkGuidaVideo = function(i){ tkFilm(false, L[i]); };
+  window.tkGuidaVai = function(i){
+    var x = L[i]; showMainTab(x.tab); try { window.scrollTo(0, 0); } catch(e) {}
+    setTimeout(function(){ var e = x.el(), f = x.fatto && x.fatto(); cerchia(x.el, f ? x.mf : e ? x.m : (x.no || x.m)); }, 350);
+  };
+  window.renderGuida = function(){
+    var g = el('guida-content'); if(!g) return;
+    var donna = ((typeof APP !== 'undefined' && APP.profile) || {}).sesso === 'F';
+    g.innerHTML = '<div class="gu"><button class="gu-video" id="gd-film" onclick="tkFilm()"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#fff"/><path d="M19 14.5v19l15-9.500z" fill="#d32f2f"/></svg><span><b>Guarda il video</b><small>Tutta l’app in 2 minuti</small></span></button>'
+      + '<h2>Cosa vuoi fare?</h2><p class="sub">Tocca la frase che ti serve: trovi i passi e cosa fare se ti blocchi.</p>'
+      + A.map(function(s){ return '<h3>' + s[0] + '</h3><div class="gu-l">' + s[1].filter(function(x){ return !x.donna || donna; }).map(voce).join('') + '</div>'; }).join('')
+      + '<h2>Consigli</h2><div class="gu-l" style="margin-top:10px"><ul class="gu-c"><li>Pesati al mattino, appena sveglio, prima di mangiare.</li><li>Segna i pasti subito dopo aver mangiato: vedi a che punto sei.</li><li>Ogni tanto salva una copia dei tuoi dati.</li></ul></div></div>';
   };
   try { if(typeof currentTab !== 'undefined' && currentTab === 'guida') renderGuida(); } catch(e) {}
 })();
 </script>
-
 </body>
 </html>
