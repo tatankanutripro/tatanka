@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.3 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.4 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -8277,6 +8277,15 @@ function _renderDatabaseHome(el) {
 }
 
 // ── Rigenera una singola sezione del piano (es. solo Colazione) ──
+// v5.4 · È un alimento aggiunto dalla persona? Cambiare la quantità di un cibo del menù NON lo rende suo.
+// I cibi messi dall'app portano sempre uno di questi segni, anche nei menù salvati prima della 5.4.
+var TK_SEGNI = ['_ritocco','_recipeScale','_recipeId','_baseIdx','_habit','_habitLabel','_side','_why','_added','_gMin','_gMax','_extraSnack'];
+function tkMio(f) { return !!f && !f._autoGen && !TK_SEGNI.some(function(k){ return f[k] != null && f[k] !== ''; }); }
+// Cibi nuovi + quelli della persona, senza lo stesso cibo due volte
+function tkUnisci(nuovi, miei) {
+  miei = miei || [];
+  return (nuovi || []).filter(function(x){ return !miei.some(function(y){ return y.n === x.n; }); }).concat(miei);
+}
 function regenMealSection(dayKey, mealKey) {
   if(!APP.profile || !APP.profile.macros) {
     notify('⚠️ Configura prima il tuo profilo'); return;
@@ -8300,7 +8309,7 @@ function regenMealSection(dayKey, mealKey) {
   var dayCho  = isTraining ? (macrosDay.choPlusTraining || macrosDay.cho) : macrosDay.cho;
   var keys = getActiveMealKeys(isTraining, dayKey);
   var curAuto = (APP.weekPlan && APP.weekPlan[dayKey] && APP.weekPlan[dayKey][mealKey] || [])
-    .filter(function(f){ return f._autoGen; })
+    .filter(function(f){ return !tkMio(f); })
     .reduce(function(a, f){ return a + (f.total && f.total.kcal || 0); }, 0);
   var targetKcal = curAuto > 0 ? Math.round(curAuto) : Math.round((dayKcal || 2000) * getMealShare(mealKey, 'kcal', keys));
   var tgt = {
@@ -8327,9 +8336,9 @@ function regenMealSection(dayKey, mealKey) {
 
   // Mantieni gli alimenti aggiunti manualmente dall'utente
   var existing = APP.weekPlan[dayKey][mealKey] || [];
-  var manual = existing.filter(function(f) { return !f._autoGen; });
+  var manual = existing.filter(tkMio);
 
-  APP.weekPlan[dayKey][mealKey] = manual.concat(result);
+  APP.weekPlan[dayKey][mealKey] = tkUnisci(result, manual);
   saveState();
 
   // Aggiorna la UI mantenendo la sezione aperta
@@ -11973,7 +11982,7 @@ function updateFoodGrams(dayKey,mealKey,idx,newGrams) {
   const grams=parseFloat(newGrams)||100;
   if(!APP.weekPlan?.[dayKey]?.[mealKey]?.[idx]) return;
   const food=APP.weekPlan[dayKey][mealKey][idx];
-  food.grams=grams; food.total=calcFoodMacros(food,grams); food._autoGen=false; saveState();
+  food.grams=grams; food.total=calcFoodMacros(food,grams); if(food._autoGen !== false) food._ritocco=true; food._autoGen=false; saveState();
   const macroEl=document.getElementById('food-macro-'+dayKey+'-'+mealKey+'-'+idx);
   if(macroEl) macroEl.textContent=food.total.kcal+'kcal · C:'+food.total.cho+' P:'+food.total.pro+' G:'+food.total.fat;
   refreshMealTotals(dayKey,mealKey); refreshDashboardMacros();
@@ -11983,7 +11992,7 @@ function updateFoodGramsSettimana(dayKey,mealKey,idx,newGrams) {
   const grams=parseFloat(newGrams)||100;
   if(!APP.weekPlan?.[dayKey]?.[mealKey]?.[idx]) return;
   const food=APP.weekPlan[dayKey][mealKey][idx];
-  food.grams=grams; food.total=calcFoodMacros(food,grams); food._autoGen=false; saveState();
+  food.grams=grams; food.total=calcFoodMacros(food,grams); if(food._autoGen !== false) food._ritocco=true; food._autoGen=false; saveState();
   const macroEl=document.getElementById('sfood-macro-'+dayKey+'-'+mealKey+'-'+idx);
   if(macroEl) macroEl.textContent='C:'+food.total.cho+'g P:'+food.total.pro+'g G:'+food.total.fat+'g · '+food.total.kcal+'kcal';
   setTimeout(()=>{ const b=document.getElementById('week-macro-banner'); if(b) b.innerHTML=renderWeekMacroBanner(APP.currentWeekDay); },50);
@@ -24623,7 +24632,7 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     if(!items.length) return window.regenMealSectionRicetta(dayKey, mk);
 
     // stesse calorie del pasto di prima (il resto della giornata non cambia)
-    var auto = existing.filter(function(f){ return f._autoGen; });
+    var auto = existing.filter(function(f){ return !tkMio(f); });
     var prevK = auto.reduce(function(a, f){ return a + ((f.total && f.total.kcal) || 0); }, 0);
     var k = items.reduce(function(a, f){ return a + ((f.total && f.total.kcal) || 0); }, 0);
     if(prevK > 0 && k > 0) {
@@ -24637,8 +24646,8 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
       });
     }
     items.forEach(function(f){ f._autoGen = true; if(f._why && /giornata/.test(f._why)) f._why = 'Aggiunto per le proteine'; });
-    var manual = existing.filter(function(f){ return !f._autoGen; });
-    APP.weekPlan[dayKey][mk] = manual.concat(items);
+    var manual = existing.filter(tkMio);
+    APP.weekPlan[dayKey][mk] = tkUnisci(items, manual);
     saveState();
     notify(mealLabel(mk) + ': ' + next.label);
     if(typeof currentTab !== 'undefined' && currentTab === 'settimana') {
@@ -25024,7 +25033,9 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
   }
   function addFood(D, mk, b, grams, why, gMin, gMax){
     var food = { n:b[0], cho:b[1], pro:b[2], fat:b[3], kcal:b[4], fiber:b[5], cat:b[6], unit:'g', portion:100 };
-    var same = (D.meals[mk] || []).find(function(f){ return f.n === food.n && f._autoGen; });
+    var same = (D.meals[mk] || []).find(function(f){ return f && f.n === food.n; });
+    if(same && !same._autoGen) return; // la quantità l'ha scelta la persona: non si ripete il cibo
+    if(!same && (D.meals[mk] || []).length >= 8) return;
     if(same) { same._gMax = Math.max(same._gMax || 0, Math.min(_maxGramsFor(same), same.grams + grams)); setG(same, same._gMax); return; }
     var it = Object.assign({}, food, { _autoGen:true, _side:true, _gMin:gMin, _gMax:gMax, _why:why });
     setG(it, Math.max(gMin, Math.min(gMax, grams)));
@@ -27384,8 +27395,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       var via = Object.keys(day).filter(function(k){ return pieno(k) && keys.indexOf(k) < 0 && (TIMES[k] || /^(omad_meal|pre_workout|post_workout)$/.test(k)); });
       var q = quota(); if(!via.length && q >= 0.85 && q <= 1.25) return;
       var libera = keys.filter(function(k){ return !(i === ti && eaten[k]); })[0], mie = [];
-      via.forEach(function(k){ day[k].forEach(function(x){ if(x && x._autoGen === false) mie.push(x); }); delete day[k]; });
-      if(libera && mie.length) day[libera] = (day[libera] || []).concat(mie);
+      via.forEach(function(k){ day[k].forEach(function(x){ if(tkMio(x)) mie.push(x); }); delete day[k]; });
+      if(libera && mie.length) day[libera] = tkUnisci(day[libera], mie);
       try { window.tkRebalanceDay(i); } catch(e) {}
       q = quota();
       if(q < 0.93 || q > 1.12) {
@@ -27394,8 +27405,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         if(nd) {
           keys.forEach(function(k){
             if(i === ti && eaten[k]) { nd[k] = day[k]; tocca = true; return; }
-            var a = (day[k] || []).filter(function(x){ return x && x._autoGen === false; });
-            if(a.length) { nd[k] = (nd[k] || []).concat(a); tocca = true; }
+            var a = (day[k] || []).filter(tkMio);
+            if(a.length) { nd[k] = tkUnisci(nd[k], a); tocca = true; }
           });
           APP.weekPlan[dk] = nd;
           if(tocca) { try { window.tkRebalanceDay(i); } catch(e) {} }
@@ -27437,8 +27448,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
           if(i === ti && eaten[k]) { n[k] = o[k]; touched = true; return; }
           var dest = keys.indexOf(k) >= 0 ? k : keys.indexOf('omad_meal') >= 0 ? 'omad_meal' : (k === 'omad_meal' && keys.indexOf('pranzo') >= 0) ? 'pranzo' : null;
           if(!dest) return;
-          var mine = o[k].filter(function(f){ return f && f._autoGen === false; });
-          if(mine.length) { n[dest] = (n[dest] || []).concat(mine); touched = true; }
+          var mine = o[k].filter(tkMio);
+          if(mine.length) { n[dest] = tkUnisci(n[dest], mine); touched = true; }
         });
         if(touched) { try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
       });
@@ -27482,10 +27493,37 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     return r;
   };
 
+  // v5.4 · Giorni con pasti gonfiati (stesso cibo due volte, o più di 9 cibi messi dall'app): si rifanno, tenendo i pasti già mangiati e i cibi della persona
+  window.tkSgonfia = function(){
+    var p = APP.profile; if(!p || !p.macros || !APP.weekPlan) return 0;
+    var ti = (new Date().getDay() + 6) % 7, dd = (APP.dailyData || {})[getTodayKey()], eaten = (dd && dd.eaten) || {};
+    var gonfio = function(a){ if(!Array.isArray(a)) return false; var g = a.filter(function(f){ return f && !tkMio(f); }).map(function(f){ return f.n; }); return g.length > 9 || g.some(function(n, i){ return g.indexOf(n) !== i; }); };
+    var giorni = DAYS.filter(function(dk, i){ var d = APP.weekPlan[dk]; return d && typeof d === 'object' && Object.keys(d).some(function(k){ return !(i === ti && eaten[k]) && gonfio(d[k]); }); });
+    if(!giorni.length) return 0;
+    var prima = JSON.parse(JSON.stringify(APP.weekPlan)), nuovo = generateWeekPlan(p, p.macros);
+    giorni.forEach(function(dk){
+      var i = DAYS.indexOf(dk), o = APP.weekPlan[dk], n = nuovo[dk]; if(!n) return;
+      var keys = getActiveMealKeys(!!(APP.trainingDays || [])[i], dk);
+      Object.keys(o).forEach(function(k){
+        if(!Array.isArray(o[k])) return;
+        if(i === ti && eaten[k]) { n[k] = o[k]; return; }
+        var m = o[k].filter(tkMio).filter(function(f, j, a){ return a.findIndex(function(x){ return x.n === f.n; }) === j; });
+        if(m.length && keys.indexOf(k) >= 0) n[k] = tkUnisci(n[k], m);
+      });
+      APP.weekPlan[dk] = n;
+      try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {}
+    });
+    if(window.tkHistPush) window.tkHistPush({ day: null, plan: prima, training: (APP.trainingDays || []).slice(), at: Date.now(), why: 'sgonfia' });
+    saveState();
+    dillo('Ho sistemato i pasti che avevano troppi alimenti', 120);
+    return giorni.length;
+  };
+
   // ─────────── 3. ALL'APERTURA ───────────
   function startup(){
     try {
       var p = APP && APP.profile; if(!p || !p.macros) return;
+      setTimeout(function(){ try { if(window.tkSgonfia()) { if(currentTab === 'dashboard') renderDashboard(); else if(currentTab === 'settimana') renderSettimana(); } } catch(e) {} }, 600);
       if(p._goalV !== 2) { goalPlan(p, p.macros); saveState(); }
       if(APP._fastSig === undefined || APP._fastSig + '|b' === sig()) {
         var s = sig();
@@ -27773,7 +27811,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function keepMine(idx, fn){
     var dk = DAYS[idx], old = (APP.weekPlan || {})[dk] || {};
     var mine = {}, n = 0;
-    Object.keys(old).forEach(function(k){ if(Array.isArray(old[k])) { var m = old[k].filter(function(f){ return f && f._autoGen === false; }); if(m.length) { mine[k] = m; n += m.length; } } });
+    Object.keys(old).forEach(function(k){ if(Array.isArray(old[k])) { var m = old[k].filter(tkMio); if(m.length) { mine[k] = m; n += m.length; } } });
     var eaten = {};
     if(idx === todayIdx() && APP.dailyData) { var dd = APP.dailyData[getTodayKey()]; eaten = (dd && dd.eaten) || {}; }
     var nEaten = Object.keys(eaten).filter(function(k){ return eaten[k] && old[k]; }).length;
@@ -27786,14 +27824,14 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var day = (APP.weekPlan || {})[dk];
     if(day && (n || nEaten)) {
       Object.keys(keepOld).forEach(function(k){ day[k] = keepOld[k]; });
-      Object.keys(mine).forEach(function(k){ if(keepOld[k]) return; day[k] = (day[k] || []).concat(mine[k]); });
+      Object.keys(mine).forEach(function(k){ if(keepOld[k]) return; day[k] = tkUnisci(day[k], mine[k]); });
       try { window.tkRebalanceDay && window.tkRebalanceDay(idx); } catch(e) {}
     }
     // ogni pasto rimasto con gli stessi alimenti di prima viene cambiato davvero
     day = (APP.weekPlan || {})[dk];
     var same = 0, fixed = 0;
     if(day) {
-      var nm = function(a){ return (a || []).filter(function(f){ return f && f._autoGen !== false; }).map(function(f){ return f.n; }).sort().join('+'); };
+      var nm = function(a){ return (a || []).filter(function(f){ return f && !tkMio(f); }).map(function(f){ return f.n; }).sort().join('+'); };
       var _nt = window.notify; window.notify = function(){};
       try {
         Object.keys(old).forEach(function(k){
@@ -28472,7 +28510,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   window.tkHistPush = histPush;
   window.tkHistLabel = function(s){
     if(!s) return '';
-    var w = { crea:'menù nuovo', pasto:'pasto cambiato', giorno:'giorno rifatto', dati:'dati cambiati', obiettivo:'obiettivo cambiato', pasti:'pasti cambiati', riusa:'settimana passata riusata', copia:'giorno copiato sulla settimana', digiuno:'menù adattato al digiuno' }[s.why] || 'menù cambiato';
+    var w = { crea:'menù nuovo', pasto:'pasto cambiato', giorno:'giorno rifatto', dati:'dati cambiati', obiettivo:'obiettivo cambiato', pasti:'pasti cambiati', riusa:'settimana passata riusata', copia:'giorno copiato sulla settimana', digiuno:'menù adattato al digiuno', sgonfia:'pasti con troppi alimenti sistemati' }[s.why] || 'menù cambiato';
     return w + (s.day == null ? '' : ' (' + DAYN[s.day].toLowerCase() + ')');
   };
   function undoToast(text){
@@ -28504,7 +28542,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   if(typeof _gcd === 'function') window.generateCurrentDay = function(){
     var i = curIdx();
     var day = APP.weekPlan && APP.weekPlan[DAYS[i]];
-    var mine = day && Object.keys(day).some(function(k){ return Array.isArray(day[k]) && day[k].some(function(f){ return f && f._autoGen === false; }); });
+    var mine = day && Object.keys(day).some(function(k){ return Array.isArray(day[k]) && day[k].some(tkMio); });
     if(day && hasMeals({ lun: day }) && !confirm((APP.menuLocked ? 'Hai fissato questo menù.\n\n' : '') + 'Vuoi un menù nuovo per ' + DAYN[i] + '?'
       + (mine ? ' Gli alimenti che hai aggiunto tu restano.' : '')
       + '\n\nQuello di adesso non si perde: se cambi idea tocca «Torna al menù di prima».')) return;
@@ -29334,7 +29372,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     return arr.map(function(f){
       var t = getFoodTotal(f), nm = esc(String(f.n || f.name || 'Alimento').replace(/^📖\s*/, ''));
       if(f._isRecipe) nm = '<a href="javascript:void(0)" onclick="openRecipeFromMeal(\'' + js(f.n) + '\',\'' + js(f._recipeId) + '\',' + (((f.grams || 100) / 100) || 1) + ',\'' + js(f._recipeDbDiet) + '\',\'' + js(f._recipeDbSec) + '\')">' + nm + '</a><small>Ricetta: tocca il nome per vederla</small>';
-      else if(f._autoGen === false) nm += '<small>Aggiunto da te</small>';
+      else if(tkMio(f)) nm += '<small>Aggiunto da te</small>';
       var q = ''; try { q = getFoodQtyDisplay(f); } catch(e) { q = (f.grams || '') + ' g'; }
       return '<div class="tko-fl"><span>' + nm + '</span><span class="q">' + esc(q) + ' · ' + fmt(t.kcal) + NB + 'kcal</span></div>';
     }).join('');
