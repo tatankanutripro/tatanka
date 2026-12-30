@@ -5,7 +5,7 @@
 //  Icone e manifest: prima la copia salvata.
 // ═══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'tatanka-v23';
+const CACHE_NAME = 'tatanka-v24';
 const STATIC_ASSETS = [
   '/tatanka/',
   '/tatanka/index.html',
@@ -38,6 +38,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   // Solo i file di questa app: le richieste ad altri siti (es. Open Food Facts) passano dritte
   if (url.origin !== self.location.origin) return;
+  // Il video guida non si salva: è pesante e va a pezzi
+  if (url.pathname.endsWith('.mp4')) return;
 
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
 

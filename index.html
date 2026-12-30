@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.1 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.2 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -1550,6 +1550,7 @@ function renderStep4() {
         <li>gravidanza o allattamento</li>
         <li>disturbi alimentari, oggi o in passato</li>
       </ul>
+      <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px;">Allergie, intolleranze e celiachia non contano qui: le indichi sopra.</p>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div onclick="selectIdoneita(true)" id="id-ok"
           style="border:2px solid ${p.idoneo===true?'var(--tatanka-red)':'var(--border)'};background:${p.idoneo===true?'rgba(211,47,47,0.06)':'var(--bg-card2)'};border-radius:12px;padding:12px;cursor:pointer;font-size:13px;font-weight:700;">✅ Nessuno di questi casi mi riguarda</div>
@@ -1559,13 +1560,14 @@ function renderStep4() {
       <div id="id-msg" style="display:${p.idoneo===false?'block':'none'};margin-top:12px;background:rgba(21,101,192,0.07);border:1.5px solid rgba(21,101,192,0.25);border-radius:12px;padding:12px;font-size:12px;line-height:1.6;color:var(--text-secondary);">
         In questo caso il piano alimentare deve essere seguito da un <strong>medico, dietista o biologo nutrizionista</strong>. TATANKA non può creare un piano per te: parlane con un professionista, che potrà seguirti nel modo giusto.
       </div>
-      <p style="font-size:10px;color:var(--text-muted);margin-top:12px;line-height:1.5;">Allergie e intolleranze: TATANKA esclude gli alimenti più comuni, ma controlla sempre le etichette dei prodotti.</p>
+      <p style="font-size:14px;color:var(--text-muted);margin-top:12px;line-height:1.5;">Allergie e intolleranze: TATANKA toglie dal piano gli alimenti che riconosce come non adatti a te, ma può sfuggirne qualcuno. Controlla sempre l’etichetta. Se hai un’allergia grave, parlane prima con il medico.</p>
     </div>`;
 }
 
 function selectIdoneita(ok) {
   if(!APP.profile) APP.profile = {};
   APP.profile.idoneo = ok;
+  saveState(); // v5.2 · subito: chi chiude l'app non deve ritrovare la risposta di prima
   ['ok','no'].forEach(function(k){
     var el = document.getElementById('id-'+k);
     if(!el) return;
@@ -7914,8 +7916,10 @@ function renderSupplementAdvice() {
 }
 
 // ---- NAVIGATION ----
+// v5.2 · Il piano vale solo se le domande sono finite e nessuna condizione di salute lo vieta
+function tkPianoOk(p) { return !!(p && p.weekStart && (p.idoneo === true || p.idoneo == null)); }
 function goToOnboarding() {
-  if(APP.profile && APP.profile.macros) { showMainDashboard(); return; }
+  if(APP.profile && APP.profile.macros && tkPianoOk(APP.profile)) { showMainDashboard(); return; }
   currentStep = 1;
   showPage('profilo');
   renderStep(1);
@@ -10862,20 +10866,20 @@ var _ALLERGY_RE = {
 };
 function _allergyBlocks(name, allergie) {
   var n = String(name || '').toLowerCase();
-  return tkAllgList(allergie).some(function(a){ var re = _ALLERGY_RE[a]; return !!(re && re.test(n)); });
+  return tkAllgList(allergie).some(function(a){ var re = _ALLERGY_RE[a === 'latte' ? 'lattosio' : a]; return !!(re && re.test(n)); });
 }
 // v3.4 · Più allergie insieme: si salvano come "glutine,lattosio" ("nessuna" se non ce ne sono)
-var TK_ALLG = [['glutine','Glutine (celiachia)'],['lattosio','Lattosio'],['uova','Uova'],['pesce','Pesce e frutti di mare'],['frutta_secca','Frutta secca'],['soia','Soia']];
+var TK_ALLG = [['glutine','Glutine (celiachia)'],['lattosio','Lattosio (intolleranza)'],['latte','Latte (allergia)'],['uova','Uova'],['pesce','Pesce e frutti di mare'],['frutta_secca','Frutta secca e arachidi'],['soia','Soia']];
 function tkAllgList(a) {
   var ok = TK_ALLG.map(function(x){ return x[0]; }), out = [];
   String(a || '').split(',').forEach(function(k){ k = k.trim(); if(ok.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k); });
   return out;
 }
 function tkAllgValue(a) { var l = tkAllgList(a); return l.length ? l.join(',') : 'nessuna'; }
-function tkHasAllg(a, k) { return tkAllgList(a).indexOf(k) >= 0; }
-function tkAllgLabel(a) {
+function tkHasAllg(a, k) { var l = tkAllgList(a); return l.indexOf(k) >= 0 || (k === 'lattosio' && l.indexOf('latte') >= 0); }
+function tkAllgLabel(a, lungo) {
   var l = tkAllgList(a);
-  return l.length ? l.map(function(k){ return TK_ALLG.find(function(x){ return x[0] === k; })[1].replace(' (celiachia)', ''); }).join(', ') : 'Nessuna';
+  return l.length ? l.map(function(k){ return TK_ALLG.find(function(x){ return x[0] === k; })[1].replace(lungo ? / \(celiachia\)/ : / \((celiachia|intolleranza|allergia)\)/, ''); }).join(', ') : 'Nessuna';
 }
 // Caselle da spuntare: il valore resta in un campo nascosto con l'id di sempre
 function tkAllgPicker(id, val) {
@@ -10883,7 +10887,7 @@ function tkAllgPicker(id, val) {
   return '<div class="tk-allg" data-for="' + id + '"><input type="hidden" id="' + id + '" value="' + tkAllgValue(val) + '">'
     + '<button type="button" data-v="nessuna" class="' + (l.length ? '' : 'on') + '" onclick="tkAllgTap(this)">Nessuna</button>'
     + TK_ALLG.map(function(x){ return '<button type="button" data-v="' + x[0] + '" class="' + (l.indexOf(x[0]) >= 0 ? 'on' : '') + '" onclick="tkAllgTap(this)">' + x[1] + '</button>'; }).join('')
-    + '<div class="tk-allg-hint">Puoi sceglierne più di una.</div></div>';
+    + '<div class="tk-allg-hint">Puoi sceglierne più di una. Se sei allergico al latte scegli «Latte»: anche i cibi senza lattosio contengono latte.<br>La tua allergia non è in elenco? L’app non può tenerne conto: controlla tu ogni alimento.</div></div>';
 }
 function tkAllgTap(b) {
   var box = b.parentNode, v = b.getAttribute('data-v');
@@ -12226,7 +12230,7 @@ function getActiveMealKeys(isTraining, dayKey) {
   const _keptK = baseKeys.filter(function(k){ return !_skipK[k]; });
   if(_keptK.length >= 2) baseKeys = _keptK;
   const _tkP = (typeof tkPastiOf === 'function') ? tkPastiOf(APP.profile) : null;
-  if(_tkP) baseKeys = _tkP.slice();
+  if(_tkP) baseKeys = window.tkPastiFast ? tkPastiFast(_tkP) : _tkP.slice();
 
   // Interleave extra_after_XXX right after their anchor meal
   const result = [];
@@ -12966,7 +12970,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     const _kept = baseKeys.filter(k => !_skip[k]);
     if(_kept.length >= 2) baseKeys = _kept;
     const _tkP = tkPastiOf(profile);
-    if(_tkP) baseKeys = _tkP.slice();
+    if(_tkP) baseKeys = window.tkPastiFast ? tkPastiFast(_tkP) : _tkP.slice();
     // Includi spuntini extra esistenti nella distribuzione
     const allKeys = [...baseKeys, ...extraKeys];
     allKeys.forEach(k => {
@@ -13008,7 +13012,7 @@ function generateMealPlanPrecise(profile, macros, dayIndex, isTraining, randomSe
     if(dieta==='vegano' && (cat==='Latticini'||cat==='Uova'||cat==='Pesce')) return false;
     if(dieta==='pescetariano' && cat==='Carne') return false;
     if(allergie.includes('glutine') && (cat==='Pasta'||cat==='Pane'||cat==='Cereali')) return false;
-    if(allergie.includes('lattosio') && cat==='Latticini') return false;
+    if(tkHasAllg(allergie,'lattosio') && cat==='Latticini') return false;
     if(allergie.includes('uova') && cat==='Uova') return false;
     if(allergie.includes('pesce') && cat==='Pesce') return false;
     if(allergie.includes('frutta_secca') && cat==='Frutta secca') return false;
@@ -20287,7 +20291,7 @@ function checkTrainingCompliance() {
 function getWeekKey() {
   var d = new Date(), s = new Date(d);
   s.setDate(d.getDate() - (d.getDay()===0 ? 6 : d.getDay()-1));
-  return s.toISOString().slice(0,10);
+  return s.getFullYear() + '-' + String(s.getMonth() + 1).padStart(2, '0') + '-' + String(s.getDate()).padStart(2, '0'); // v5.2 · data del telefono, non di Londra
 }
 
 
@@ -20345,6 +20349,8 @@ function showComplianceAlert(missed, planned, done) {
 // ---- INIT ----
 window.addEventListener('DOMContentLoaded', () => {
   loadState();
+  // v5.2 · domande lasciate a metà: niente piano, si riprende dalle domande
+  if (APP.profile && !tkPianoOk(APP.profile) && APP.profile.macros) { delete APP.profile.macros; APP.weekPlan = {}; saveState(); }
 
   // ── GENERA il piano settimanale SOLO se non esiste ancora ────────
   // FIX BUG 2: il menu NON viene rigenerato ad ogni apertura.
@@ -21340,7 +21346,7 @@ function getSuggestedRicette(profile) {
   if(dieta==='vegano' || dieta==='vegan')        avoidWords.push('uova','latte','formaggio','parmigiano','burro','miele','pesce','carne','pollo','tonno','salmone','prosciutto','pancetta','guanciale','lardo');
   if(dieta==='vegetariano')                      avoidWords.push('carne','pollo','tacchino','manzo','maiale','tonno','salmone','pesce','prosciutto','pancetta','guanciale','lardo','acciughe');
   if(allergie.includes('glutine'))               avoidWords.push('pasta di grano','farina 00','farina bianca','spaghetti','penne','rigatoni');
-  if(allergie.includes('lattosio'))              avoidWords.push('latte intero','parmigiano','pecorino','mozzarella','burro','panna','yogurt');
+  if(tkHasAllg(allergie,'lattosio'))              avoidWords.push('latte intero','parmigiano','pecorino','mozzarella','burro','panna','yogurt');
   if(allergie.includes('uova'))                  avoidWords.push('uova','tuorlo','albume');
   if(allergie.includes('frutta_secca'))          avoidWords.push('mandorle','noci','nocciole','anacardi','pistacchi','arachidi');
   if(allergie.includes('soia'))                  avoidWords.push('soia','tofu','tempeh','edamame','tamari');
@@ -21463,7 +21469,7 @@ function getDailyRicette(profile) {
   if(dieta==='vegano'||dieta==='vegan') avoidWords.push('uova','latte','formaggio','parmigiano','burro','miele','pesce','carne','pollo','tonno','salmone','prosciutto','pancetta','guanciale');
   if(dieta==='vegetariano') avoidWords.push('carne','pollo','tacchino','manzo','maiale','tonno','salmone','pesce','prosciutto','pancetta','guanciale','acciughe');
   if(allergie.includes('glutine')) avoidWords.push('pasta di grano','farina 00','farina bianca','spaghetti','penne','rigatoni');
-  if(allergie.includes('lattosio')) avoidWords.push('latte intero','parmigiano','pecorino','mozzarella','burro','panna');
+  if(tkHasAllg(allergie,'lattosio')) avoidWords.push('latte intero','parmigiano','pecorino','mozzarella','burro','panna');
   if(allergie.includes('uova')) avoidWords.push('uova','tuorlo','albume');
   if(allergie.includes('frutta_secca')) avoidWords.push('mandorle','noci','nocciole','anacardi','pistacchi','arachidi');
   if(allergie.includes('soia')) avoidWords.push('soia','tofu','tempeh','edamame','tamari');
@@ -23612,9 +23618,9 @@ body { -webkit-font-smoothing: antialiased; }
     // Alimentazione
     h += '<div class="ios-sec">Alimentazione</div><div class="ios-list">'
        + row({icon:'leaf', color:'#30b85a', title:'Tipo di dieta', detail:DIET[p.dieta] || '—', chev:false})
-       + row({icon:'alert', color:'#ff9f0a', title:'Allergie e intolleranze', detail:tkAllgLabel(p.allergie), chev:false})
+       + row({icon:'alert', color:'#ff9f0a', title:'Allergie e intolleranze', detail:tkAllgLabel(p.allergie, true), chev:false})
        + row({icon:'fork', color:'#d32f2f', title:'I tuoi pasti', detail:tkPastiList(p).length + ' al giorno', chev:false})
-       + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti tocca «Modifica i tuoi dati» in alto.</div>';
+       + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti tocca «Modifica i tuoi dati» in alto.' + (/lattosio/.test(p.allergie || '') && !/latte/.test(p.allergie || '') ? ' Hai scelto Lattosio, cioè l’intolleranza: se sei allergico al latte, scegli «Latte (allergia)».' : '') + '</div>';
 
     // Dati e informazioni
     h += '<div class="ios-sec">I tuoi dati</div><div class="ios-list">'
@@ -25621,7 +25627,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   window.tkRecipeSteps = function(R, sc){
     sc = sc > 0 ? sc : 1;
     var ings = (R.ing || []).map(ingParts), used = {};
-    var steps = (R.steps || []).map(function(s){ return String(s || '').replace(/\s*={3,}.*$/, '').trim().replace(/\.$/, ''); }).filter(function(s){ return s && !/^={3,}|Database |\(con Macro\)|^\d+\)\s+[A-ZÀ-Ý ]{3,}$|^Senza cibi processati|^Valori Nutrizionali|\(\d+ alimenti\)|^\d+\)\s+[A-ZÀ-Ý]{3,}(\s|$)|^[A-ZÀ-Ý][A-ZÀ-Ý ]{5,}\.?$/.test(s); });
+    var steps = (R.steps || []).map(function(s){ return String(s || '').replace(/\s*={3,}.*$/, '').trim().replace(/^Scottata (?=(il|lo|la|i|gli|le) |l['’])/, 'Scotta ').replace(/\.$/, ''); }).filter(function(s){ return s && !/^={3,}|Database |\(con Macro\)|^\d+\)\s+[A-ZÀ-Ý ]{3,}$|^Senza cibi processati|^Valori Nutrizionali|\(\d+ alimenti\)|^\d+\)\s+[A-ZÀ-Ý]{3,}(\s|$)|^[A-ZÀ-Ý][A-ZÀ-Ý ]{5,}\.?$/.test(s); });
     var out = [];
     var veg = ings.filter(function(i){ return /^(cipoll|aglio|scalogn|porro)/i.test(i.base); }).map(function(i){ return i.base.split(' ')[0].toLowerCase(); });
     function uniq(a){ return a.filter(function(x, i){ return x && a.indexOf(x) === i; }); }
@@ -25641,7 +25647,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         var w = i.base.split(' ')[0]; if(!w || w.length < 4) return;
         var stem = w.toLowerCase().slice(0, Math.max(4, w.length - 1));
         var bw = i.base.toLowerCase().split(/\s+/).slice(1, 4).map(function(x){ return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
-        var re = new RegExp('\\b(' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zà-ÿ]*' + (bw.length ? '(?:\\s+' + bw.join('\\s+') + ')?' : '') + ')(?!\\s*\\()(?!\\s+di\\b)', 'i');
+        var re = new RegExp('\\b(' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zà-ÿ]*' + (bw.length ? '(?:\\s+' + bw.join('\\s+') + ')?' : '') + ')(?![a-zà-ÿ])(?!\\s*\\()(?!\\s+di\\b)', 'i');
         if(re.test(txt)) { txt = txt.replace(re, '$1 (' + scaleQ(i.q, sc).replace(/\s+/g, ' ') + ')'); used[k] = true; }
       });
       txt += hint(txt);
@@ -25808,7 +25814,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     oggi: { t:'Oggi', d:'Cosa fare oggi e come segnare i pasti', s:[
       { tab:'dashboard', el:function(){ return q('#tko-todo'); }, h:'Da fare oggi', p:'Ogni giorno tre cose: pesati al mattino, segna i pasti quando li mangi e bevi l’acqua. Si spuntano da sole.' },
       { tab:'dashboard', el:function(){ return q('#tk-day'); }, h:'Il tuo giorno', p:'L’anello mostra le calorie che hai mangiato. Le tre barre: proteine, carboidrati e grassi. Si riempiono quando segni un pasto come mangiato.' },
-      { tab:'dashboard', el:function(){ return q('#tk-now'); }, h:'Il pasto di adesso', p:'Cosa mangiare adesso, con le quantità. Quando hai finito tocca “Mangiato”. “Modifica” serve per cambiare le quantità, aggiungere un alimento, avere un pasto diverso o togliere il pasto.' },
+      { tab:'dashboard', el:function(){ return q('#tk-now'); }, h:'Il tuo pasto', p:'Cosa mangiare adesso, o al prossimo pasto, con le quantità. Quando hai finito tocca “Mangiato”. “Modifica” serve per cambiare le quantità, aggiungere un alimento, avere un pasto diverso o togliere il pasto.' },
       { tab:'dashboard', el:function(){ return q('#tk-meals .ios-card:last-of-type') || q('#tk-meals'); }, h:'Tutti i pasti di oggi', p:'Qui vedi cosa c’è in ogni pasto. Toccane uno per avere gli stessi tasti. Il cerchio a sinistra lo segna come mangiato.' },
       { tab:'dashboard', el:function(){ return q('#dashboard-content .ios-tiles'); }, h:'Strumenti', p:'Il digiuno, se lo fai, e la guida dell’app.' }
     ]},
@@ -26155,16 +26161,17 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     tkAfSearch(A.q || '');
     setTimeout(function(){ var i = document.getElementById('af-q'); if(i) i.focus(); }, 60);
   }
+  function warnTx(f){ var w = window.tkFoodWarn ? tkFoodWarn(f) : ''; return w ? ' · <span style="color:var(--ios-accent,#d32f2f);font-weight:600;">' + esc(w) + '</span>' : ''; }
   window.tkAfSearch = function(q){
     A.q = q; var box = document.getElementById('af-res'); if(!box) return;
     if(!String(q).trim()) { box.innerHTML = '<div class="ios-foot" style="text-align:center;padding:18px 24px;">Scrivi il nome, per esempio “mela”, “pollo” o “pasta”.</div>'; return; }
     var r = tkFindFoods(q); A.list = r.foods; A.recs = r.rec;
     var h = '';
     if(r.foods.length) h += '<div class="af-hd2">Alimenti</div><div class="ios-list">' + r.foods.slice(0, 15).map(function(f, i){
-      return '<button class="ios-li" onclick="tkAfPick(\'f\',' + i + ')"><span class="tt">' + esc(clean(f.n)) + (f._custom ? ' <span class="ios-tag">tuo</span>' : '') + '<small>' + fmt(f.kcal) + ' kcal per 100 g</small></span>' + CV + '</button>';
+      return '<button class="ios-li" onclick="tkAfPick(\'f\',' + i + ')"><span class="tt">' + esc(clean(f.n)) + (f._custom ? ' <span class="ios-tag">tuo</span>' : '') + '<small>' + fmt(f.kcal) + ' kcal per 100 g' + warnTx(f) + '</small></span>' + CV + '</button>';
     }).join('') + '</div>';
     if(r.rec.length) h += '<div class="af-hd2">Ricette</div><div class="ios-list">' + r.rec.map(function(f, i){
-      return '<button class="ios-li" onclick="tkAfPick(\'r\',' + i + ')"><span class="tt">' + esc(clean(f.n)) + '<small>' + fmt(f.kcal) + ' kcal a porzione</small></span>' + CV + '</button>';
+      return '<button class="ios-li" onclick="tkAfPick(\'r\',' + i + ')"><span class="tt">' + esc(clean(f.n)) + '<small>' + fmt(f.kcal) + ' kcal a porzione' + warnTx(f) + '</small></span>' + CV + '</button>';
     }).join('') + '</div>';
     if(!h) h = '<div class="ios-foot" style="text-align:center;padding:18px 24px;">Nessun alimento trovato.</div>';
     h += '<div class="tk-acts" style="padding-bottom:6px;"><button onclick="tkAfCustom()">Non lo trovi? Aggiungilo tu</button></div>';
@@ -26177,6 +26184,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!A.isRec) {
       if(window.tkPieceOf && tkPieceOf(f)) { A.u = 'pz'; A.qty = 1; }
       else if(window.tkIsLiquid && tkIsLiquid(f)) { A.u = 'ml'; A.qty = cupOf(f).ml; }
+      else if(f.cat === 'Integratori') A.qty = 5;
     }
     drawDetail();
   };
@@ -26190,7 +26198,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(A.u === 'cup') { var c = cupOf(f); return many ? c.many : c.one; }
     return A.u === 'ml' ? 'ml' : 'g';
   }
-  function eqLine(){ return (A.u === 'pz' || A.u === 'cup') ? '= ' + Math.round(grams()) + (A.u === 'cup' ? ' ml' : ' g') : ''; }
+  function eqLine(){ if(A.u === 'pz' && A.food.cat === 'Integratori') return '= circa ' + Math.round(grams()) + ' g. Il peso cambia da marca a marca: guarda la confezione.'; return (A.u === 'pz' || A.u === 'cup') ? '= ' + Math.round(grams()) + (A.u === 'cup' ? ' ml' : ' g') : ''; }
   function unitBtns(){
     var f = A.food, o = [];
     if(A.isRec) return '';
@@ -26217,6 +26225,9 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       + '<div class="af-qty"><button aria-label="Meno" onclick="tkAfQty(-1)">−</button><input id="af-n" inputmode="decimal" value="' + String(A.qty).replace('.', ',') + '" oninput="tkAfQtyIn(this.value)"><span id="af-u">' + esc(uLabel()) + '</span><button aria-label="Più" onclick="tkAfQty(1)">+</button></div>'
       + '<div class="af-eq" id="af-eq">' + eqLine() + '</div>' + unitBtns()
       + '<div class="af-prev" id="af-prev"><div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div></div>';
+    var wr = window.tkFoodWarnLong ? tkFoodWarnLong(f) : '';
+    if(wr) h += '<div id="af-warn" role="alert" style="margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:rgba(211,47,47,.1);color:var(--ios-accent,#d32f2f);font-size:15px;line-height:1.4;font-weight:600;">' + esc(wr) + '</div>';
+    if(!f._custom && tkAllgList((APP.profile || {}).allergie).length) h += '<div id="af-nota" style="margin:12px 16px 0;font-size:14px;line-height:1.4;color:var(--ios-label2,#6e6e73);">L’app non riconosce tutti gli ingredienti: controlla sempre l’etichetta.</div>';
     if(A.fromCibi) {
       h += '<div class="af-hd2">Giorno</div><div class="af-chips">' + DAYS.map(function(_, i){ return '<button class="' + (i === di ? 'on' : '') + '" onclick="tkAfDay(' + i + ')">' + (i === todayIdx() ? 'Oggi' : DAYN[i].slice(0, 3)) + '</button>'; }).join('') + '</div>'
         + '<div class="af-hd2">Pasto</div><div class="af-chips">' + activeKeys(di).map(function(k){ return '<button class="' + (k === A.mk ? 'on' : '') + '" onclick="tkAfMeal(\'' + k + '\')">' + esc(mealName(k)) + '</button>'; }).join('') + '</div>';
@@ -26248,6 +26259,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!(_qv >= (_cnt ? 0.5 : 1)) || (A.isRec && _qv > 5)) { notify(A.isRec ? 'Scrivi quante porzioni: da 0,5 a 5' : _cnt ? 'Scrivi quanti: almeno ½' : 'Scrivi la quantità: almeno 1'); return; }
     A.qty = _qv;
     if(!A.isRec && grams() > 2000) { notify('Quantità troppo grande: al massimo 2 kg (2 litri)'); return; }
+    var wr = window.tkFoodWarnLong ? tkFoodWarnLong(f) : '';
+    if(wr && !confirm(clean(f.n) + '\n\n' + wr + '\n\nVuoi aggiungerlo lo stesso?')) return;
     var di = (A.di != null) ? A.di : todayIdx(), dk = DAYS[di];
     var item;
     if(A.isRec) {
@@ -26460,34 +26473,38 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   // Per ogni allergia: cosa la contiene (re) e le diciture che la rendono sicura (ok, tolte prima del controllo)
   var RULES = {
     glutine: {
-      re: /pasta|spaghett|penne|fusill|rigaton|tagliatell|fettuccin|linguin|orecchiett|maccheron|paccher|bucatin|trofie|pastina|strozzaprett|mezze maniche|farfall|conchigli|tortiglion|cannellon|pappardell|vermicell|capellini|ditalin|tagliolin|gnocc|raviol|tortell|cappellett|agnolott|lasagn|avena|farro|orzo|kamut|segale|spelt|grano|frumento|malto d|birra|semol|farin|crusca|bulgur|couscous|cous cous|seitan|pane|panin|pancarr|tramezzin|sandwich|toast|crostin|bruschett|frisell|fette biscott|grissin|cracker|tarall|piadin|focacc|pizz|wrap|tortill|bagel|crepe|crêpe|pancake|waffle|biscott|frollin|cornett|brioch|croissant|merendin|torta|tortin|crostat|plum ?cake|ciambell|muffin|ciald|wafer|pan di spagna|panetton|pandoro|colomba|strudel|sfogliat|pasta sfoglia|pasta frolla|crumble|muesli|granola|cereali|corn ?flakes|barrett|pangrattat|impanat|cotolett|polpett|besciamell|salsa di soia|shoyu/,
+      re: /pasta|spaghett|penne|fusill|rigaton|tagliatell|fettuccin|linguin|orecchiett|maccheron|paccher|bucatin|trofie|pastina(?!c)|strozzaprett|mezze maniche|farfall|conchigli|tortiglion|cannellon|pappardell|vermicell|capellini|ditalin|tagliolin|gnocc|raviol|tortell|cappellett|agnolott|lasagn|avena|farro|orzo|kamut|segale|spelt|\bgrano\b|frumento|malto d|birra|semol|farin|crusca|bulgur|couscous|cous cous|seitan|pane|panin|pancarr|tramezzin|sandwich|toast|crostin|bruschett|frisell|fette biscott|grissin|cracker|tarall|piadin|focacc|pizz|wrap|tortill|bagel|crepe|crêpe|pancake|waffle|biscott|frollin|cornett|brioch|croissant|merendin|torta|tortin|crostat|plum ?cake|ciambell|muffin|ciald|wafer|pan di spagna|panetton|pandoro|colomba|strudel|sfogliat|pasta sfoglia|pasta frolla|crumble|muesli|granola|cereali|corn ?flakes|barrett|pangrattat|impanat|cotolett|polpett|besciamell|salsa di soia|shoyu|ciabatt|schiacciat|\beliche\b|casarecc|reginell|\bpipe\b|macine|oro saiwa|buond[iì]|pan di stelle|gocciole|ringo\b|oreo|kinder (bueno|brioss|delice|cereali)|kitkat|twix|tegolin|girella|rocher|teriyaki|surimi|\bbar\b|smartbar|carb killa|\boat\b|\bpinsa\b|\bpici\b|trenett|ramen|udon|\bpita\b|bign[eè]|krapfen|porridge|calzon|baguette|stromboli|panzerott|profiterol|millefogli|\bcannol[io]\b|cantucc|nuggets|bastoncin|scotch|falafel|burger (veg|di (soia|ceci|lent|fagiol|pisell|quinoa|patat|verdur))|medaglion|affettat\w* vegetal|ostric|powerbar/,
       ok: /senza glutine|gluten.?free|farin\w* di (riso|mais|ceci|mandorl\w*|cocco|grano saraceno|castagne|lenticchie|quinoa)|pasta di (riso|mais|legumi|lenticchie|ceci|piselli|mandorl\w*)|grano saraceno|granoturco|farinata|tortill\w* di (mais|patate)|gallett\w* di (riso|mais)|cracker\w* di (riso|mais)|tamari/g
     },
     lattosio: {
-      re: /whey|siero del latte|proteine del siero|caseina|risott|\bproteine\b(?! ?(vegetal|vegan|di (soia|pisell\w*|riso|canapa|zucca)))|latte|yogurt|ricott|feta|formagg|fiocchi di latte|burro|mozzarell|parmigian|\bgrana\b|pecorin|mascarpon|panna|stracchin|burrat|scamorz|provol|gorgonzol|kefir|besciamell|caciott|fontina|emmental|philadelphia|skyr|quark|cappuccin|caffellatte|macchiat|gelat(o|i)\b|crema pasticc|budin|cioccolato (al latte|bianco)|tiramis|cheesecake|frapp|sottilett|crescenza|taleggio|asiago|gruy|brie|camembert|cheddar|edamer|robiola|primo ?sale|casatella|squacquerone|caprino|tomino|latticin|cornett|brioch|croissant|pizz|lasagn|carbonara|cacio|whey|siero del latte|proteine del latte|caseina|\blassi\b|ghee|tzatziki/,
-      ok: /senza lattosio|delattosat\w*|zero lattosio|lactose.?free|(latte|bevanda|yogurt|panna|gelato|formagg\w*|mozzarell\w*|ricott\w*|burro|crema) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|nocciol\w*|anacard\w*|vegetal\w*|vegan\w*)|burro di (arachid\w*|mandorl\w*|cacao|anacard\w*|frutta secca)|latte di cocco|pizza marinara|cioccolato fondente/g
+      re: /whey|siero del latte|proteine del siero|caseina|risott|\bproteine\b(?! ?(vegetal|vegan|di (soia|pisell\w*|riso|canapa|zucca)))|latte|yogurt|ricott|feta|formagg|fiocchi di latte|burro|mozzarell|parmigian|\bgrana\b|pecorin|mascarpon|panna|stracchin|burrat|scamorz|provol|gorgonzol|kefir|besciamell|caciott|fontina|emmental|philadelphia|skyr|quark|cappuccin|caffellatte|macchiat|\bgelat(o|i)\b|crema pasticc|budin|cioccolato (al latte|bianco)|tiramis|cheesecake|frapp|sottilett|crescenza|taleggio|asiago|gruy|brie|camembert|cheddar|edamer|robiola|primo ?sale|casatella|squacquerone|caprino|tomino|latticin|cornett|brioch|croissant|pizz|lasagn|carbonara|cacio|whey|siero del latte|proteine del latte|casein|syntha|iso-fuji|nutella|rocher|kinder|\blassi\b|ghee|tzatziki|salsa ranch|raviol|tortell|cappellett|gnocchi alla romana|benedict|isolate|protein almond|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/,
+      ok: /senza lattosio|senza latte\b|delattosat\w*|zero lattosio|lactose.?free|(latte|bevanda|yogurt|panna|gelato|formagg\w*|mozzarell\w*|ricott\w*|burro|crema) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|farro|miglio|canapa|pisell\w*|semi di girasole|nocciol\w*|anacard\w*|vegetal\w*|vegan\w*)|burro di (arachid\w*|mandorl\w*|cacao|anacard\w*|frutta secca)|latte di cocco|pizza marinara|burro d.arachid\w*|kefir d.acqua|cioccolato fondente/g
     },
     uova: {
-      re: /uov|albume|tuorl|maiones|frittat|omelett|carbonara|tiramis|pan di spagna|plum ?cake|muffin|crepe|crêpe|pancake|waffle|meringh|zabaion|tagliatell|fettuccin|pappardell|tagliolin|lasagn|cotolett|impanat|polpett|flan|quiche|torta|crostat|ciambell|biscott|frollin|savoiard|brioch|cornett|croissant|french toast|pane dorato/,
+      re: /uov|albume|tuorl|maiones|frittat|omelett|carbonara|tiramis|pan di spagna|plum ?cake|muffin|crepe|crêpe|pancake|waffle|meringh|zabaion|tagliatell|fettuccin|pappardell|tagliolin|lasagn|cotolett|impanat|polpett|flan|quiche|torta|crostat|ciambell|biscott|frollin|savoiard|brioch|cornett|croissant|french toast|pane dorato|salsa (rosa|ranch|tartara)|tonnat|raviol|tortell|cappellett|agnolott|gnocc|nuggets|scotch|benedict|surimi|bastoncin|insalata russa/,
       ok: /senza uov\w*|frittat\w* (di ceci|vegan\w*)|maiones\w* vegan\w*|uova vegan\w*|tofu strapazzato|pancake vegan\w*|polpett\w* vegan\w*/g
     },
     pesce: {
-      re: /tonno|tonnat|salmon|merluzz|gamber|pesce|\borata|sgombr|branzin|acciug|alici|calamar|polpo|cozz|vongol|seppi|baccal|stoccafiss|trota|spigol|frutti di mare|sardin|surimi|scampi|aragost|granchi|aring|anguill|cernia|dentic|nasell|platess|sogliol|rombo|pangasio|halibut|tilapia|persico|ostric|capesant|cappesant|astice|mazzancoll|crostace|mollusc|totan|moscardin|sushi|sashimi|nigiri|bottarg|caviale|colatura|ricciola|ventresca|olio di pesce|omega.?3 di pesce/,
+      re: /tonno|tonnat|salmon|merluzz|gamber|pesce|\borata|sgombr|branzin|acciug|alici|calamar|polpo|cozz|vongol|seppi|baccal|stoccafiss|trota|spigol|frutti di mare|sardin|surimi|scampi|aragost|granchi|aring|anguill|cernia|dentic|nasell|platess|sogliol|rombo|pangasio|halibut|tilapia|persico|ostric|capesant|cappesant|astice|mazzancoll|crostace|mollusc|totan|moscardin|sushi|sashimi|nigiri|bottarg|caviale|colatura|ricciola|ventresca|olio di pesce|omega.?3 di pesce|\bsard[ae]\b|palombo|triglia|scorfan|muggin|cefalo|coda di rospo|rana pescatric|cannolicch|lumache di mare|ricci di mare|\bgallinell|san pietro|pagell|\bsarag|ombrin|grongo|lampug|corifen|verdesc|lavarell|coregon|\bcarpa\b|\btinca\b|aguglia|lanzard|arring|mormor|\bsuro\b|\bsalpa\b|\bzerro\b|tanut|palamit|\balacci|latterin|\btellin|fasolar|worcester|omegor|ultimate omega|polipo|\borate\b|canocch|paella|pizza napoli\b|sfincion|tapenade|capriccios|puttanesc|insalata russa/,
       ok: /(tonno|salmone|pesce|gamber\w*)( \w+)? (vegetal\w*|vegan\w*|di soia)|omega.?3 vegetal\w*/g
     },
     frutta_secca: {
-      re: /mandorl|noci\b|noce\b(?! di cocco| moscata)|arachid|anacard|nocciol|pinol|pistacch|pesto|nutella|frutta secca|frutta a guscio|pecan|macadamia|brasile|pralin|marzapan|gianduia|crema spalmabile|torron|amarett|granola|muesli/,
-      ok: /noce di cocco|noce moscata|pesto (di|senza) \w+ senza frutta secca/g
+      re: /mandorl|noci\b(?! di cocco)|noce\b(?! di cocco| moscata)|arachid|anacard|nocciol|pinol|pistacch|pesto|nutella|frutta secca|frutta a guscio|pecan|macadamia|brasile|pralin|marzapan|gianduia|crema spalmabile|torron|amarett|granola|muesli|peanut|hazelnut|almond|cashew|walnut|rocher|barebells|kinder bueno|mortadell|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/,
+      ok: /pesc\w+ noc\w+|noce di cocco|noce moscata|pesto (di|senza) \w+ senza frutta secca/g
     },
     soia: {
-      re: /soia|tofu|tempeh|edamam|\bmiso\b|shoyu|tamari\b|natto|yuba|lecitina/,
+      re: /soia|\bsoya?\b|teriyaki|tofu|tempeh|edamam|\bmiso\b|shoyu|tamari\b|natto|yuba|lecitina|vegan protein|protein\w* (vegan|vegetal)|affettat\w* vegetal|vegan blend|plant.?based|surimi|worcester|ostric|margarin|nuggets|burger (veg|di (soia|ceci|lent|fagiol|pisell|quinoa|patat|verdur))|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/,
       ok: /senza soia/g
     }
   };
-  var MEAT = /\bpollo|manzo|vitell|maial|tacchin|prosciutt|bresaol|speck|pancett|guancial|salam|salsicc|w[uü]rstel|mortadell|lard[oi]\b|agnell|capretto|conigli|anatr|faraon|cotechin|zampon|capocoll|nduja|carne|rag[uù]|hamburger|burger|polpett|cotolett|bistecc|fegat|trippa|brodo di (carne|pollo|manzo|gallina)|strutto|kebab|cervo|cinghial|struzz|roast ?beef|spezzatin|salumi|porchetta|fesa|lonza|bacon|chorizo|pastrami|gelatina animale|colla di pesce/;
+  RULES.latte = {
+    re: new RegExp(RULES.lattosio.re.source + '|lattosio|delattosat|lactose|lattoalbumin|biscott|frollin|savoiard|torta|crostat|ciambell|muffin|plum ?cake|merendin|pancake|waffle|crepe|crêpe|pan di spagna|panetton|pandoro|colomba|macine|pan di stelle|gocciole|oreo|kitkat|twix|girella|tegolin|buond[iì]|\\bpur[eèé](?![a-zà-ù])|prosciutto cotto|nuggets|polpett|cotolett|impanat|insalata russa|\\bsalam[ei]\\b|w[uü]rstel|mortadell|pesto|pane al latte|cioccolat'),
+    ok: new RegExp('senza latte\\b|senza latticin\\w*|\\w+ vegan\\w*|' + RULES.lattosio.ok.source.replace(/^senza lattosio\|senza latte\\b\|delattosat\\w\*\|zero lattosio\|lactose\.\?free\|/, '').replace('|cioccolato fondente', ''), 'g')
+  };
+  var MEAT = /\bpollo|manzo|vitell|maial|tacchin|prosciutt|bresaol|speck|pancett|guancial|salam(?!oi)|salsicc|w[uü]rstel|mortadell|lard[oi]\b|agnell|capretto|conigli|anatr|faraon|cotechin|zampon|capocoll|nduja|carne|rag[uù]|hamburger|burger|polpett|cotolett|bistecc|fegat|trippa|brodo di (carne|pollo|manzo|gallina)|strutto|kebab|cervo|cinghial|struzz|roast ?beef|spezzatin|salumi|porchetta|fesa|lonza|bacon|chorizo|pastrami|gelatina animale|colla di pesce/;
   var MEAT_OK = /(hamburger|burger|polpett\w*|cotolett\w*|rag[uù]|salsicc\w*|w[uü]rstel|bistecc\w*|carne|affettat\w*|bacon|spezzatin\w*|straccett\w*|salame|fesa)( \w+)? (vegetal\w*|vegan\w*|(di|al|alla|con) (soia|tofu|seitan|legumi|ceci|lenticchie|fagioli|verdur\w*|melanzan\w*|zucchin\w*|spinaci|patat\w*|quinoa|miglio|piselli|funghi|cavolfiore|broccoli|tempeh|lupini|cioccolato|pesce|tonno|salmone|merluzzo|gamberi|seppi\w*|polpo|sgombro|alici|acciughe|sardine))/g;
-  var ANIMAL = /uov|albume|tuorl|yogurt|ricott|formagg|mozzarell|parmigian|\bgrana\b|pecorin|burro|latte|panna|miele|gelat|whey|siero del latte|proteine del latte|caseina|besciamell|maiones|cappuccin|caffellatte|macchiat|cornett|brioch|croissant|biscott|frollin|tiramis|pan di spagna|crema pasticc|budin|meringh|zabaion|sottilett|crescenza|stracchin|burrat|scamorz|provol|gorgonzol|kefir|caciott|fontina|emmental|philadelphia|skyr|quark|feta|fiocchi di latte|ghee|frittat|omelett|carbonara|cheesecake|pizz|lasagn|tagliatell|fettuccin|cacio|cioccolato (al latte|bianco)|\blassi\b|tzatziki|mascarpon|lardo/;
-  var VEGAN_SEG = /vegan|vegetal|plant.?based|(latte|bevanda|yogurt|panna|gelato|burro|formagg\w*|mozzarell\w*|ricott\w*|maiones\w*) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|nocciol\w*|anacard\w*|arachid\w*|cacao)|latte di cocco|cioccolato fondente|tofu strapazzato/;
+  var ANIMAL = /uov|albume|tuorl|yogurt|ricott|formagg|mozzarell|parmigian|\bgrana\b|pecorin|burro|latte|panna|miele|\bgelat|whey|siero del latte|proteine del latte|caseina|besciamell|maiones|cappuccin|caffellatte|macchiat|cornett|brioch|croissant|biscott|frollin|tiramis|pan di spagna|crema pasticc|budin|meringh|zabaion|sottilett|crescenza|stracchin|burrat|scamorz|provol|gorgonzol|kefir|caciott|fontina|emmental|philadelphia|skyr|quark|feta|fiocchi di latte|ghee|frittat|omelett|carbonara|cheesecake|pizz|lasagn|tagliatell|fettuccin|cacio|cioccolato (al latte|bianco)|\blassi\b|tzatziki|mascarpon|lardo|casein|syntha|iso-fuji|nutella|rocher|kinder|gnocchi alla romana|benedict|isolate|protein almond|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/;
+  var VEGAN_SEG = /vegan|vegetal|plant.?based|(latte|bevanda|yogurt|panna|gelato|burro|formagg\w*|mozzarell\w*|ricott\w*|maiones\w*) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|farro|miglio|canapa|pisell\w*|semi di girasole|nocciol\w*|anacard\w*|arachid\w*|cacao)|latte di cocco|burro d.arachid|kefir d.acqua|cioccolato fondente|tofu strapazzato/;
 
   // Ingredienti delle ricette, per nome
   var ING = null;
@@ -26515,15 +26532,16 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(ing && ing.length) segs = segs.concat(ing);
     return segs;
   }
-  var SAFE = { glutine:/senza glutine|gluten.?free/, lattosio:/senza lattosio|delattosat|zero lattosio|lactose.?free/, uova:/senza uov/, soia:/senza soia/, frutta_secca:/senza frutta secca/ };
+  var SAFE = { latte:/senza latte\b|senza latticin/, glutine:/senza glutine|gluten.?free/, lattosio:/senza lattosio|senza latte\b|delattosat|zero lattosio|lactose.?free/, uova:/senza uov/, soia:/senza soia/, frutta_secca:/senza frutta secca/ };
   function hitsAllergy(seg, a){
     var r = RULES[a]; if(!r) return false;
+    if(a === 'glutine' && /\bfarro|kamut|\borzo\b|segale/.test(seg)) return true; // anche se c'è scritto «senza glutine»
     if(SAFE[a] && SAFE[a].test(seg)) return false;
-    return r.re.test(seg.replace(r.ok, ' '));
+    return r.re.test(seg.replace(/vegetal\w* tipo \w+/, 'vegetale').replace(r.ok, ' '));
   }
   function hitsDiet(seg, dieta){
     if(dieta === 'onnivoro' || !dieta) return false;
-    var s = seg.replace(MEAT_OK, ' $3 ');
+    var s = seg.replace(/vegetal\w* tipo \w+/, 'vegetale').replace(MEAT_OK, ' $3 ');
     var fish = RULES.pesce.re.test(s.replace(RULES.pesce.ok, ' '));
     var meat = MEAT.test(s);
     if(dieta === 'pescetariano') return meat;
@@ -26533,7 +26551,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   }
   // Categorie del database che non vanno mai bene
   var CAT_DIET = { vegano:['Carne','Pesce','Salumi','Uova','Latticini'], vegetariano:['Carne','Pesce','Salumi'], pescetariano:['Carne','Salumi'] };
-  var CAT_ALL = { lattosio:['Latticini'], uova:['Uova'], pesce:['Pesce'], frutta_secca:['Frutta secca'] };
+  var CAT_ALL = { glutine:['Pasta','Pane','Pizze','Dolci'], lattosio:['Latticini','Pizze'], latte:['Latticini','Dolci','Pizze'], uova:['Uova'], pesce:['Pesce'], frutta_secca:['Frutta secca'] };
+  var NEUTRO = /^(zucchero|miele|marmellat|confettur|composta|sciropp|stevia|eritritol|dolcificant|fruttosio|melassa)/;
   var _cache = {};
   // Motivo per cui un alimento non va bene (o '' se va bene)
   function problem(name, cat, dieta, allergie){
@@ -26547,7 +26566,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(key in _cache) return _cache[key];
     var out = '', segs = segmentsOf(name), first = segs[0];
     if(cat && (CAT_DIET[dieta] || []).indexOf(cat) >= 0 && !(dieta === 'vegano' && VEGAN_SEG.test(first))) out = dieta;
-    if(!out && cat && (CAT_ALL[allergie] || []).indexOf(cat) >= 0 && !RULES[allergie].ok.test(first) && !(SAFE[allergie] && SAFE[allergie].test(first))) out = allergie;
+    if(!out && cat && (CAT_ALL[allergie] || []).indexOf(cat) >= 0 && !(cat === 'Dolci' && NEUTRO.test(first)) && !RULES[allergie].ok.test(first) && !(SAFE[allergie] && SAFE[allergie].test(first))) out = allergie;
     if(RULES[allergie]) RULES[allergie].ok.lastIndex = 0;
     if(!out) for(var i = 0; i < segs.length; i++) {
       if(allergie !== 'nessuna' && hitsAllergy(segs[i], allergie)) { out = allergie; break; }
@@ -26557,6 +26576,67 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     return out;
   }
   window.tkFoodProblem = problem;
+  // v5.2 · frase da mostrare quando un cibo non va d'accordo con allergie o dieta della persona
+  // Risponde { all: frase sulle allergie, dieta: frase sulla dieta }
+  var SURE = {
+    glutine:/grano (tenero|duro)|semola(?! di (riso|mais))|semolin|\bfarro|kamut|\borzo\b|segale|spelt|frumento|seitan|cous ?cous|bulgur/,
+    lattosio:/\blatte\b|yogurt|ricott|mozzarell|\bpanna\b|mascarpon|stracchin|crescenza|burrat|kefir/,
+    latte:/\blatte\b|yogurt|ricott|mozzarell|\bpanna\b|mascarpon|stracchin|crescenza|burrat|kefir|\bburro\b|formagg|parmigian|\bgrana\b|pecorin|scamorz|provol|gorgonzol|\bfeta\b|whey|casein/,
+    uova:/\buov|frittat|omelett|albume|tuorl|maiones|meringh|zabaion/,
+    pesce:/tonn|salmon|merluzz|gamber|\bpesce\b|acciug|alici|vongol|cozz|calamar|polpo|sgombr|sardin|\bsard[ae]\b|ostric|\borat[ae]\b|branzin|spigol|seppi|baccal|scampi/,
+    frutta_secca:/mandorl|nocciol|\bnoci\b(?! di cocco)|pistacch|arachid|anacard|pinol|nutella|rocher|peanut|hazelnut|almond|cashew|walnut|pecan|macadamia|torron|marzapan|gianduia/,
+    soia:/\bsoia|\bsoya?\b|tofu|tempeh|edamam|\bmiso\b|shoyu|tamari\b|natto|yuba|teriyaki/
+  };
+  var SENZA_GRANO = /riso|mais|saracen|quinoa|teff|ceci|lenticch|pisell|legum|soia|amaranto|miglio|konjac|shirataki|avena|mandorl|castagn/;
+  var CARNE_CERTA = /\bpollo|manzo|vitell|maial|tacchin|prosciutt|bresaol|speck|pancett|guancial|salsicc|agnell|conigli/;
+  function certoAll(a, cat, segs){
+    if((a === 'pesce' && cat === 'Pesce') || (a === 'uova' && cat === 'Uova') || (a === 'latte' && cat === 'Latticini')) return true;
+    if(a === 'glutine' && ['Pasta','Pane','Pizze'].indexOf(cat) >= 0 && !SENZA_GRANO.test(segs[0])) return true;
+    return segs.some(function(s){
+      var x = s.replace(/vegetal\w* tipo \w+/, 'vegetale').replace(RULES[a].ok, ' ');
+      if(a === 'lattosio' && /protein|siero|whey/.test(x)) return false;
+      return SURE[a].test(x) && hitsAllergy(s, a);
+    });
+  }
+  function certoDieta(d, cat, segs){
+    if((CAT_DIET[d] || []).indexOf(cat) >= 0) return true;
+    return segs.some(function(s){
+      if(!hitsDiet(s, d)) return false;
+      var x = s.replace(/vegetal\w* tipo \w+/, 'vegetale').replace(MEAT_OK, ' $3 ');
+      if(CARNE_CERTA.test(x)) return true;
+      if(d === 'pescetariano') return false;
+      if(SURE.pesce.test(x.replace(RULES.pesce.ok, ' '))) return true;
+      return d === 'vegano' && (/\bmiele\b/.test(x) || SURE.latte.test(x.replace(RULES.latte.ok, ' ')) || SURE.uova.test(x.replace(RULES.uova.ok, ' ')));
+    });
+  }
+  window.tkFoodInfo = function(f){
+    var p = (APP && APP.profile) || {}, n = String((f && f.n) || ''), cat = (f && f.cat) || '', si = [], forse = [], d = '';
+    var NM = { glutine:'glutine', lattosio:'lattosio', latte:'latte', uova:'uova', pesce:'pesce o frutti di mare', frutta_secca:'frutta secca o arachidi', soia:'soia' };
+    tkAllgList(p.allergie).forEach(function(a, _i, tutte){
+      if(a === 'lattosio' && tutte.indexOf('latte') >= 0) return; // «latte» dice già tutto
+      var dolce = cat === 'Dolci' && !NEUTRO.test(n.toLowerCase()) && a !== 'pesce' && !(SAFE[a] && SAFE[a].test(n.toLowerCase()));
+      if(!dolce && !problem(n, cat, 'onnivoro', a)) return;
+      var certo = certoAll(a, cat, segmentsOf(n));
+      (certo ? si : forse).push(NM[a]);
+    });
+    if(p.dieta && p.dieta !== 'onnivoro' && (problem(n, cat, p.dieta, 'nessuna') || (p.dieta === 'vegano' && cat === 'Dolci' && !NEUTRO.test(n.toLowerCase()) && !VEGAN_SEG.test(n.toLowerCase())))) {
+      var tua = { vegano:'vegana', vegetariano:'vegetariana', pescetariano:'pescetariana' }[p.dieta];
+      d = (certoDieta(p.dieta, cat, segmentsOf(n)) ? 'non è adatto' : 'potrebbe non essere adatto') + ' alla tua dieta ' + tua;
+    }
+    function lst(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0]; }
+    var t = []; if(si.length) t.push('contiene ' + lst(si)); if(forse.length) t.push('può contenere ' + lst(forse));
+    return { all: t.join('; '), dieta: d, si: si.length ? lst(si) : '', forse: forse.length ? lst(forse) : '' };
+  };
+  window.tkFoodWarn = function(f){ try { var w = window.tkFoodInfo(f); return w.all || w.dieta; } catch(e) { return ''; } };
+  // Frase intera per la scheda e per la conferma
+  window.tkFoodWarnLong = function(f){
+    var w = window.tkFoodInfo(f), t = '';
+    if(w.si) t = 'Contiene ' + w.si + ', che hai indicato tra allergie e intolleranze: non è adatto a te.';
+    if(w.forse) t += w.si ? ' Può contenere anche ' + w.forse + ': leggi l’etichetta.' : 'Può contenere ' + w.forse + ', che hai indicato tra allergie e intolleranze: leggi l’etichetta prima di mangiarlo.';
+    if(f && f._custom && tkAllgList((APP.profile || {}).allergie).length) t += (t ? ' ' : '') + 'L’app non può controllare gli alimenti creati da te: guarda tu gli ingredienti.';
+    if(w.dieta) t += (t ? ' ' : '') + w.dieta.charAt(0).toUpperCase() + w.dieta.slice(1) + '.';
+    return t;
+  };
 
   // Il controllo per nome usato da tutti i generatori ora guarda anche gli ingredienti delle ricette
   window._allergyBlocks = function(name, allergie){
@@ -26578,7 +26658,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     return null;
   };
 
-  var WHY = { odd:'più facile da trovare', glutine:'senza glutine', lattosio:'senza lattosio', uova:'senza uova', pesce:'senza pesce', frutta_secca:'senza frutta secca', soia:'senza soia', vegano:'per la dieta vegana', vegetariano:'per la dieta vegetariana', pescetariano:'per la dieta pescetariana' };
+  var WHY = { odd:'più facile da trovare', glutine:'senza glutine', lattosio:'senza lattosio', latte:'senza latte', uova:'senza uova', pesce:'senza pesce', frutta_secca:'senza frutta secca', soia:'senza soia', vegano:'per la dieta vegana', vegetariano:'per la dieta vegetariana', pescetariano:'per la dieta pescetariana' };
   var SUB = {
     P_light: [/^yogurt di soia(?!.*(frutta|cocco|vaniglia))/, /^skyr/, /^yogurt greco/, /^fiocchi di latte/, /^latte di soia/, /^uovo di gallina intero/, /^tofu al naturale/],
     P_main:  [/^petto di pollo intero/, /^fesa di tacchino/, /^merluzzo \(crudo/, /^tonno.*(naturale|al vapore)/, /^uovo di gallina intero/, /^lenticchie cotte/, /^ceci (cotti|lessati)/, /^tofu al naturale/, /^seitan/, /^fiocchi di latte/],
@@ -26940,7 +27020,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var backup = { app:'TATANKA', version:'2.0', exportDate:new Date().toISOString(),
       profile:APP.profile, dailyData:APP.dailyData, weekPlan:APP.weekPlan, trainingDays:APP.trainingDays,
       history:APP.history, controlloHistory:APP.controlloHistory, photos:APP.photos,
-      fasting:APP.fasting || null, customFoods:customs, menuArchive:Array.isArray(APP.menuArchive) ? APP.menuArchive : [] };
+      fasting:APP.fasting || null, customFoods:customs, menuArchive:Array.isArray(APP.menuArchive) ? APP.menuArchive : [], menuLocked:!!APP.menuLocked };
     var blob = new Blob([JSON.stringify(backup, null, 2)], { type:'application/json' });
     var url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = 'TATANKA_backup_' + String((APP.profile && APP.profile.nome) || 'profilo').replace(/[^\wÀ-ÿ’]+/g, '_') + '_' + getTodayKey() + '.json';
@@ -26951,7 +27031,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     notify('📤 Copia dei dati salvata');
   };
   var DIETE = ['onnivoro','vegetariano','vegano','pescetariano'];
-  var ALLERGIE = ['nessuna','glutine','lattosio','frutta_secca','uova','pesce','soia'];
+  var ALLERGIE = ['nessuna','glutine','lattosio','latte','frutta_secca','uova','pesce','soia'];
   var OBIETTIVI = ['dimagrimento','massa','peaking','recomposizione','mantenimento','reset'];
   function checkBackup(b){
     if(!b || typeof b !== 'object' || Array.isArray(b)) return 'il file non è una copia dei dati di TATANKA';
@@ -26961,8 +27041,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!(n(p.eta) >= 18 && n(p.eta) <= 90)) return 'l’età deve essere tra 18 e 90 anni';
     if(!(n(p.altezza) >= 130 && n(p.altezza) <= 230)) return 'l’altezza deve essere tra 130 e 230 cm';
     if(!(n(p.peso) >= 35 && n(p.peso) <= 300)) return 'il peso deve essere tra 35 e 300 kg';
-    if(p.sesso !== 'M' && p.sesso !== 'F') return 'manca il sesso';
-    if(p.idoneo === false) return 'il profilo indica una condizione per cui serve il medico o un dietista';
+    if(p.sesso !== 'M' && p.sesso !== 'F') return 'nel profilo non è indicato se sei uomo o donna';
+    if(p.idoneo === false) return 'il profilo indica una condizione per cui serve un medico, dietista o biologo nutrizionista';
+    if(p.idoneo != null && p.idoneo !== true) return 'il profilo indica una condizione per cui serve un medico, dietista o biologo nutrizionista';
+    if(!p.weekStart && !(p.idoneo === true && p.obiettivo && p.dieta)) return 'è stato salvato prima di finire le domande iniziali. Rispondi alle domande qui nell’app, oppure scegli un’altra copia';
     if(p.bf_attuale != null && !(n(p.bf_attuale) >= 4 && n(p.bf_attuale) <= 60)) return 'la massa grassa deve essere tra 4 e 60%';
     if(p.obiettivo && OBIETTIVI.indexOf(p.obiettivo) < 0) return 'l’obiettivo non è riconosciuto';
     var bmi = n(p.peso) / Math.pow(n(p.altezza) / 100, 2);
@@ -26982,6 +27064,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       p.nome = (typeof p.nome === 'string' && cleanName(p.nome)) || 'Atleta';
       if(DIETE.indexOf(p.dieta) < 0) p.dieta = 'onnivoro';
       p.allergie = tkAllgValue(p.allergie);
+      if(!p.weekStart) p.weekStart = new Date().toISOString();
       if(!confirm('Vuoi usare i dati di ' + p.nome + '? Quelli che hai ora su questo telefono verranno sostituiti.')) return;
       var obj = function(x){ return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
       var arr = function(x){ return Array.isArray(x) ? x : []; };
@@ -26992,7 +27075,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       APP.history = arr(b.history); APP.controlloHistory = arr(b.controlloHistory);
       APP.menuArchive = arr(b.menuArchive).filter(function(e){ return e && /^\d{4}-\d{2}-\d{2}$/.test(String(e.from)) && e.plan && typeof e.plan === 'object' && !Array.isArray(e.plan); }).slice(0, 8)
         .map(function(e){ var pl = {}; DAYS.forEach(function(dk){ if(e.plan[dk] && typeof e.plan[dk] === 'object' && !Array.isArray(e.plan[dk])) pl[dk] = e.plan[dk]; }); return { from: String(e.from), to: /^\d{4}-\d{2}-\d{2}$/.test(String(e.to)) ? String(e.to) : String(e.from), plan: pl }; });
-      delete APP.menuPrev; delete APP.menuHist; APP.menuWeek = '';
+      delete APP.menuPrev; delete APP.menuHist; APP.menuWeek = ''; APP.menuLocked = b.menuLocked === true;
       APP.photos = arr(b.photos).filter(function(f){ return f && typeof f.data === 'string' && /^data:image\//.test(f.data); });
       if(p.photo && !(typeof p.photo === 'string' && /^data:image\//.test(p.photo))) p.photo = null;
       if(b.fasting && typeof b.fasting === 'object') { APP.fasting = b.fasting; norm52(APP.fasting); }
@@ -27279,6 +27362,14 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     } catch(err) {}
     return _gml.apply(this, arguments);
   };
+  // v5.2 · tra i pasti scelti dalla persona, quelli che stanno nel digiuno di quel giorno (almeno due)
+  window.tkPastiFast = function(list){
+    var f = fast(), keep = windowOn(f) ? windowMeals(f) : r52(ctxDay, f) ? ['pranzo','cena'] : null;
+    if(!keep) return list.slice();
+    var mine = list.filter(function(k){ return keep.indexOf(k) >= 0; });
+    return mine.length >= (windowOn(f) ? 2 : 1) ? mine : keep;
+  };
+  window.tkFastHours = function(){ var f = fast(); if(!f || !f.enabled || f.protocol === '5:2') return null; var st = startHour(f); return [st, st + (WINDOW[f.protocol] || 1)]; };
   window.tkFastWindowMeals = function(){ var f = fast(); return windowOn(f) ? windowMeals(f) : null; };
 
   var _sk = window._skippedMeals;
@@ -27411,15 +27502,64 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   // Quando cambia il digiuno, il menù della settimana si rifà da solo
   function sig(){
     var f = fast(); if(!f || !f.enabled) return 'off';
-    if(f.protocol === '5:2') return '5:2|' + (f.fiveTwoDays || []).slice().sort().join(',') + '|' + f.fiveTwoCalories;
-    if(WINDOW[f.protocol]) return f.protocol + '|' + (f.windowStart || '12:00');
+    if(f.protocol === '5:2') return '5:2|' + (f.fiveTwoDays || []).slice().sort().join(',') + '|' + f.fiveTwoCalories + '|b';
+    if(WINDOW[f.protocol]) return f.protocol + '|' + (f.windowStart || '12:00') + '|b'; // «b»: chi digiuna già riceve una volta il menù corretto
     return f.protocol;
+  }
+  // Tocca solo i giorni con pasti fuori orario o calorie sballate; restano i pasti già mangiati e gli alimenti aggiunti a mano
+  window.tkFastFit = function(){
+    var f = fast(), p = APP.profile; if(!p || !p.macros || !APP.weekPlan) return 0;
+    var on = !!(f && f.enabled), ti = (new Date().getDay() + 6) % 7, nuovo = null, n = 0;
+    var dd = (APP.dailyData || {})[getTodayKey()], eaten = (dd && dd.eaten) || {};
+    DAYS.forEach(function(dk, i){
+      var day = APP.weekPlan[dk]; if(!day || typeof day !== 'object') return;
+      var pieno = function(k){ return Array.isArray(day[k]) && day[k].length > 0; };
+      if(!on && !pieno('omad_meal')) return;
+      var T = !!(APP.trainingDays || [])[i], keys = getActiveMealKeys(T, dk), m = window.get52MacrosForDay(p.macros, i) || p.macros;
+      var tgt = T ? (m.kcalTraining || m.kcalActual) : m.kcalActual;
+      if(!tgt || !Object.keys(day).some(pieno)) return;
+      var quota = function(){ var d = APP.weekPlan[dk], t = 0; keys.forEach(function(k){ (d[k] || []).forEach(function(x){ t += (getFoodTotal(x) || {}).kcal || 0; }); }); return t / tgt; };
+      var via = Object.keys(day).filter(function(k){ return pieno(k) && keys.indexOf(k) < 0 && (TIMES[k] || /^(omad_meal|pre_workout|post_workout)$/.test(k)); });
+      var q = quota(); if(!via.length && q >= 0.85 && q <= 1.25) return;
+      var libera = keys.filter(function(k){ return !(i === ti && eaten[k]); })[0], mie = [];
+      via.forEach(function(k){ day[k].forEach(function(x){ if(x && x._autoGen === false) mie.push(x); }); delete day[k]; });
+      if(libera && mie.length) day[libera] = (day[libera] || []).concat(mie);
+      try { window.tkRebalanceDay(i); } catch(e) {}
+      q = quota();
+      if(q < 0.93 || q > 1.12) {
+        nuovo = nuovo || generateWeekPlan(p, p.macros);
+        var nd = nuovo[dk], tocca = false;
+        if(nd) {
+          keys.forEach(function(k){
+            if(i === ti && eaten[k]) { nd[k] = day[k]; tocca = true; return; }
+            var a = (day[k] || []).filter(function(x){ return x && x._autoGen === false; });
+            if(a.length) { nd[k] = (nd[k] || []).concat(a); tocca = true; }
+          });
+          APP.weekPlan[dk] = nd;
+          if(tocca) { try { window.tkRebalanceDay(i); } catch(e) {} }
+        }
+      }
+      n++;
+    });
+    if(n) saveState();
+    return n;
+  };
+  function dillo(t, volte){ // si vede quando la persona è entrata, non sopra la prima schermata
+    var pg = document.querySelector('.page.active');
+    if(pg && pg.id !== 'page-splash') notify(t); else if(volte > 0) setTimeout(function(){ dillo(t, volte - 1); }, 1000);
   }
   function refreshWeek(silent, snap){
     var s = sig();
     if(APP._fastSig === s) return false;
     APP._fastSig = s;
     if(!APP.profile || !APP.profile.macros) return false;
+    if(silent) { // aggiornamento dell'app: si cambiano solo i giorni che non tornano, e si può tornare indietro
+      var pr = JSON.parse(JSON.stringify(APP.weekPlan || {}));
+      if(!window.tkFastFit()) { saveState(); return false; }
+      if(window.tkHistPush) window.tkHistPush({ day: null, plan: pr, training: (APP.trainingDays || []).slice(), at: Date.now(), why: 'digiuno' });
+      dillo('Ho adattato il menù agli orari del tuo digiuno', 120);
+      return true;
+    }
     try {
       var v = APP.weekPlan && APP.weekPlan._version, old = snap || APP.weekPlan || {};
       var ti = (new Date().getDay() + 6) % 7, DK = ['lun','mar','mer','gio','ven','sab','dom'];
@@ -27472,7 +27612,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         var c2 = document.querySelector('.fast-ring-center');
         if(c2 && !document.getElementById('tk-fast-meals')) {
           var names = { colazione:'colazione', spuntino_mattina:'spuntino', pranzo:'pranzo', spuntino_pomeriggio:'spuntino', cena:'cena', spuntino_sera:'spuntino' };
-          var list = windowMeals(f).map(function(k){ return names[k]; });
+          var list = (window.tkPastiFast ? tkPastiFast(tkPastiList(APP.profile || {})) : windowMeals(f)).map(function(k){ return names[k]; });
           c2.insertAdjacentHTML('beforeend', '<div id="tk-fast-meals" style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:6px;">Nel piano: ' + list.join(', ') + '</div>');
         }
       }
@@ -27485,7 +27625,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     try {
       var p = APP && APP.profile; if(!p || !p.macros) return;
       if(p._goalV !== 2) { goalPlan(p, p.macros); saveState(); }
-      if(APP._fastSig === undefined) {
+      if(APP._fastSig === undefined || APP._fastSig + '|b' === sig()) {
         var s = sig();
         if(s === 'off') APP._fastSig = s; else refreshWeek(true);
         saveState();
@@ -27520,6 +27660,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!f._isRecipe && /in polvere|polvere di|liofilizz|disidratat/.test(n)) return true;   // anche nelle abitudini
     if(!f._isRecipe && /^uov[oa].*(liquid|pastorizzat)/.test(n)) return true;
     if(f._habit) return false;
+    if(!f._isRecipe && /^affettato vegetale/.test(n)) return true; // v5.2
     var main = mk === 'pranzo' || mk === 'cena' || mk === 'omad_meal', col = mk === 'colazione';
     if(f._isRecipe) {
       if(col && /polpett|burger|hamburger|lenticch|\bceci\b|fagiol|\bfave\b|zuppa|minestr|risotto|spaghett|sushi|curry|stufato|spezzatin/.test(n)) return true;
@@ -27749,9 +27890,21 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       rerender();
     } catch(e) {}
   }
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') newWeekCheck(); });
-  window.tkNewWeekCheck = newWeekCheck;
-  setInterval(newWeekCheck, 60000);
+  var _giorno = getTodayKey(), _gIdx = (new Date().getDay() + 6) % 7;
+  function dayCheck(){ // v5.2
+    newWeekCheck();
+    var g = getTodayKey(); if(g === _giorno) return;
+    var i = (new Date().getDay() + 6) % 7;
+    if(APP.currentWeekDay === _gIdx) APP.currentWeekDay = i;
+    _giorno = g; _gIdx = i;
+    var ids = ['tko-peso-in', 'tko-temp-in'], fuoco = (document.activeElement || {}).id, v = ids.map(function(id){ return (document.getElementById(id) || {}).value || ''; });
+    try { if(APP.profile && APP.profile.macros) rerender(); } catch(e) {}
+    ids.forEach(function(id, i){ var el = document.getElementById(id); if(!el) return; if(v[i]) el.value = v[i]; if(fuoco === id) el.focus(); });
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') dayCheck(); });
+  window.addEventListener('pageshow', dayCheck); window.addEventListener('focus', dayCheck);
+  window.tkNewWeekCheck = newWeekCheck; window.tkDayCheck = dayCheck;
+  setInterval(dayCheck, 30000);
 
   // ─────────── 4. "CREA MENÙ" E ALLENAMENTO TENGONO LE TUE AGGIUNTE ───────────
   function todayIdx(){ return (new Date().getDay() + 6) % 7; }
@@ -28041,7 +28194,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var p = S.profile;
     if(p && typeof p === 'object') {
       p = S.profile = deep(p, 0);
-      if(p && (!p.macros || typeof p.macros !== 'object') && p.peso && p.altezza && p.eta) { try { p.macros = calcMacros(p); } catch(e) {} }
+      if(p && !tkPianoOk(p)) { delete p.macros; S.weekPlan = {}; }
+      if(p && tkPianoOk(p) && (!p.macros || typeof p.macros !== 'object') && p.peso && p.altezza && p.eta) { try { p.macros = calcMacros(p); } catch(e) {} }
       if(p.meal_freq != null) p.meal_freq = String(p.meal_freq) === '3' ? '3' : '5';
       if(p.pasti != null) { var _okP = Array.isArray(p.pasti) ? tkPastiOk(p.pasti) : null; if(_okP) p.pasti = _okP; else delete p.pasti; }
       ['peso','altezza','eta','bf_attuale','bf_obiettivo','peso_obiettivo'].forEach(function(k){ if(p[k] != null && !isFinite(Number(p[k]))) delete p[k]; else if(p[k] != null) p[k] = Number(p[k]); });
@@ -28090,6 +28244,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
           if(APP.profile) { APP.profile._goalV = 0; APP.profile.macros = calcMacros(APP.profile); }
           if(!Object.keys(APP.weekPlan).length && APP.profile && APP.profile.macros) APP.weekPlan = generateWeekPlan(APP.profile, APP.profile.macros);
           APP._fastSig = window.tkFastSig ? window.tkFastSig() : undefined;
+          if(window.tkFastFit) window.tkFastFit();
           APP._planWeek = undefined;
           if(saveState() === false) { notify('⚠️ La memoria del telefono è piena: i dati importati non sono stati salvati'); return; }
           _ss();
@@ -28360,6 +28515,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function back(){
     if(document.getElementById('tk-cook') && window.tkCookClose) { tkCookClose(); return true; }
     if(document.getElementById('tk-print') && window.tkPrintClose) { tkPrintClose(); return true; }
+    if(window.tkFilmClose && tkFilmClose()) return true;
     var ids = ['tk-sheet', 'ricetta-overlay'];
     for(var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if(e) { e.remove(); return true; } }
     var l = document.getElementById('legal-modal-overlay');
@@ -28454,7 +28610,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   window.tkHistPush = histPush;
   window.tkHistLabel = function(s){
     if(!s) return '';
-    var w = { crea:'menù nuovo', pasto:'pasto cambiato', giorno:'giorno rifatto', dati:'dati cambiati', obiettivo:'obiettivo cambiato', pasti:'pasti cambiati', riusa:'settimana passata riusata', copia:'giorno copiato sulla settimana' }[s.why] || 'menù cambiato';
+    var w = { crea:'menù nuovo', pasto:'pasto cambiato', giorno:'giorno rifatto', dati:'dati cambiati', obiettivo:'obiettivo cambiato', pasti:'pasti cambiati', riusa:'settimana passata riusata', copia:'giorno copiato sulla settimana', digiuno:'menù adattato al digiuno' }[s.why] || 'menù cambiato';
     return w + (s.day == null ? '' : ' (' + DAYN[s.day].toLowerCase() + ')');
   };
   function undoToast(text){
@@ -28517,6 +28673,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       APP.weekPlan[DAYS[s.day]] = copy(s.plan);
     }
     APP.menuPrev = back;
+    if(s.why === 'pasti' && s.pasti && APP.profile) { APP.profile.pasti = s.pasti; APP.profile.meal_freq = s.pasti.length <= 3 ? '3' : '5'; }
+    if(window.tkFastFit) window.tkFastFit();
     saveState();
     notify('↩️ Menù di prima rimesso per ' + label);
     rerender();
@@ -28668,6 +28826,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!confirm('Copiare il menù di ' + DAYN[i].toLowerCase() + ' su tutti gli altri giorni della settimana?\n\nSe cambi idea tocca «Torna indietro»: torna tutto come prima.')) return;
     var s = snap(null, 'copia');
     DAYS.forEach(function(dk, d){ if(d !== i) APP.weekPlan[dk] = copy(src); });
+    if(window.tkFastFit) window.tkFastFit();
     keepIfChanged(s);
     saveState();
     notify('✅ Menù di ' + DAYN[i].toLowerCase() + ' copiato su tutta la settimana' + (APP.menuLocked ? '' : '. Per tenerlo anche le prossime settimane tocca «Fissa questo menù»'));
@@ -28684,10 +28843,11 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       try { if(window.tkSafeMeals) window.tkSafeMeals(APP.weekPlan[dk], APP.profile, di); } catch(x) {}
       try { if(window.tkRebalanceDay) window.tkRebalanceDay(di); } catch(x) {}
     });
+    var fuori = window.tkFastFit ? window.tkFastFit() : 0;
     keepIfChanged(s);
     saveState();
     window.tkMenuSheetClose();
-    notify('✅ Menù riusato per questa settimana');
+    notify(fuori ? 'Menù riusato e adattato agli orari del tuo digiuno' : '✅ Menù riusato per questa settimana');
     rerender();
   };
 
@@ -29122,12 +29282,32 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
             : '<button class="pri" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + CHECK + ' Mangiato</button>')
       + '<button onclick="event.stopPropagation();tkEditMeal(\'' + c.dk + '\',\'' + k + '\')">' + PEN + ' Modifica</button></div>';
   }
+  // v5.2 · da che ora a che ora si fa di solito ogni pasto
+  var ORE = { colazione:[5,11], spuntino_mattina:[10,12.5], pranzo:[12,15.5], spuntino_pomeriggio:[15.5,18.5], cena:[18.5,24], spuntino_sera:[20,24] };
+  function adesso(c){
+    var d = new Date(), ora = d.getHours() + d.getMinutes() / 60, last = null, W = {};
+    c.keys.forEach(function(k){ last = W[k] = ORE[k] || (last ? [last[0], last[1] + (k.indexOf('extra_') === 0 ? 1.5 : 0)] : [5,11]); });
+    var todo = c.keys.filter(function(k){ return !c.eaten[k] && (c.meals[k] || []).length; });
+    if(!todo.length) return { k: undefined, t: '', late: {} };
+    var fw = window.tkFastHours ? tkFastHours() : null;
+    if(fw) { // dentro la finestra del digiuno
+      if(fw[1] > 24 && ora < fw[1] - 24) ora += 24;
+      var mid = (fw[0] + fw[1]) / 2;
+      c.keys.forEach(function(k, i){
+        var a = Math.max(W[k][0], fw[0]), b = Math.min(W[k][1] >= 24 ? 48 : W[k][1], fw[1]);
+        if(k === 'omad_meal') { a = fw[0]; b = fw[1]; } else if(b - a < 0.25) { a = i ? mid : fw[0]; b = i ? fw[1] : mid; }
+        W[k] = [a, b];
+      });
+    }
+    var late = {}, k = null; todo.forEach(function(x){ if(W[x][1] <= ora) late[x] = 1; else if(!k) k = x; });
+    return k ? { k: k, t: W[k][0] <= ora ? 'ADESSO' : 'PROSSIMO PASTO', late: late } : { k: todo[0], t: 'DA SEGNARE', late: late };
+  }
   function mealsHtml(c){
-    var next = c.keys.filter(function(k){ return !c.eaten[k] && (c.meals[k] || []).length; })[0];
+    var ad = adesso(c), next = ad.k;
     var h = '<div class="ios-sec">I tuoi pasti<small><a href="javascript:void(0)" onclick="showMainTab(\'settimana\')" style="color:var(--ios-accent);text-decoration:none;">Settimana</a></small></div><div id="tk-meals">';
     if(next) {
       var s = sum(c.meals[next]);
-      h += '<div class="ios-card ios-pad tko-now" id="tk-now"><div class="tko-now-lbl">ADESSO</div>'
+      h += '<div class="ios-card ios-pad tko-now" id="tk-now"><div class="tko-now-lbl">' + ad.t + '</div>'
         + '<div class="tko-mhead"><span class="tkp-ic" style="background:' + mic(next)[1] + '">' + mic(next)[0] + '</span><span class="tkp-mt"><b>' + esc(mealName(next)) + '</b><small>' + quota(c, next, s.kcal) + '</small></span></div>'
         + '<div style="margin-top:8px;">' + foodLines(c.meals[next]) + '</div>' + btns(c, next, true).replace('tko-b3', 'tko-b3 ios-btns') + '</div>';
     } else if(c.keys.length) {
@@ -29141,7 +29321,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         return '<div class="tko-mrow' + (on ? ' done' : '') + '" onclick="tkMealOpen(\'' + k + '\')">'
           + '<button class="ios-check' + (on ? ' on' : '') + '" aria-label="' + (on ? 'Segna come non mangiato' : 'Segna come mangiato') + '" onclick="event.stopPropagation();iosToggleEaten(\'' + k + '\')">' + (on ? CHECK.replace('currentColor', '#fff') : '') + '</button>'
           + '<span class="tkp-ic sm" style="background:' + mic(k)[1] + '">' + mic(k)[0] + '</span>'
-          + '<div class="tko-nm tkp-mt"><b>' + esc(mealName(k)) + '</b><small>' + (on ? '<span class="tko-ok">Mangiato</span> · ' + fmt(s.kcal) + NB + 'kcal' : quota(c, k, s.kcal)) + '</small>' + (op || on ? '' : '<em>' + esc(names || 'Nessun alimento') + '</em>') + '</div>'
+          + '<div class="tko-nm tkp-mt"><b>' + esc(mealName(k)) + '</b><small>' + (on ? '<span class="tko-ok">Mangiato</span> · ' + fmt(s.kcal) + NB + 'kcal' : (ad.late[k] ? 'Da segnare · ' : '') + quota(c, k, s.kcal)) + '</small>' + (op || on ? '' : '<em>' + esc(names || 'Nessun alimento') + '</em>') + '</div>'
           + '<span class="ios-chev' + (op ? ' open' : '') + '">' + CHEV + '</span></div>'
           + (op ? '<div class="tko-mopen">' + foodLines(arr) + btns(c, k, false) + '</div>' : '');
       }).join('') + '</div>';
@@ -29449,6 +29629,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         plus.forEach(function(k){ if(!(day[k] || []).length) { try { regenMealSection(dk, k); } catch(e) {} } });
         try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {}
       });
+      if(window.tkFastFit) window.tkFastFit();
     } finally { window.notify = _n; window.confirm = _c; window._tkInCrea = false; }
     snap.pasti = old; // «Torna a prima» rimette pasti e menù di prima
     APP.menuPrevPasti = old;
@@ -29469,6 +29650,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   window.tkPastoOff = function(k){
     var p = APP.profile, list = tkPastiList(p), nw = list.filter(function(x){ return x !== k; });
     if(!tkPastiOk(nw)) { notify('Servono almeno 2 pasti, tra cui il pranzo o la cena'); return; }
+    var fin = window.tkFastWindowMeals && tkFastWindowMeals();
+    if(fin && nw.filter(function(x){ return fin.indexOf(x) >= 0; }).length < 2) { notify('Con il digiuno servono almeno 2 pasti nelle ore in cui mangi'); return; }
     if(!confirm('Non fai «' + tkPastiName(k) + '»?\n\nLo tolgo da tutti i giorni e le sue calorie vanno negli altri pasti. Puoi rimetterlo quando vuoi con «Aggiungi un pasto».')) return;
     if(apply(nw)) notify('Tolto «' + tkPastiName(k) + '» da tutti i giorni');
     rerender();
@@ -29486,6 +29669,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   };
   window.tkPastoOn = function(k){
     var o = document.getElementById('tk-sheet'); if(o) o.remove();
+    if(window.tkFastHours && tkFastHours() && (tkFastWindowMeals() || []).indexOf(k) < 0) { notify('Questo pasto cade nelle ore di digiuno: per aggiungerlo cambia prima il digiuno'); return; }
     var list = tkPastiList(APP.profile).concat([k]), nw = tkPastiOk(list);
     if(nw && apply(nw)) notify('Aggiunto «' + tkPastiName(k) + '» a tutti i giorni');
     rerender();
@@ -29593,13 +29777,20 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   var NO_LIQ = /polvere|condensat|liofilizz|crema di latte|in grani|macinat/;
 
   function isLiquid(f){
-    if(!f || isRec(f)) return false;
+    if(!f || isRec(f) || f.cat === 'Integratori') return false; // v5.2
     var n = nm(f);
     if(NO_LIQ.test(n)) return false;
     return f.unit === 'ml' || f._unit === 'ml' || LIQ.test(n);
   }
   function pieceOf(f){
     if(!f || isRec(f) || isLiquid(f)) return null;
+    if(f.cat === 'Integratori') { // v5.2 · pesi indicativi: si possono sempre scrivere i grammi
+      var ni = nm(f);
+      if(/bar\b|barrett|carb killa|protein almond/.test(ni)) return { g: 55, one: 'barretta', many: 'barrette' };
+      if(/gainer|creatin|crea-|bcaa|\beaa|glutam|alanin|citrull|arginin|\bhmb|workout|compress|capsul/.test(ni)) return null; // dosi piccole: solo grammi
+      if(/whey|casein|protein|isolate|iso-fuji|syntha|vegapro|vegan blend|warrior blend|platinum vegan|collagene/.test(ni)) return { g: 30, one: 'misurino', many: 'misurini' };
+      return null;
+    }
     var n = nm(f); if(NO_PZ.test(n)) return null;
     for(var i = 0; i < PZ.length; i++) if(PZ[i][0].test(n)) return { g: PZ[i][1], one: PZ[i][2], many: PZ[i][3] };
     return null;
@@ -29640,7 +29831,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var p = pieceOf(f);
     if(p) return { def: 'pz', qty: 1, list: [['pz', p.many + ' (1 ' + p.one + ' = ' + p.g + ' g)'], ['g', 'grammi']] };
     if(isLiquid(f)) { var c = cupOf(f); return { def: 'ml', qty: c.ml, list: [['ml', 'ml'], ['cup', c.many + ' (1 = ' + c.ml + ' ml)']] }; }
-    return { def: 'g', qty: f.portion || 100, list: [['g', 'grammi']] };
+    return { def: 'g', qty: f.cat === 'Integratori' ? 5 : (f.portion || 100), list: [['g', 'grammi']] };
   }
   function gramsFrom(f, qty, unit){
     if(unit === 'pz') { var p = pieceOf(f); return (p ? p.g : 100) * qty; }
@@ -29961,7 +30152,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   'use strict';
   var DAY = 864e5, DEFICIT = ['dimagrimento','peaking'];
   var COOLDOWN = 14, STEP = 100, MAXADJ = 300, PAUSA = 5, MIN_N = 4;
-  function keyAgo(n){ return new Date(Date.now() - n * DAY).toISOString().split('T')[0]; }
+  function keyAgo(n){ var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fmt(x){ return String(Math.round(x * 10) / 10).replace('.', ','); }
   function avg(a){ return a.length ? a.reduce(function(s, x){ return s + x; }, 0) / a.length : null; }
   function dateTxt(k){ try { return new Date(k + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }); } catch(e) { return k; } }
@@ -30132,6 +30323,69 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     } catch(e) {}
     return r;
   };
+})();
+</script>
+
+<!-- v5.2 · Video guida con la voce: alla prima apertura e sempre nella pagina Guida.
+     Il video si scarica solo quando la persona lo fa partire. -->
+<style>
+#tk-film { position: fixed; inset: 0; z-index: 100002; background: #17171a; color: #fff; overflow-y: auto; display: flex; justify-content: center; }
+#tk-film .in { width: 100%; max-width: 430px; min-height: 100%; padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+#tk-film h2 { font-size: 24px; font-weight: 700; line-height: 1.2; text-align: center; margin: 0; }
+#tk-film p { font-size: 15px; line-height: 1.4; color: #c9c9ce; text-align: center; margin: 0; }
+#tk-film video { display: block; width: auto; max-width: 100%; height: calc(100vh - 270px); height: calc(100dvh - 270px); min-height: 260px; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 16px; background: #000; }
+#tk-film button { width: 100%; border: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; }
+#tk-film .go { background: #d32f2f; color: #fff; }
+#tk-film .no { background: rgba(255,255,255,0.14); color: #fff; }
+#tk-film .no.end { background: #d32f2f; }
+#tk-film .err { color: #ff8a80; }
+#tk-film [hidden] { display: none; }
+</style>
+<script>
+(function(){
+  'use strict';
+  var KEY = 'tatanka_film_visto';
+  function el(id){ return document.getElementById(id); }
+  window.tkFilmClose = function(){ var d = el('tk-film'); if(!d) return false; var v = el('tk-film-v'); if(v) v.pause(); d.remove(); return true; };
+  window.tkFilm = function(primo){
+    tkFilmClose();
+    try { if(window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
+    var d = document.createElement('div'); d.id = 'tk-film'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Video: come si usa');
+    d.innerHTML = '<div class="in"><h2>' + (primo ? 'Prima guarda come si usa' : 'Come si usa') + '</h2><p>Dura circa due minuti. Alza il volume.</p>'
+      + '<video id="tk-film-v" src="/tatanka/video-guida.mp4" poster="/tatanka/video-guida.jpg" controls playsinline preload="none"></video>'
+      + '<p class="err" id="tk-film-err" hidden>Il video non parte. Controlla internet e riprova.</p>'
+      + '<button class="go" id="tk-film-go">Fai partire il video</button>'
+      + '<button class="no" id="tk-film-no">' + (primo ? 'Lo guardo dopo' : 'Chiudi') + '</button>'
+      + (primo ? '<p>Lo ritrovi quando vuoi: in Oggi, tocca Guida.</p>' : '') + '</div>';
+    document.body.appendChild(d);
+    var v = el('tk-film-v'), go = el('tk-film-go'), no = el('tk-film-no'), err = el('tk-film-err');
+    go.onclick = function(){ err.hidden = true; if(v.error) v.load(); var r = v.play(); if(r && r.catch) r.catch(function(){}); };
+    no.onclick = tkFilmClose;
+    v.addEventListener('play', function(){ go.hidden = true; err.hidden = true; });
+    v.addEventListener('error', function(){ err.hidden = false; go.hidden = false; });
+    v.addEventListener('ended', function(){ no.textContent = primo ? 'Ho capito, inizio' : 'Chiudi'; no.classList.add('end'); });
+  };
+  // Indietro del telefono ed Esc chiudono prima il video
+  window.addEventListener('keydown', function(e){ if(e.key === 'Escape' && el('tk-film')) { e.stopImmediatePropagation(); tkFilmClose(); } }, true);
+  // prima apertura: subito prima delle domande, una volta sola
+  var _go = window.goToOnboarding;
+  if(typeof _go === 'function') window.goToOnboarding = function(){
+    var r = _go.apply(this, arguments);
+    try {
+      var p = (typeof APP !== 'undefined' && APP.profile) || {};
+      if(!p.macros && !localStorage.getItem(KEY)) { localStorage.setItem(KEY, '1'); tkFilm(true); }
+    } catch(e) {}
+    return r;
+  };
+  // pagina Guida: il video sta in cima
+  var _rg = window.renderGuida;
+  if(typeof _rg === 'function') window.renderGuida = function(){
+    var r = _rg.apply(this, arguments);
+    var hero = document.querySelector('#guida-content .gd-hero');
+    if(hero && !el('gd-film')) hero.insertAdjacentHTML('beforebegin', '<div class="ios-list" style="margin-top:12px"><button class="ios-li" id="gd-film" onclick="tkFilm()"><span class="ios-ic" style="background:#d32f2f"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="tt"><b>Guarda il video</b><small>Come si usa l’app, passo per passo · 2 minuti</small></span></button></div>');
+    return r;
+  };
+  try { if(typeof currentTab !== 'undefined' && currentTab === 'guida') renderGuida(); } catch(e) {}
 })();
 </script>
 
