@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.6 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.7 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -26104,8 +26104,21 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     drawDetail();
   };
   function vals(){ var f = A.food, k = A.isRec ? A.qty : grams() / 100; return { kcal: f.kcal * k, pro: f.pro * k, cho: f.cho * k, fat: f.fat * k }; }
+  window.tkAfUguali = function(){ A.food._vis = true; tkScanSalva(A.food); drawDetail(); };
+  function drawVerifica(){
+    var f = A.food, um = f.unit === 'ml' ? 'ml' : 'g', wr = window.tkFoodWarnLong ? tkFoodWarnLong(f) : '';
+    var riga = function(n, v){ return '<div><span>' + n + '</span><b>' + v + '</b></div>'; };
+    setSheet('<div class="grab"></div><div class="hd"><button onclick="tkAfBack()" style="font-weight:400;">‹ Cerca</button><span></span></div>'
+      + '<div class="af-name">' + esc(clean(f.n)) + '</div>'
+      + (wr ? '<div id="af-warn" role="alert" style="margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:rgba(211,47,47,.1);color:var(--ios-accent,#d32f2f);font-size:15px;line-height:1.4;font-weight:600;">' + esc(wr) + '</div>' : '')
+      + '<div class="sc-ver" id="sc-ver"><h3>I valori sono uguali all’etichetta?</h3><p>Guarda la tabella sulla confezione, dove c’è scritto «per 100 ' + um + '». A volte l’archivio sbaglia.</p>'
+      + riga('Calorie', fmt(f.kcal) + ' kcal') + riga('Grassi', r1(f.fat) + ' g') + riga('Carboidrati', r1(f.cho) + ' g') + riga('Proteine', r1(f.pro) + ' g') + '</div>'
+      + '<div class="sc-due"><button type="button" onclick="tkAfCorreggi()">Sono diversi, correggi</button><button type="button" class="si" onclick="tkAfUguali()">Sono uguali</button></div>'
+      + '<div class="ios-foot" style="text-align:center;">Lo chiedo solo la prima volta. Dati di Open Food Facts, scritti dagli utenti.</div>');
+  }
   function drawDetail(){
     var f = A.food, v = vals();
+    if(f.ean && f._off && !f._corr && !f._vis) { drawVerifica(); return; }
     var di = (A.di != null) ? A.di : todayIdx();
     var h = '<div class="grab"></div><div class="hd"><button onclick="' + (A.fromCibi ? 'tkAfClose()' : 'tkAfBack()') + '" style="font-weight:400;">' + (A.fromCibi ? 'Annulla' : '‹ Cerca') + '</button><span></span></div>'
       + '<div class="af-name">' + esc(clean(f.n)) + '</div><div class="af-sub">' + (A.isRec ? fmt(f.kcal) + ' kcal a porzione' : fmt(f.kcal) + ' kcal per 100 ' + ((A.u === 'ml' || A.u === 'cup') ? 'ml' : 'g')) + '</div>'
@@ -26114,7 +26127,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       + '<div class="af-prev" id="af-prev"><div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div></div>';
     var wr = window.tkFoodWarnLong ? tkFoodWarnLong(f) : '';
     if(wr) h += '<div id="af-warn" role="alert" style="margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:rgba(211,47,47,.1);color:var(--ios-accent,#d32f2f);font-size:15px;line-height:1.4;font-weight:600;">' + esc(wr) + '</div>';
-    if(f.ean) h += '<div class="sc-src">Valori per 100 ' + (f.unit === 'ml' ? 'ml' : 'g') + ': <b>' + fmt(f.kcal) + '</b> kcal, proteine <b>' + r1(f.pro) + '</b>, carboidrati <b>' + r1(f.cho) + '</b>, grassi <b>' + r1(f.fat) + '</b>. Confrontali con l’etichetta.<button type="button" onclick="tkAfCorreggi()">Sono diversi? Correggi</button>' + (f._off ? '<small>Dati di Open Food Facts, scritti dagli utenti.</small>' : '') + '</div>';
+    if(f.ean) h += '<div class="sc-src">Hai controllato tu i valori con l’etichetta.<button type="button" onclick="tkAfCorreggi()">Correggi i valori</button>' + (f._off ? '<small>Dati di Open Food Facts, scritti dagli utenti.</small>' : '') + '</div>';
     if((!f._custom || f._off) && tkAllgList((APP.profile || {}).allergie).length) h += '<div id="af-nota" style="margin:12px 16px 0;font-size:14px;line-height:1.4;color:var(--ios-label2,#6e6e73);">L’app non riconosce tutti gli ingredienti: controlla sempre l’etichetta.</div>';
     if(A.fromCibi) {
       h += '<div class="af-hd2">Giorno</div><div class="af-chips">' + DAYS.map(function(_, i){ return '<button class="' + (i === di ? 'on' : '') + '" onclick="tkAfDay(' + i + ')">' + (i === todayIdx() ? 'Oggi' : DAYN[i].slice(0, 3)) + '</button>'; }).join('') + '</div>'
@@ -26752,6 +26765,47 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     d.innerHTML = '<div style="margin-bottom:8px">La memoria del telefono per l’app è piena: le ultime modifiche non sono state salvate.</div><div style="font-weight:400;font-size:13px;margin-bottom:10px">Togli qualche foto dei progressi o la foto profilo, poi riprova. Puoi anche salvare una copia dei dati da Io.</div><button style="background:#fff;color:#c62828;border:0;border-radius:10px;padding:8px 14px;font-weight:700" onclick="this.parentNode.remove()">Ho capito</button>';
     document.body.appendChild(d);
   }
+  // v5.7 · Un'altra finestra dell'app può aver salvato dopo di noi. Si parte dall'ultima copia comune: quello che è cambiato di là si prende,
+  // quello che è cambiato di qua resta. Se la stessa cosa è cambiata in tutte e due, vale l'ultima.
+  var _base = null; try { _base = localStorage.getItem('tatanka_state'); } catch(e) {}
+  function ogg(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function unisci(b, m, d){
+    Object.keys(d).concat(Object.keys(m)).forEach(function(k, i, a){
+      if(a.indexOf(k) !== i || k === '__proto__') return;
+      var B = b[k], M = m[k], D = d[k], sb = JSON.stringify(B), sm = JSON.stringify(M), sd = JSON.stringify(D);
+      if(sd === sb || sd === sm) return;
+      if(sm === sb) { if(D === undefined) delete m[k]; else m[k] = D; return; }
+      if(ogg(M) && ogg(D)) unisci(ogg(B) ? B : {}, M, D);
+    });
+  }
+  function tkAllinea(){ // vero se è arrivato qualcosa di nuovo
+    var s = null; try { s = localStorage.getItem('tatanka_state'); } catch(e) { return false; }
+    if(!s || s === _base) return false;
+    try {
+      var d = JSON.parse(s), b = _base ? JSON.parse(_base) : {}; if(!ogg(d)) return false;
+      if(!(APP.profile && APP.profile.macros) && !(d.profile && d.profile.macros)) { _base = s; return false; }
+      unisci(b, APP, d); _base = s; return true;
+    } catch(e) { return false; }
+  }
+  function ridisegna(){ // senza perdere quello che si sta scrivendo
+    if(!APP.profile || !APP.profile.macros) return;
+    var pg = document.querySelector('.page.active'); if(!pg || pg.id === 'page-splash' || pg.id === 'page-profilo') return;
+    var ids = ['tko-peso-in', 'tko-temp-in'], fuoco = (document.activeElement || {}).id, v = ids.map(function(id){ return (document.getElementById(id) || {}).value || ''; });
+    rerender();
+    ids.forEach(function(id, i){ var el = document.getElementById(id); if(!el) return; if(v[i]) el.value = v[i]; if(fuoco === id) el.focus(); });
+  }
+  function rientro(){
+    var s = null; try { s = localStorage.getItem('tatanka_state'); } catch(e) { return; }
+    if(s === null && _base) { _base = null; location.reload(); return; } // nell'altra finestra i dati sono stati cancellati
+    if(tkAllinea()) ridisegna();
+  }
+  window.tkRientro = rientro; window.tkFresco = tkAllinea;
+  window.addEventListener('storage', function(e){ if(e.key === null || e.key === 'tatanka_state') rientro(); });
+  window.addEventListener('focus', rientro); window.addEventListener('pageshow', rientro);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') rientro(); });
+  var _ult = 0;
+  document.addEventListener('pointerdown', function(){ var n = Date.now(); if(n - _ult < 2000 && n >= _ult) return; _ult = n; if(tkAllinea()) setTimeout(ridisegna, 400); }, true);
+
   var _busy = false;
   window.saveState = function(){
     if(!_busy) {
@@ -26761,7 +26815,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       _busy = false;
     }
     try {
-      localStorage.setItem('tatanka_state', JSON.stringify(APP));
+      if(tkAllinea()) setTimeout(ridisegna, 0);
+      var _js = JSON.stringify(APP); localStorage.setItem('tatanka_state', _js); _base = _js;
       _warned = false; var w = document.getElementById('tk-store-full'); if(w) w.remove();
       return true;
     } catch(e) { storageFull(); return false; }
@@ -26806,6 +26861,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(bad(temp, 34, 42)) { notify('⚠️ Controlla la temperatura: tra 34 e 42 °C'); return; }
     if(bad(vita, 40, 200)) { notify('⚠️ Controlla la vita: tra 40 e 200 cm'); return; }
     if(bad(fi, 50, 200)) { notify('⚠️ Controlla i fianchi: tra 50 e 200 cm'); return; }
+    tkAllinea();
     var today = getTodayKey();
     if(!APP.dailyData) APP.dailyData = {};
     var d = APP.dailyData[today] || (APP.dailyData[today] = {}); // i pasti segnati restano
@@ -29153,6 +29209,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     return h + '</div>';
   }
   window.tkWater = function(d){
+    if(window.tkFresco) tkFresco();
     var td = today(); td.acqua = Math.max(0, Math.min(30, (Number(td.acqua) || 0) + d));
     saveState(); renderDashboard();
   };
@@ -30412,28 +30469,31 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
         p:[['Rivoglio il pasto di prima', 'Tocca Piano, in basso. In alto tocca Torna indietro.'], ['Voglio cambiare un altro giorno', 'Tocca Piano, poi il giorno, poi il pasto. Lì trovi Modifica.'], ['Quel pasto non lo faccio mai', 'Tocca Modifica, poi Non faccio questo pasto. L’app sposta il cibo negli altri pasti.']] },
       { t:'Cambiare le quantità o aggiungere un cibo', da:66.7, a:73.8, tab:'dashboard', el:MOD, m:'Tocca Modifica', no:'Oggi hai già segnato tutti i pasti',
         s:['Nel pasto, tocca Modifica.', 'Con più e meno cambi la quantità. Con la × togli il cibo.', 'Con Aggiungi metti un altro cibo.', 'Alla fine tocca Fatto.'],
-        p:[['Ho una confezione in mano', 'Tocca Aggiungi, poi Inquadra il codice a barre. L’app scrive da sola nome e valori.'], ['Non legge il codice a barre', 'Metti la confezione alla luce e allontana un po’ il telefono. Oppure tocca Scrivi i numeri e copia quelli sotto le righe nere.'], ['Non trovo il cibo che cerco', 'Scrivi una parola sola, per esempio pane. Se non c’è, tocca Aggiungi un alimento tuo.'], ['Le altre quantità sono cambiate da sole', 'È normale: l’app sistema il resto della giornata per te.']] },
-      { t:'Vedere i pasti della settimana', da:74.3, a:81.2, tab:'settimana', el:function(){ return el('tkp-strip'); }, m:'Tocca un giorno',
+        p:[['Non trovo il cibo che cerco', 'Scrivi una parola sola, per esempio pane. Se non c’è, tocca Aggiungi un alimento tuo.'], ['Le altre quantità sono cambiate da sole', 'È normale: l’app sistema il resto della giornata per te.']] },
+      { t:'Inquadrare un prodotto', da:74.3, a:85.7, tab:'dashboard', el:MOD, m:'Tocca Modifica, poi Aggiungi', no:'Oggi hai già segnato tutti i pasti',
+        s:['Nel pasto, tocca Modifica, poi Aggiungi.', 'Tocca Inquadra il codice a barre.', 'Metti le righe nere dentro il riquadro.', 'Confronta i valori con l’etichetta. Se sono diversi, correggili.', 'Scrivi quanto ne mangi e tocca Aggiungi.'],
+        p:[['Non legge il codice', 'Mettiti alla luce e tieni il telefono a un palmo dalla confezione. Oppure tocca Scrivi i numeri e copia quelli sotto le righe nere.'], ['I valori sono diversi dall’etichetta', 'Vale sempre l’etichetta. Tocca Sono diversi, correggi, e scrivi i numeri giusti. L’app se li ricorda.'], ['Non trova il prodotto', 'Tocca Copia i valori e scrivi quelli dell’etichetta, per 100 g. La prossima volta lo trova.'], ['La fotocamera non parte', 'Quando il telefono chiede il permesso, tocca Consenti. Se non lo chiede più, tocca Scrivi i numeri.']] },
+      { t:'Vedere i pasti della settimana', da:86.14, a:93.04, tab:'settimana', el:function(){ return el('tkp-strip'); }, m:'Tocca un giorno',
         s:['Tocca Piano, in basso.', 'Tocca un giorno, in alto.', 'Scendi e tocca un pasto per aprirlo.'],
         p:[['Voglio stampare il menù', 'In Piano scendi fino a Il menù e tocca Stampa la settimana.'], ['Voglio rivedere un menù vecchio', 'In Piano scendi fino a Il menù e tocca Settimane passate.']] },
-      { t:'Avere un menù nuovo', da:86.7, a:95.3, tab:'settimana', el:function(){ return q('#tkp-menu button'); }, m:'Tocca qui per il menù nuovo',
+      { t:'Avere un menù nuovo', da:98.54, a:107.14, tab:'settimana', el:function(){ return q('#tkp-menu button'); }, m:'Tocca qui per il menù nuovo',
         s:['Tocca Piano, in basso, e scegli il giorno.', 'Scendi fino a Il menù.', 'Tocca Crea un menù nuovo.'],
         p:[['Non mi piace, rivoglio quello di prima', 'Torna in cima a Piano e tocca Torna indietro.'], ['Il menù è cambiato da solo', 'Ogni lunedì ne arriva uno nuovo. Se vuoi tenere il tuo, tocca Fissa questo menù.']] },
-      { t:'Dire in quali giorni mi alleno', da:81.7, a:86.3, tab:'settimana', el:function(){ return el('tkp-train'); }, m:'Accendi il tasto se ti alleni',
+      { t:'Dire in quali giorni mi alleno', da:93.54, a:98.14, tab:'settimana', el:function(){ return el('tkp-train'); }, m:'Accendi il tasto se ti alleni',
         s:['Tocca Piano, in basso.', 'Tocca il giorno in cui ti alleni.', 'Accendi il tasto Ti alleni.'],
         p:[['Poi non mi sono allenato', 'Torna su quel giorno e spegni il tasto.']] },
-      { t:'Cucinare una ricetta', da:95.8, a:105.4, tab:'database', el:function(){ return txt('#database-page-content .ios-li', /^\s*Ricette/); }, m:'Tocca Ricette',
+      { t:'Cucinare una ricetta', da:107.64, a:117.24, tab:'database', el:function(){ return txt('#database-page-content .ios-li', /^\s*Ricette/); }, m:'Tocca Ricette',
         s:['Tocca Cibi, in basso.', 'Tocca Ricette e scegline una.', 'Tocca Cucina passo passo.'],
         p:[['Voglio che l’app legga la ricetta', 'In Cucina passo passo tocca Leggi ad alta voce, in alto.'], ['Non sento la voce', 'Alza il volume e controlla che il telefono non sia in silenzioso.'], ['Cerco la ricetta di un mio pasto', 'Se il pasto è una ricetta, tocca il suo nome dentro il pasto.']] }
     ]],
     ['I miei dati', [
-      { t:'Cambiare allergie, dieta o numero di pasti', da:115, a:119.9, tab:'profilo-view', el:function(){ return el('io-edit'); }, m:'Tocca qui per cambiare i tuoi dati',
+      { t:'Cambiare allergie, dieta o numero di pasti', da:126.84, a:131.74, tab:'profilo-view', el:function(){ return el('io-edit'); }, m:'Tocca qui per cambiare i tuoi dati',
         s:['Tocca Io, in basso.', 'Tocca Modifica i tuoi dati.', 'Cambia quello che serve.', 'Scendi e tocca Salva.'],
         p:[['Vedo un cibo a cui sono allergico', 'Non mangiarlo. Controlla che la tua allergia sia indicata qui, e leggi sempre l’etichetta.'], ['Ho una malattia o aspetto un bambino', 'Non usare l’app. Parla con il tuo medico.']] },
-      { t:'Segnare il ciclo', donna:1, da:105.9, a:114.5, tab:'dashboard', el:function(){ return el('tkc-card'); }, m:'Il tuo ciclo è qui', no:'Lo accendi in Io, Modifica i tuoi dati',
+      { t:'Segnare il ciclo', donna:1, da:117.74, a:126.34, tab:'dashboard', el:function(){ return el('tkc-card'); }, m:'Il tuo ciclo è qui', no:'Lo accendi in Io, Modifica i tuoi dati',
         s:['Tocca Oggi e scendi fino a Il tuo ciclo.', 'Tocca Imposta.', 'Scrivi quando è iniziato l’ultimo e tocca Salva.'],
         p:[['Ho sbagliato la data', 'Tocca Data sbagliata? Correggi, nello stesso riquadro.'], ['È arrivato in un giorno diverso', 'Tocca È iniziato oggi. I giorni sono solo una stima.']] },
-      { t:'Salvare i miei dati o cambiare telefono', da:120.4, a:124.4, tab:'profilo-view', el:function(){ return txt('#profilo-view-content .ios-li', /Esporta backup/); }, m:'Tocca qui per salvare una copia',
+      { t:'Salvare i miei dati o cambiare telefono', da:132.24, a:136.24, tab:'profilo-view', el:function(){ return txt('#profilo-view-content .ios-li', /Esporta backup/); }, m:'Tocca qui per salvare una copia',
         s:['Tocca Io, in basso.', 'Scendi fino a I tuoi dati.', 'Tocca Esporta backup. L’app salva un file.'],
         p:[['Ho un telefono nuovo', 'Manda il file al telefono nuovo. Lì apri l’app, rispondi alle domande, poi in Io tocca Importa backup e scegli il file.'], ['Ho cancellato l’app', 'I dati erano solo sul telefono. Se hai salvato una copia, rimettila con Importa backup.']] }
     ]]
@@ -30479,6 +30539,13 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
      ============================================================ -->
 <style>
 .sc-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 32px); margin: 0 16px 10px; padding: 14px; border: none; border-radius: 12px; background: #d32f2f; color: #fff; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; }
+.sc-ver { margin: 12px 16px 0; padding: 14px 16px 6px; border-radius: 14px; background: rgba(255,159,10,.16); }
+.sc-ver h3 { font-size: 19px; line-height: 1.25; margin: 0 0 4px; color: var(--ios-label, #1c1c1e); }
+.sc-ver p { font-size: 15px; line-height: 1.4; margin: 0 0 8px; color: var(--ios-label, #1c1c1e); }
+.sc-ver div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: .5px solid rgba(120,90,20,.35); font-size: 18px; color: var(--ios-label, #1c1c1e); }
+.sc-due { display: flex; gap: 10px; margin: 14px 16px 0; }
+.sc-due button { flex: 1; min-height: 54px; border: none; border-radius: 14px; padding: 10px; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: var(--ios-card, #fff); color: var(--ios-accent, #d32f2f); }
+.sc-due button.si { background: #1c1c1e; color: #fff; } html[data-theme="dark"] .sc-due button.si { background: #fff; color: #000; }
 .sc-src { margin: 12px 16px 0; font-size: 15px; line-height: 1.4; color: var(--ios-label2, #6e6e73); }
 .sc-src button { border: none; background: none; padding: 6px 0; font: inherit; font-weight: 600; color: var(--ios-accent, #d32f2f); cursor: pointer; display: block; }
 .sc-src a { color: inherit; }
@@ -30713,7 +30780,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
       if(io !== giro) return;
       if(!p) { if(mio) { usa(mio); return; } window._scManca = { ean: code }; messaggio('Prodotto non trovato', 'Puoi copiare i valori dall’etichetta. L’app se li ricorda per la prossima volta.', '<button onclick="tkScan()">Altro prodotto</button><button class="pri" onclick="tkScanMano()">Copia i valori</button>'); return; }
       var r = window.tkScanFood(code, p), f = r.food;
-      if(mio) { usa(Object.assign({}, f, { n: mio.n, kcal: mio.kcal, pro: mio.pro, cho: mio.cho, fat: mio.fat, fiber: mio.fiber, unit: mio.unit, _corr: mio._corr })); return; } // restano i valori già controllati, gli allergeni si aggiornano
+      if(mio) { usa(Object.assign({}, f, { n: mio.n, kcal: mio.kcal, pro: mio.pro, cho: mio.cho, fat: mio.fat, fiber: mio.fiber, unit: mio.unit, _corr: mio._corr, _vis: mio._vis })); return; } // restano i valori già controllati, gli allergeni si aggiornano
       if(r.manca || !r.torna || !f.n) { window._scManca = f; window.tkScanMano(r.manca || !f.n ? 'Nell’archivio mancano dei valori. Copiali dall’etichetta, quelli per 100 g.' : 'I valori dell’archivio non tornano. Confrontali con l’etichetta e correggi quelli sbagliati.'); return; }
       usa(f);
     }, function(){
