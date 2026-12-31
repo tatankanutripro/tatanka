@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.5 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.6 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -30492,6 +30492,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
 #tk-scan .box.ok { border-color: #34c759; } #tk-scan .box.ok i { background: #34c759; }
 #tk-scan .msg { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
 #tk-scan .row { display: flex; gap: 10px; }
+#tk-scan .row[hidden] { display: none; }
 #tk-scan button { flex: 1; min-height: 52px; border: none; border-radius: 14px; padding: 12px; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: #3a3a3c; color: #fff; }
 #tk-scan button.pri { background: #d32f2f; }
 #tk-scan input { width: 100%; box-sizing: border-box; border: 2px solid #636366; border-radius: 14px; background: #1c1c1e; color: #fff; padding: 14px; font-size: 24px; letter-spacing: 2px; text-align: center; font-family: var(--font-body); }
@@ -30555,7 +30556,26 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
     var i, x, y, g;
     for(i = 1; i < 20; i++) { y = Math.min(h - 2, Math.max(1, Math.round(h * i / 20))); g = new Float32Array(w); for(x = 0; x < w; x++) g[x] = (lum(x, y - 1) + lum(x, y) + lum(x, y + 1)) / 3; vota(g); }
     if(!best) for(i = 1; i < 16; i++) { x = Math.min(w - 2, Math.max(1, Math.round(w * i / 16))); g = new Float32Array(h); for(y = 0; y < h; y++) g[y] = (lum(x - 1, y) + lum(x, y) + lum(x + 1, y)) / 3; vota(g); }
-    return best ? { c: best, v: voti[best] } : null;
+    if(best) return { c: best, v: voti[best] };
+    // v5.6 · confezione molto storta: righe inclinate
+    var obliqua = function(ang, off, spess){
+      var c = Math.cos(ang), s = Math.sin(ang), R = Math.floor(Math.min((w / 2 - 2) / Math.abs(c), (h / 2 - 2 - Math.abs(off)) / Math.max(0.01, Math.abs(s)))), q = new Float32Array(2 * R + 1);
+      for(var t = -R; t <= R; t++) { var z = 0, n = 0; for(var k = -spess; k <= spess; k++) { var X = w / 2 + t * c - k * s, Y = h / 2 + off + t * s + k * c, x0 = Math.floor(X), y0 = Math.floor(Y); if(x0 < 0 || y0 < 0 || x0 > w - 2 || y0 > h - 2) continue; var fx = X - x0, fy = Y - y0; z += (lum(x0, y0) * (1 - fx) + lum(x0 + 1, y0) * fx) * (1 - fy) + (lum(x0, y0 + 1) * (1 - fx) + lum(x0 + 1, y0 + 1) * fx) * fy; n++; } q[t + R] = n ? z / n : 200; }
+      return q;
+    };
+    [24, -24, 40, -40, 56, -56].some(function(a){ [0, -h * 0.1, h * 0.1].forEach(function(o){ vota(obliqua(a * Math.PI / 180, o, 1)); }); return best; });
+    if(best) return { c: best, v: Math.min(5, voti[best]) };
+    // v5.6 · sfocata o mossa: si ricostruisce la riga, togliendo la sfocatura un po' alla volta. Vale solo se più righe dicono lo stesso numero
+    var sfoca = function(q, sg){ var K = Math.ceil(sg * 2.5), pesi = [], tot = 0, i2, k; for(k = -K; k <= K; k++) { var e = Math.exp(-k * k / (2 * sg * sg)); pesi.push(e); tot += e; } var o = new Float32Array(q.length), m = q.length - 1; for(i2 = 0; i2 <= m; i2++) { var z = 0; for(k = -K; k <= K; k++) z += q[Math.max(0, Math.min(m, i2 + k))] * pesi[k + K]; o[i2] = z / tot; } return o; };
+    voti = {}; best = null;
+    var base = [0, 8, -8].map(function(a){ return [-0.16, 0, 0.16].map(function(o){ return obliqua(a * Math.PI / 180, o * h, Math.max(4, Math.min(14, Math.round(h * 0.025)))); }); });
+    [w / 400, w / 300, w / 240, w / 200].some(function(sg){
+      return base.some(function(gr){
+        gr.forEach(function(q){ var X = Float32Array.from(q); for(var it = 0; it < 14; it++) { var b = sfoca(X, sg); for(var i3 = 0; i3 < X.length; i3++) X[i3] = Math.max(0, Math.min(255, X[i3] + q[i3] - b[i3])); } vota(X); });
+        return best && voti[best] >= 2;
+      });
+    });
+    return best && voti[best] >= 2 ? { c: best, v: 1 } : null;
   };
 
   // ───────── 2. Il prodotto ─────────
@@ -30597,7 +30617,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
   var S = null; // { giro: n, stream, timer }
   var giro = 0;
   function el(id){ return document.getElementById(id); }
-  function spegni(){ if(!S) return; clearInterval(S.timer); clearTimeout(S.aiuto); if(S.stream) S.stream.getTracks().forEach(function(t){ t.stop(); }); S = null; }
+  function spegni(){ if(!S) return; clearTimeout(S.timer); clearTimeout(S.aiuto); if(S.stream) S.stream.getTracks().forEach(function(t){ t.stop(); }); S = null; }
   window.tkScanClose = function(){ giro++; spegni(); var d = el('tk-scan'); if(!d) return false; d.remove(); return true; };
   function finestra(html){ var d = el('tk-scan'); if(!d) { d = document.createElement('div'); d.id = 'tk-scan'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Scansione del codice a barre'); document.body.appendChild(d); } d.innerHTML = html; }
   var FONDO = '<div class="row"><button onclick="tkScanNumeri()">Scrivi i numeri</button><button onclick="tkScanClose()">Chiudi</button></div>';
@@ -30606,14 +30626,34 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
   window.tkScan = function(){
     spegni(); var io = ++giro, f = document.activeElement; if(f && f.blur) f.blur();
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { tkScanNumeri('Qui la fotocamera non si può usare.'); return; }
-    finestra('<h2>Inquadra il codice a barre</h2><p id="sc-t">Sono le righe nere sulla confezione.</p><div class="vis"><video id="sc-v" playsinline muted autoplay></video><div class="box" id="sc-b"><i></i></div></div><div class="row" id="sc-l" hidden style="margin-bottom:10px"><button id="sc-luce">Accendi la luce</button></div>' + FONDO);
+    finestra('<h2>Inquadra il codice a barre</h2><p id="sc-t">Tieni il telefono a un palmo dalla confezione.</p><div class="vis"><video id="sc-v" playsinline muted autoplay></video><div class="box" id="sc-b"><i></i></div></div><div class="row" id="sc-l" hidden style="margin-bottom:10px"><button id="sc-luce">Accendi la luce</button></div>' + FONDO);
     navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function(st){
       if(io !== giro || !el('sc-v')) { st.getTracks().forEach(function(t){ t.stop(); }); return; }
       S = { stream: st }; var v = el('sc-v'); v.srcObject = st; var pl = v.play(); if(pl && pl.catch) pl.catch(function(){});
-      var tr = st.getVideoTracks()[0], cap = {}; try { cap = tr.getCapabilities ? tr.getCapabilities() : {}; } catch(e) {}
-      try { if(cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function(){}); } catch(e) {}
-      if(cap.torch) { el('sc-l').hidden = false; var su = false; el('sc-luce').onclick = function(){ su = !su; tr.applyConstraints({ advanced: [{ torch: su }] }).catch(function(){}); this.textContent = su ? 'Spegni la luce' : 'Accendi la luce'; }; }
-      S.aiuto = setTimeout(function(){ var t = el('sc-t'); if(t) t.textContent = 'Non si legge? Allontana un po’ il telefono, oppure tocca Scrivi i numeri.'; }, 10000);
+      var tr = st.getVideoTracks()[0], voglio = {}, visti = 0;
+      // Fuoco, zoom e luce si chiedono sempre insieme: ogni richiesta nuova cancella quelle di prima
+      var applica = function(){ try { return tr.applyConstraints({ advanced: Object.keys(voglio).map(function(k){ var o = {}; o[k] = voglio[k]; return o; }) }); } catch(e) { return Promise.reject(e); } };
+      var guardaCam = function(){ // certi telefoni dicono cosa sanno fare solo dopo un attimo
+        if(io !== giro || !S) return;
+        var cap = {}, cambia = false; try { cap = (tr.getCapabilities && tr.getCapabilities()) || {}; } catch(e) {}
+        if(!voglio.focusMode && cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) { voglio.focusMode = 'continuous'; cambia = true; }
+        if(!voglio.zoom && cap.zoom && cap.zoom.max >= 1.7 && (cap.zoom.min || 1) <= 1.7) { voglio.zoom = 1.7; cambia = true; } // così si resta più lontani e a fuoco
+        if(cambia) applica().catch(function(){});
+        if(cap.torch && !S.luce) { S.luce = true; el('sc-l').hidden = false; el('sc-luce').onclick = luce; }
+        if(++visti < 4) setTimeout(guardaCam, 500);
+      };
+      var luce = function(){
+        var bt = this, su = !voglio.torch; voglio.torch = su; bt.disabled = true;
+        var fine = function(bene){
+          if(io !== giro || !el('sc-luce')) return; bt.disabled = false;
+          if(bene) { bt.textContent = su ? 'Spegni la luce' : 'Accendi la luce'; return; }
+          delete voglio.torch; S.luce = false; el('sc-l').hidden = true; visti = 9;
+          el('sc-t').textContent = 'Qui la luce non si accende dall’app: avvicinati a una lampada.';
+        };
+        applica().then(function(){ setTimeout(function(){ var s = {}; try { s = tr.getSettings() || {}; } catch(e) {} fine(!('torch' in s) || !!s.torch === su); }, 250); }, function(){ fine(false); });
+      };
+      guardaCam();
+      S.aiuto = setTimeout(function(){ var t = el('sc-t'); if(t && !S.buio) t.textContent = 'Non si legge? Allontana un po’ il telefono, oppure tocca Scrivi i numeri.'; }, 10000);
       leggi(v, io);
     }, function(e){
       if(io !== giro) return;
@@ -30622,7 +30662,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
     });
   };
   function leggi(v, io){
-    var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), nat = null, occupato = false, ultimo = '', uguali = 0;
+    var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), nat = null, occupato = false, ultimo = '', uguali = 0, giri = 0;
     try { if(window.BarcodeDetector) BarcodeDetector.getSupportedFormats().then(function(f){ if(f.indexOf('ean_13') >= 0) nat = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'].filter(function(x){ return f.indexOf(x) >= 0; }) }); }).catch(function(){}); } catch(e) {}
     function visto(c, forte){
       if(io !== giro || !S) return;
@@ -30630,19 +30670,27 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
       if(c === ultimo) uguali++; else { ultimo = c; uguali = 1; }
       if(uguali < (c.length === 8 ? 3 : forte ? 1 : 2)) return;
       var b = el('sc-b'); if(b) b.classList.add('ok');
-      clearInterval(S.timer); try { if(navigator.vibrate) navigator.vibrate(60); } catch(e) {}
+      preso = true; clearTimeout(S.timer); try { if(navigator.vibrate) navigator.vibrate(60); } catch(e) {}
       setTimeout(function(){ if(io === giro) tkScanCodice(c); }, 250);
     }
-    S.timer = setInterval(function(){
+    var preso = false;
+    // il giro dopo parte quando questo è finito: i telefoni lenti non si bloccano
+    function passo(){ if(io !== giro || !S || preso) return; var t0 = Date.now(); try { guarda(); } catch(e) {} if(io === giro && S && !preso) S.timer = setTimeout(passo, Math.max(80, Math.min(400, (Date.now() - t0) * 0.7))); }
+    function chiaro(d){ // poca luce: lo dice, una volta
+      if(S.buio || giri++ % 6 !== 5) return; var s = 0, n = 0; for(var o = 0; o < d.length; o += 4 * 97) { s += d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11; n++; }
+      if(s / n < 55) { S.buio = true; var t = el('sc-t'); if(t) t.textContent = S.luce ? 'C’è poca luce: tocca Accendi la luce.' : 'C’è poca luce: avvicinati a una lampada.'; }
+    }
+    function guarda(){
       if(occupato || !v.videoWidth || document.hidden) return;
       // solo la parte che la persona vede nel riquadro, con un po' di margine
       var vw = v.videoWidth, vh = v.videoHeight, bw = v.clientWidth || 1, bh = v.clientHeight || 1, sc = Math.max(bw / vw, bh / vh), sw = Math.min(vw, bw / sc), sh = Math.min(vh, Math.min(bh, 230) / sc);
       cv.width = Math.min(1280, Math.round(sw)); cv.height = Math.max(8, Math.round(sh * cv.width / sw));
       cx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
-      var r = window.tkEan(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+      var d = cx.getImageData(0, 0, cv.width, cv.height).data, r = window.tkEan(d, cv.width, cv.height); chiaro(d);
       if(r) { visto(r.c, r.v >= 6); return; }
       if(nat) { occupato = true; nat.detect(cv).then(function(l){ occupato = false; if(l && l[0]) visto(String(l[0].rawValue), true); }, function(){ occupato = false; nat = null; }); }
-    }, 130);
+    }
+    S.timer = setTimeout(passo, 130);
   }
 
   window.tkScanNumeri = function(perche){
