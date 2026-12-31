@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.4 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.5 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -22707,7 +22707,7 @@ function ricettaRestart() {
 const LEGAL_CONTENT = {
   privacy: `
     <h2>🔒 Privacy Policy</h2>
-    <p><em>Ultimo aggiornamento: 2 dicembre 2026 · Versione 2.0</em></p>
+    <p><em>Ultimo aggiornamento: 31 dicembre 2026 · Versione 2.1</em></p>
     <h3>1. Titolare</h3>
     <p>Mario Verrusio — TATANKA Nutrition Pro<br>San Giovanni la Punta (CT), Italia<br>Email: <strong>tatankapt@gmail.com</strong></p>
     <h3>2. Quali dati e dove restano</h3>
@@ -22715,7 +22715,7 @@ const LEGAL_CONTENT = {
     <h3>3. Dati relativi alla salute</h3>
     <p>Peso e composizione corporea possono essere dati relativi alla salute (art. 9 GDPR). Restano sul tuo dispositivo e li usi tu, con il tuo consenso esplicito dato all'avvio dell'app. L'app non chiede e non tratta malattie, farmaci o esami clinici.</p>
     <h3>4. Servizi esterni</h3>
-    <p>L'app è ospitata su <strong>GitHub Pages</strong> (GitHub Inc.), che per farla funzionare riceve dati tecnici come l'indirizzo IP, come ogni sito web. Se usi la ricerca online di prodotti confezionati, il <strong>solo testo cercato</strong> viene inviato a <strong>Open Food Facts</strong> (open data, Francia): nessun dato personale o di salute. Non usiamo strumenti di analisi, pubblicità, pixel o profilazione.</p>
+    <p>L'app è ospitata su <strong>GitHub Pages</strong> (GitHub Inc.), che per farla funzionare riceve dati tecnici come l'indirizzo IP, come ogni sito web. Se usi la ricerca online di prodotti confezionati, il <strong>solo testo cercato</strong> viene inviato a <strong>Open Food Facts</strong> (open data, Francia): nessun dato personale o di salute. Se scansioni un <strong>codice a barre</strong>, le immagini della fotocamera restano sul telefono e non vengono salvate: a Open Food Facts arriva il <strong>solo numero del codice</strong>, insieme ai dati tecnici di ogni collegamento, come l'indirizzo IP. I dati dei prodotti vengono da Open Food Facts, con licenza Open Database License (ODbL). Non usiamo strumenti di analisi, pubblicità, pixel o profilazione.</p>
     <h3>5. Conservazione e cancellazione</h3>
     <p>I dati restano sul dispositivo finché non li cancelli con "Elimina tutti i dati e ricomincia" nella pagina Io o cancellando i dati del sito dal browser. Se rifiuti il consenso iniziale, i dati vengono cancellati.</p>
     <h3>6. I tuoi diritti</h3>
@@ -26029,10 +26029,12 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function drawSearch(){
     var head = A.mk ? 'Aggiungi a ' + mealName(A.mk).toLowerCase() : 'Aggiungi al piano';
     setSheet('<div class="grab"></div><div class="hd"><b>' + esc(head) + '</b><button onclick="tkAfClose()">Annulla</button></div>'
+      + '<button type="button" class="sc-btn" onclick="tkScan()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8v8M10.500 8v8M13.500 8v8M17 8v8"/></svg>Inquadra il codice a barre</button>'
       + '<div class="af-search">' + SRCH + '<input id="af-q" type="search" placeholder="Cerca un alimento o una ricetta" autocomplete="off" value="' + esc(A.q || '') + '" oninput="tkAfSearch(this.value)"></div>'
       + '<div class="af-res" id="af-res"></div>');
     tkAfSearch(A.q || '');
-    setTimeout(function(){ var i = document.getElementById('af-q'); if(i) i.focus(); }, 60);
+    A.pre = null;
+    setTimeout(function(){ var i = document.getElementById('af-q'); if(i && !document.getElementById('tk-scan')) i.focus(); }, 60);
   }
   function warnTx(f){ var w = window.tkFoodWarn ? tkFoodWarn(f) : ''; return w ? ' · <span style="color:var(--ios-accent,#d32f2f);font-weight:600;">' + esc(w) + '</span>' : ''; }
   window.tkAfSearch = function(q){
@@ -26050,8 +26052,20 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     h += '<div class="tk-acts" style="padding-bottom:6px;"><button onclick="tkAfCustom()">Non lo trovi? Aggiungilo tu</button></div>';
     box.innerHTML = h;
   };
+  window.tkAfUsa = function(f){
+    if(!A) tkAddFood(null, null);
+    A.food = f; A.isRec = false; A.pre = null; A.u = f.unit === 'ml' ? 'ml' : 'g'; A.qty = f.unit === 'ml' ? 200 : 100; drawDetail();
+  };
+  window.tkAfMano = function(f, nota){ if(!A) tkAddFood(null, null); window.tkAfCustom(); A.pre = f; A.nota = nota; riempi(); };
+  window.tkAfCorreggi = function(){ var f = A.food; window.tkAfCustom(); A.pre = f; A.nota = 'Correggi i numeri guardando l’etichetta: valori per 100 ' + (f.unit === 'ml' ? 'ml' : 'g') + '.'; riempi(); };
+  function riempi(){ // modulo già compilato con quello che si sa
+    var f = A.pre || {}, s = function(id, v){ var e = document.getElementById(id); if(e && v !== null && v !== undefined) e.value = typeof v === 'number' ? String(v).replace('.', ',') : v; };
+    s('cf2-n', f.n || ''); s('cf2-k', f.kcal); s('cf2-p', f.pro); s('cf2-c', f.cho); s('cf2-f', f.fat);
+    var n = document.querySelector('#tk-sheet .ios-foot'); if(n && A.nota) n.textContent = A.nota;
+  }
   window.tkAfPick = function(t, i){
     var f = t === 'r' ? A.recs[i] : A.list[i]; if(!f) return;
+    if(t === 'f' && f.ean) { tkAfUsa(f); return; }
     A.food = f; A.isRec = t === 'r'; A.qty = A.isRec ? 1 : (f.portion && f.portion !== 100 ? f.portion : 100);
     A.u = 'g';
     if(!A.isRec) {
@@ -26100,7 +26114,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       + '<div class="af-prev" id="af-prev"><div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div></div>';
     var wr = window.tkFoodWarnLong ? tkFoodWarnLong(f) : '';
     if(wr) h += '<div id="af-warn" role="alert" style="margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:rgba(211,47,47,.1);color:var(--ios-accent,#d32f2f);font-size:15px;line-height:1.4;font-weight:600;">' + esc(wr) + '</div>';
-    if(!f._custom && tkAllgList((APP.profile || {}).allergie).length) h += '<div id="af-nota" style="margin:12px 16px 0;font-size:14px;line-height:1.4;color:var(--ios-label2,#6e6e73);">L’app non riconosce tutti gli ingredienti: controlla sempre l’etichetta.</div>';
+    if(f.ean) h += '<div class="sc-src">Valori per 100 ' + (f.unit === 'ml' ? 'ml' : 'g') + ': <b>' + fmt(f.kcal) + '</b> kcal, proteine <b>' + r1(f.pro) + '</b>, carboidrati <b>' + r1(f.cho) + '</b>, grassi <b>' + r1(f.fat) + '</b>. Confrontali con l’etichetta.<button type="button" onclick="tkAfCorreggi()">Sono diversi? Correggi</button>' + (f._off ? '<small>Dati di Open Food Facts, scritti dagli utenti.</small>' : '') + '</div>';
+    if((!f._custom || f._off) && tkAllgList((APP.profile || {}).allergie).length) h += '<div id="af-nota" style="margin:12px 16px 0;font-size:14px;line-height:1.4;color:var(--ios-label2,#6e6e73);">L’app non riconosce tutti gli ingredienti: controlla sempre l’etichetta.</div>';
     if(A.fromCibi) {
       h += '<div class="af-hd2">Giorno</div><div class="af-chips">' + DAYS.map(function(_, i){ return '<button class="' + (i === di ? 'on' : '') + '" onclick="tkAfDay(' + i + ')">' + (i === todayIdx() ? 'Oggi' : DAYN[i].slice(0, 3)) + '</button>'; }).join('') + '</div>'
         + '<div class="af-hd2">Pasto</div><div class="af-chips">' + activeKeys(di).map(function(k){ return '<button class="' + (k === A.mk ? 'on' : '') + '" onclick="tkAfMeal(\'' + k + '\')">' + esc(mealName(k)) + '</button>'; }).join('') + '</div>';
@@ -26141,6 +26156,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     } else {
       item = { id: f.id, n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, fiber: f.fiber || 0, cat: f.cat, unit: (A.u === 'ml' || A.u === 'cup') ? 'ml' : 'g', portion: 100, grams: Math.round(grams()) };
       if(f._custom) item._custom = true;
+      if(f.ean) { ['ean','_off','_al','_di'].forEach(function(k){ if(f[k] !== undefined) item[k] = f[k]; }); if(f.unit) item.unit = f.unit; tkScanSalva(f); }
     }
     item.total = calcFoodMacros(item, item.grams); item._autoGen = false;
     if(!APP.weekPlan) APP.weekPlan = {}; if(!APP.weekPlan[dk]) APP.weekPlan[dk] = {};
@@ -26166,7 +26182,14 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var g = function(id){ return parseFloat(String((document.getElementById(id) || {}).value || '').replace(',', '.')); };
     var n = ((document.getElementById('cf2-n') || {}).value || '').trim(), k = g('cf2-k'), p = g('cf2-p') || 0, c = g('cf2-c') || 0, f = g('cf2-f') || 0;
     if(!n) { notify('Scrivi il nome'); return; }
-    if(!(k > 0 && k < 950)) { notify('Scrivi le calorie per 100 g (dall’etichetta)'); return; }
+    var pre = A.pre, vuoto = function(id){ return !String((document.getElementById(id) || {}).value || '').trim(); };
+    if(!(k < 950 && (k > 0 || (pre && pre.ean && k === 0)))) { notify('Scrivi le calorie per 100 g (dall’etichetta)'); return; }
+    if(pre && pre.ean) { // prodotto scansionato: servono tutti i valori, e devono tornare
+      if(['cf2-p', 'cf2-c', 'cf2-f'].some(vuoto)) { notify('Scrivi proteine, carboidrati e grassi. Se l’etichetta dice zero, scrivi 0'); return; }
+      if([p, c, f].some(function(x){ return !(x >= 0); }) || p + c + f > 105) { notify('I numeri non tornano: in 100 g non possono esserci più di 100 g'); return; }
+      var ff = Object.assign({ unit: 'g', fiber: 0 }, pre, { id: 'ean_' + pre.ean, n: n, kcal: k, pro: p, cho: c, fat: f, portion: 100, cat: 'I miei alimenti', _custom: true, _corr: true });
+      tkScanSalva(ff); A.pre = null; tkAfUsa(ff); return;
+    }
     var food = { id: 'custom_' + Date.now(), n: n, cho: c, pro: p, fat: f, kcal: k, fiber: 0, unit: 'g', portion: 100, cat: 'I miei alimenti', _custom: true };
     try { var cs = JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]'); cs.push(food); localStorage.setItem('tatanka_custom_foods', JSON.stringify(cs)); } catch(e) {}
     A.food = food; A.isRec = false; A.qty = 100; A.u = 'g'; drawDetail();
@@ -26487,6 +26510,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var NM = { glutine:'glutine', lattosio:'lattosio', latte:'latte', uova:'uova', pesce:'pesce o frutti di mare', frutta_secca:'frutta secca o arachidi', soia:'soia' };
     tkAllgList(p.allergie).forEach(function(a, _i, tutte){
       if(a === 'lattosio' && tutte.indexOf('latte') >= 0) return; // «latte» dice già tutto
+      if(f && f._al) {
+        if((f._al.c || []).indexOf(a) >= 0) { (a === 'lattosio' && SAFE.lattosio.test(n.toLowerCase()) ? forse : si).push(NM[a]); return; }
+        if((f._al.t || []).indexOf(a) >= 0) { forse.push(NM[a]); return; }
+      }
       var dolce = cat === 'Dolci' && !NEUTRO.test(n.toLowerCase()) && a !== 'pesce' && !(SAFE[a] && SAFE[a].test(n.toLowerCase()));
       if(!dolce && !problem(n, cat, 'onnivoro', a)) return;
       var certo = certoAll(a, cat, segmentsOf(n));
@@ -26497,6 +26524,11 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       d = (certoDieta(p.dieta, cat, segmentsOf(n)) ? 'non è adatto' : 'potrebbe non essere adatto') + ' alla tua dieta ' + tua;
     }
     function lst(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0]; }
+    if(f && f._di && p.dieta && p.dieta !== 'onnivoro') {
+      var liv = p.dieta === 'vegano' ? f._di.vegano : f._di.vegetariano, tua2 = { vegano:'vegana', vegetariano:'vegetariana', pescetariano:'pescetariana' }[p.dieta];
+      if(liv === 2 && tua2 && !(d && p.dieta === 'pescetariano')) d = (p.dieta === 'pescetariano' ? 'potrebbe non essere adatto' : 'non è adatto') + ' alla tua dieta ' + tua2;
+      else if(!d && liv === 1 && tua2 && p.dieta !== 'pescetariano') d = 'potrebbe non essere adatto alla tua dieta ' + tua2;
+    }
     var t = []; if(si.length) t.push('contiene ' + lst(si)); if(forse.length) t.push('può contenere ' + lst(forse));
     return { all: t.join('; '), dieta: d, si: si.length ? lst(si) : '', forse: forse.length ? lst(forse) : '' };
   };
@@ -26506,7 +26538,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var w = window.tkFoodInfo(f), t = '';
     if(w.si) t = 'Contiene ' + w.si + ', che hai indicato tra allergie e intolleranze: non è adatto a te.';
     if(w.forse) t += w.si ? ' Può contenere anche ' + w.forse + ': leggi l’etichetta.' : 'Può contenere ' + w.forse + ', che hai indicato tra allergie e intolleranze: leggi l’etichetta prima di mangiarlo.';
-    if(f && f._custom && tkAllgList((APP.profile || {}).allergie).length) t += (t ? ' ' : '') + 'L’app non può controllare gli alimenti creati da te: guarda tu gli ingredienti.';
+    if(f && f._off && !(f._al && f._al.k) && tkAllgList((APP.profile || {}).allergie).length) t += (t ? ' ' : '') + 'Di questo prodotto non conosco gli ingredienti: leggi l’etichetta prima di mangiarlo.';
+    if(f && f._custom && !f._off && tkAllgList((APP.profile || {}).allergie).length) t += (t ? ' ' : '') + 'L’app non può controllare gli alimenti creati da te: guarda tu gli ingredienti.';
     if(w.dieta) t += (t ? ' ' : '') + w.dieta.charAt(0).toUpperCase() + w.dieta.slice(1) + '.';
     return t;
   };
@@ -28415,6 +28448,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function back(){
     if(document.getElementById('tk-cook') && window.tkCookClose) { tkCookClose(); return true; }
     if(document.getElementById('tk-print') && window.tkPrintClose) { tkPrintClose(); return true; }
+    if(window.tkScanClose && tkScanClose()) return true;
     if(window.tkFilmClose && tkFilmClose()) return true;
     var ids = ['tk-sheet', 'ricetta-overlay'];
     for(var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if(e) { e.remove(); return true; } }
@@ -29678,12 +29712,13 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
 
   function isLiquid(f){
     if(!f || isRec(f) || f.cat === 'Integratori') return false; // v5.2
+    if(f.ean) return f.unit === 'ml';
     var n = nm(f);
     if(NO_LIQ.test(n)) return false;
     return f.unit === 'ml' || f._unit === 'ml' || LIQ.test(n);
   }
   function pieceOf(f){
-    if(!f || isRec(f) || isLiquid(f)) return null;
+    if(!f || isRec(f) || isLiquid(f) || f.ean) return null;
     if(f.cat === 'Integratori') { // v5.2 · pesi indicativi: si possono sempre scrivere i grammi
       var ni = nm(f);
       if(/bar\b|barrett|carb killa|protein almond/.test(ni)) return { g: 55, one: 'barretta', many: 'barrette' };
@@ -30377,7 +30412,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
         p:[['Rivoglio il pasto di prima', 'Tocca Piano, in basso. In alto tocca Torna indietro.'], ['Voglio cambiare un altro giorno', 'Tocca Piano, poi il giorno, poi il pasto. Lì trovi Modifica.'], ['Quel pasto non lo faccio mai', 'Tocca Modifica, poi Non faccio questo pasto. L’app sposta il cibo negli altri pasti.']] },
       { t:'Cambiare le quantità o aggiungere un cibo', da:66.7, a:73.8, tab:'dashboard', el:MOD, m:'Tocca Modifica', no:'Oggi hai già segnato tutti i pasti',
         s:['Nel pasto, tocca Modifica.', 'Con più e meno cambi la quantità. Con la × togli il cibo.', 'Con Aggiungi metti un altro cibo.', 'Alla fine tocca Fatto.'],
-        p:[['Non trovo il cibo che cerco', 'Scrivi una parola sola, per esempio pane. Se non c’è, tocca Aggiungi un alimento tuo.'], ['Le altre quantità sono cambiate da sole', 'È normale: l’app sistema il resto della giornata per te.']] },
+        p:[['Ho una confezione in mano', 'Tocca Aggiungi, poi Inquadra il codice a barre. L’app scrive da sola nome e valori.'], ['Non legge il codice a barre', 'Metti la confezione alla luce e allontana un po’ il telefono. Oppure tocca Scrivi i numeri e copia quelli sotto le righe nere.'], ['Non trovo il cibo che cerco', 'Scrivi una parola sola, per esempio pane. Se non c’è, tocca Aggiungi un alimento tuo.'], ['Le altre quantità sono cambiate da sole', 'È normale: l’app sistema il resto della giornata per te.']] },
       { t:'Vedere i pasti della settimana', da:74.3, a:81.2, tab:'settimana', el:function(){ return el('tkp-strip'); }, m:'Tocca un giorno',
         s:['Tocca Piano, in basso.', 'Tocca un giorno, in alto.', 'Scendi e tocca un pasto per aprirlo.'],
         p:[['Voglio stampare il menù', 'In Piano scendi fino a Il menù e tocca Stampa la settimana.'], ['Voglio rivedere un menù vecchio', 'In Piano scendi fino a Il menù e tocca Settimane passate.']] },
@@ -30436,5 +30471,216 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
   try { if(typeof currentTab !== 'undefined' && currentTab === 'guida') renderGuida(); } catch(e) {}
 })();
 </script>
+<!-- ============================================================
+     SCANSIONE DEL CODICE A BARRE (v5.5)
+     1. Lettore EAN-13, UPC-A ed EAN-8 scritto qui: su iPhone il browser non ne ha uno.
+     2. Prodotti da Open Food Facts (licenza ODbL): si invia solo il numero del codice.
+     3. Quello che si scansiona resta tra gli alimenti della persona e funziona anche senza internet.
+     ============================================================ -->
+<style>
+.sc-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 32px); margin: 0 16px 10px; padding: 14px; border: none; border-radius: 12px; background: #d32f2f; color: #fff; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; }
+.sc-src { margin: 12px 16px 0; font-size: 15px; line-height: 1.4; color: var(--ios-label2, #6e6e73); }
+.sc-src button { border: none; background: none; padding: 6px 0; font: inherit; font-weight: 600; color: var(--ios-accent, #d32f2f); cursor: pointer; display: block; }
+.sc-src a { color: inherit; }
+#tk-scan { position: fixed; inset: 0; z-index: 100200; background: #111; color: #fff; display: flex; flex-direction: column; font-family: var(--font-body); padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+#tk-scan h2 { font-size: 22px; line-height: 1.25; margin: 0 0 4px; text-align: center; color: #fff; }
+#tk-scan p { font-size: 16px; line-height: 1.4; margin: 0; text-align: center; color: #d6d6da; }
+#tk-scan .vis { position: relative; flex: 1; min-height: 120px; margin: 14px 0; border-radius: 18px; overflow: hidden; background: #000; }
+#tk-scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#tk-scan .box { position: absolute; left: 7%; right: 7%; top: 50%; height: 150px; max-height: 70%; transform: translateY(-50%); border: 3px solid #fff; border-radius: 16px; box-shadow: 0 0 0 999px rgba(0,0,0,.42); }
+#tk-scan .box i { position: absolute; left: 6%; right: 6%; top: 50%; height: 3px; margin-top: -1px; background: #ff453a; border-radius: 2px; }
+#tk-scan .box.ok { border-color: #34c759; } #tk-scan .box.ok i { background: #34c759; }
+#tk-scan .msg { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+#tk-scan .row { display: flex; gap: 10px; }
+#tk-scan button { flex: 1; min-height: 52px; border: none; border-radius: 14px; padding: 12px; font-size: 17px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: #3a3a3c; color: #fff; }
+#tk-scan button.pri { background: #d32f2f; }
+#tk-scan input { width: 100%; box-sizing: border-box; border: 2px solid #636366; border-radius: 14px; background: #1c1c1e; color: #fff; padding: 14px; font-size: 24px; letter-spacing: 2px; text-align: center; font-family: var(--font-body); }
+</style>
+<script>
+(function(){
+  'use strict';
+  // ───────── 1. Il lettore ─────────
+  var L = ['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'].map(function(s){ return s.split('').map(Number); });
+  var G = L.map(function(p){ return p.slice().reverse(); });
+  var PAR = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+  function valido(c){ // cifra di controllo
+    if(!/^(\d{8}|\d{12,13})$/.test(c)) return false;
+    var s = 0, n = c.length; for(var i = 0; i < n - 1; i++) s += +c[n - 2 - i] * (i % 2 ? 1 : 3);
+    return (10 - s % 10) % 10 === +c[n - 1];
+  }
+  // Una riga di grigi → posizioni (precise) dei bordi tra chiaro e scuro
+  function bordi(g){
+    var n = g.length, B = 16, nb = Math.ceil(n / B), mn = [], mx = [], i, b;
+    for(b = 0; b < nb; b++) { var a = 255, z = 0; for(i = b * B; i < Math.min(n, (b + 1) * B); i++) { if(g[i] < a) a = g[i]; if(g[i] > z) z = g[i]; } mn.push(a); mx.push(z); }
+    var th = []; for(b = 0; b < nb; b++) { var lo = 255, hi = 0; for(i = Math.max(0, b - 2); i <= Math.min(nb - 1, b + 2); i++) { lo = Math.min(lo, mn[i]); hi = Math.max(hi, mx[i]); } th.push(hi - lo < 26 ? lo - 1 : (lo + hi) / 2); }
+    var soglia = function(x){ var t = (x - B / 2) / B, k = Math.max(0, Math.min(nb - 1, Math.floor(t))), k2 = Math.min(nb - 1, k + 1), f = Math.max(0, Math.min(1, t - k)); return th[k] * (1 - f) + th[k2] * f; };
+    var e = [], d0 = g[0] - soglia(0), scuro = d0 < 0, primo = scuro;
+    for(i = 1; i < n; i++) { var d1 = g[i] - soglia(i); if((d1 < 0) !== scuro) { e.push(i - 1 + d0 / (d0 - d1)); scuro = d1 < 0; } d0 = d1; }
+    return { e: e, primo: primo, n: n }; // il tratto dopo e[0] è scuro se la riga cominciava chiara
+  }
+  function cifra(r, o, ok){ // quattro tratti → cifra più vicina
+    var s = r[o] + r[o + 1] + r[o + 2] + r[o + 3], best = null, b1 = 9, b2 = 9;
+    if(s < 5 || s > 9) return null;
+    ok.forEach(function(set){ var P = set === 'L' ? L : G; for(var d = 0; d < 10; d++) { var c = 0; for(var i = 0; i < 4; i++) c += Math.abs(r[o + i] * 7 / s - P[d][i]); if(c < b1) { b2 = b1; b1 = c; best = { d: d, s: set }; } else if(c < b2) b2 = c; } });
+    return b1 < 1.6 && b2 - b1 > 0.25 ? best : null;
+  }
+  function prova(e, n, j, otto){
+    var nr = otto ? 43 : 59, mod = otto ? 67 : 95; if(j + nr >= e.length) return '';
+    var m = (e[j + nr] - e[j]) / mod; if(m < 1.2) return '';
+    var q = otto ? 5 : 3.5, sx = j ? e[j] - e[j - 1] : e[j], dx = j + nr + 1 < e.length ? e[j + nr + 1] - e[j + nr] : n - e[j + nr];
+    if(sx < q * m || dx < q * m) return '';
+    var r = []; for(var i = 0; i < nr; i++) r.push((e[j + i + 1] - e[j + i]) / m);
+    var c = otto ? 19 : 27, gd = [0, 2, c + 1, c + 3, nr - 3, nr - 1], gc = [1, c, c + 2, c + 4, nr - 2];
+    var med = function(a){ return a.reduce(function(x, k){ return x + r[k]; }, 0) / a.length; };
+    var sp = (med(gd) - med(gc)) / 2; if(Math.abs(sp) > 0.6) return ''; // inchiostro allargato o immagine scura
+    for(i = 0; i < nr; i++) r[i] += i % 2 ? sp : -sp;
+    if(gd.concat(gc).some(function(k){ return r[k] < 0.4 || r[k] > 1.7; })) return '';
+    var out = '', par = '', x, k, half = otto ? 4 : 6;
+    for(k = 0; k < half; k++) { x = cifra(r, 3 + k * 4, otto ? ['L'] : ['L', 'G']); if(!x) return ''; out += x.d; par += x.s; }
+    for(k = 0; k < half; k++) { x = cifra(r, c + 5 + k * 4, ['L']); if(!x) return ''; out += x.d; }
+    if(!otto) { var f = PAR.indexOf(par); if(f < 0) return ''; out = f + out; }
+    return valido(out) ? out : '';
+  }
+  function riga(g){
+    var b = bordi(g), rov = { e: b.e.map(function(x){ return b.n - 1 - x; }).reverse(), n: b.n }, c = '';
+    var fineScura = b.primo ? b.e.length % 2 === 0 : b.e.length % 2 === 1;
+    [[b.e, b.primo ? 1 : 0], [rov.e, fineScura ? 1 : 0]].some(function(z){ for(var j = z[1]; j + 43 < z[0].length; j += 2) { c = prova(z[0], b.n, j, false) || prova(z[0], b.n, j, true); if(c) return true; } return false; });
+    return c;
+  }
+  // Immagine → { c: codice, v: quante righe sono d'accordo }
+  window.tkEan = function(px, w, h){
+    var voti = {}, best = null;
+    var lum = function(x, y){ var o = (y * w + x) * 4; return px[o] * 0.3 + px[o + 1] * 0.59 + px[o + 2] * 0.11; };
+    var vota = function(g){ var c = riga(g); if(!c) return; voti[c] = (voti[c] || 0) + 1; if(!best || voti[c] > voti[best]) best = c; };
+    var i, x, y, g;
+    for(i = 1; i < 20; i++) { y = Math.min(h - 2, Math.max(1, Math.round(h * i / 20))); g = new Float32Array(w); for(x = 0; x < w; x++) g[x] = (lum(x, y - 1) + lum(x, y) + lum(x, y + 1)) / 3; vota(g); }
+    if(!best) for(i = 1; i < 16; i++) { x = Math.min(w - 2, Math.max(1, Math.round(w * i / 16))); g = new Float32Array(h); for(y = 0; y < h; y++) g[y] = (lum(x - 1, y) + lum(x, y) + lum(x + 1, y)) / 3; vota(g); }
+    return best ? { c: best, v: voti[best] } : null;
+  };
+
+  // ───────── 2. Il prodotto ─────────
+  function miei(){ try { return JSON.parse(localStorage.getItem('tatanka_custom_foods') || '[]') || []; } catch(e) { return []; } }
+  window.tkScanSalva = function(f){ // un prodotto, una riga sola
+    var l = miei(), i = l.findIndex(function(x){ return x && x.ean === f.ean; }), c = Object.assign({}, f);
+    if(i >= 0) l[i] = Object.assign({}, l[i], c); else l.push(c);
+    try { localStorage.setItem('tatanka_custom_foods', JSON.stringify(l)); } catch(e) {}
+  };
+  function num(v){ if(v === null || v === undefined || v === '') return null; v = Number(v); return isFinite(v) && v >= 0 ? Math.round(v * 10) / 10 : null; }
+  function pulito(s, n){ return String(s || '').replace(/[<>"`\\&]/g, ' ').replace(/'/g, '’').replace(/\s+/g, ' ').trim().slice(0, n); }
+  var TAG = { 'en:gluten':['glutine'], 'en:milk':['latte','lattosio'], 'en:eggs':['uova'], 'en:fish':['pesce'], 'en:crustaceans':['pesce'], 'en:molluscs':['pesce'], 'en:nuts':['frutta_secca'], 'en:peanuts':['frutta_secca'], 'en:soybeans':['soia'] };
+  function allg(t){ var o = []; (Array.isArray(t) ? t : []).forEach(function(k){ (TAG[k] || []).forEach(function(a){ if(o.indexOf(a) < 0) o.push(a); }); }); return o; }
+  // Da Open Food Facts all'alimento dell'app. «manca» = valori assenti o che non tornano: li scrive la persona
+  window.tkScanFood = function(code, p){
+    var n = p.nutriments || {}, nome = pulito(p.product_name_it || p.product_name || '', 60), marca = pulito(String(p.brands || '').split(',')[0], 24);
+    if(marca && nome.toLowerCase().indexOf(marca.toLowerCase()) < 0) nome = nome ? nome + ' ' + marca : '';
+    var k = num(n['energy-kcal_100g']), kj = num(n['energy-kj_100g']);
+    if(k === null && kj !== null) k = Math.round(kj / 4.184);
+    var P = num(n.proteins_100g), C = num(n.carbohydrates_100g), F = num(n.fat_100g), fi = num(n.fiber_100g) || 0;
+    var q = String(p.quantity || ''), ml = /^(ml|cl|l)$/i.test(p.product_quantity_unit || '') || (!p.product_quantity_unit && /\d\s*(ml|cl|l|lt|litr\w*)\b/i.test(q));
+    var tutti = [k, P, C, F].every(function(v){ return v !== null; }), torna = true;
+    if(tutti) { var calc = 4 * P + 4 * C + 9 * F + 2 * fi; torna = k <= 930 && P + C + F <= 105 && !(k > calc * 1.3 + 40 && !/beer|wine|alcohol|spirit/.test((p.categories_tags || []).join())) && !(k < calc * 0.6 - 40); }
+    var at = p.ingredients_analysis_tags || [], has = function(t){ return at.indexOf(t) >= 0; };
+    return { food: { id: 'ean_' + code, ean: code, n: nome, kcal: k === null ? null : Math.round(k), pro: P, cho: C, fat: F, fiber: fi, unit: ml ? 'ml' : 'g', portion: 100, cat: 'I miei alimenti', _custom: true, _off: true,
+      _al: { c: allg(p.allergens_tags), t: allg(p.traces_tags), k: !!((p.allergens_tags || []).length || String(p.ingredients_text || p.ingredients_text_it || '').trim()) },
+      _di: { vegano: has('en:non-vegan') ? 2 : has('en:vegan') ? 0 : 1, vegetariano: has('en:non-vegetarian') ? 2 : has('en:vegetarian') ? 0 : 1 } },
+      manca: !tutti, torna: torna };
+  };
+  var CAMPI = 'code,product_name,product_name_it,brands,quantity,product_quantity_unit,nutriments,allergens_tags,traces_tags,ingredients_text,ingredients_text_it,ingredients_analysis_tags,categories_tags';
+  function chiedi(code){
+    var ac = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if(ac) ac.abort(); }, 12000);
+    return fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=' + CAMPI, { signal: ac ? ac.signal : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function(r){ if(r.status === 404) return { status: 0 }; if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(d){ clearTimeout(t); return d && d.status === 1 && d.product ? d.product : null; }, function(e){ clearTimeout(t); throw e; });
+  }
+
+  // ───────── 3. La finestra ─────────
+  var S = null; // { giro: n, stream, timer }
+  var giro = 0;
+  function el(id){ return document.getElementById(id); }
+  function spegni(){ if(!S) return; clearInterval(S.timer); clearTimeout(S.aiuto); if(S.stream) S.stream.getTracks().forEach(function(t){ t.stop(); }); S = null; }
+  window.tkScanClose = function(){ giro++; spegni(); var d = el('tk-scan'); if(!d) return false; d.remove(); return true; };
+  function finestra(html){ var d = el('tk-scan'); if(!d) { d = document.createElement('div'); d.id = 'tk-scan'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Scansione del codice a barre'); document.body.appendChild(d); } d.innerHTML = html; }
+  var FONDO = '<div class="row"><button onclick="tkScanNumeri()">Scrivi i numeri</button><button onclick="tkScanClose()">Chiudi</button></div>';
+  function messaggio(t, s, tasti){ spegni(); finestra('<div class="msg" role="alert"><h2>' + t + '</h2><p>' + s + '</p></div><div class="row">' + tasti + '</div>'); }
+
+  window.tkScan = function(){
+    spegni(); var io = ++giro, f = document.activeElement; if(f && f.blur) f.blur();
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { tkScanNumeri('Qui la fotocamera non si può usare.'); return; }
+    finestra('<h2>Inquadra il codice a barre</h2><p id="sc-t">Sono le righe nere sulla confezione.</p><div class="vis"><video id="sc-v" playsinline muted autoplay></video><div class="box" id="sc-b"><i></i></div></div><div class="row" id="sc-l" hidden style="margin-bottom:10px"><button id="sc-luce">Accendi la luce</button></div>' + FONDO);
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function(st){
+      if(io !== giro || !el('sc-v')) { st.getTracks().forEach(function(t){ t.stop(); }); return; }
+      S = { stream: st }; var v = el('sc-v'); v.srcObject = st; var pl = v.play(); if(pl && pl.catch) pl.catch(function(){});
+      var tr = st.getVideoTracks()[0], cap = {}; try { cap = tr.getCapabilities ? tr.getCapabilities() : {}; } catch(e) {}
+      try { if(cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function(){}); } catch(e) {}
+      if(cap.torch) { el('sc-l').hidden = false; var su = false; el('sc-luce').onclick = function(){ su = !su; tr.applyConstraints({ advanced: [{ torch: su }] }).catch(function(){}); this.textContent = su ? 'Spegni la luce' : 'Accendi la luce'; }; }
+      S.aiuto = setTimeout(function(){ var t = el('sc-t'); if(t) t.textContent = 'Non si legge? Allontana un po’ il telefono, oppure tocca Scrivi i numeri.'; }, 10000);
+      leggi(v, io);
+    }, function(e){
+      if(io !== giro) return;
+      var no = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      messaggio(no ? 'La fotocamera è bloccata' : 'La fotocamera non parte', no ? 'Quando il telefono chiede il permesso, tocca Consenti. Se non lo chiede più, puoi scrivere i numeri che vedi sotto le righe nere.' : 'Forse la sta usando un’altra app. Puoi scrivere i numeri che vedi sotto le righe nere.', '<button onclick="tkScan()">Riprova</button><button class="pri" onclick="tkScanNumeri()">Scrivi i numeri</button>');
+    });
+  };
+  function leggi(v, io){
+    var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), nat = null, occupato = false, ultimo = '', uguali = 0;
+    try { if(window.BarcodeDetector) BarcodeDetector.getSupportedFormats().then(function(f){ if(f.indexOf('ean_13') >= 0) nat = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'].filter(function(x){ return f.indexOf(x) >= 0; }) }); }).catch(function(){}); } catch(e) {}
+    function visto(c, forte){
+      if(io !== giro || !S) return;
+      if(c.length === 12) c = '0' + c; if(!valido(c)) return;
+      if(c === ultimo) uguali++; else { ultimo = c; uguali = 1; }
+      if(uguali < (c.length === 8 ? 3 : forte ? 1 : 2)) return;
+      var b = el('sc-b'); if(b) b.classList.add('ok');
+      clearInterval(S.timer); try { if(navigator.vibrate) navigator.vibrate(60); } catch(e) {}
+      setTimeout(function(){ if(io === giro) tkScanCodice(c); }, 250);
+    }
+    S.timer = setInterval(function(){
+      if(occupato || !v.videoWidth || document.hidden) return;
+      // solo la parte che la persona vede nel riquadro, con un po' di margine
+      var vw = v.videoWidth, vh = v.videoHeight, bw = v.clientWidth || 1, bh = v.clientHeight || 1, sc = Math.max(bw / vw, bh / vh), sw = Math.min(vw, bw / sc), sh = Math.min(vh, Math.min(bh, 230) / sc);
+      cv.width = Math.min(1280, Math.round(sw)); cv.height = Math.max(8, Math.round(sh * cv.width / sw));
+      cx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
+      var r = window.tkEan(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+      if(r) { visto(r.c, r.v >= 6); return; }
+      if(nat) { occupato = true; nat.detect(cv).then(function(l){ occupato = false; if(l && l[0]) visto(String(l[0].rawValue), true); }, function(){ occupato = false; nat = null; }); }
+    }, 130);
+  }
+
+  window.tkScanNumeri = function(perche){
+    giro++; spegni();
+    finestra('<div class="msg"><h2>Scrivi i numeri</h2><p>' + (typeof perche === 'string' ? perche + ' ' : '') + 'Li trovi sotto le righe nere. Di solito sono 13.</p><input id="sc-n" inputmode="numeric" autocomplete="off" maxlength="18" aria-label="Numeri del codice a barre"><p id="sc-e" role="alert" style="color:#ff9f8f;min-height:22px"></p></div><div class="row"><button onclick="tkScanClose()">Chiudi</button><button class="pri" onclick="tkScanCerca()">Cerca</button></div>');
+    var i = el('sc-n'); i.onkeydown = function(e){ if(e.key === 'Enter') tkScanCerca(); }; setTimeout(function(){ i.focus(); }, 60);
+  };
+  window.tkScanCerca = function(){
+    var c = (el('sc-n').value || '').replace(/\D/g, '');
+    if(!valido(c)) { el('sc-e').textContent = c.length === 8 || c.length === 12 || c.length === 13 ? 'Un numero non è giusto: ricontrolla.' : 'Scrivi tutti i numeri, anche quello piccolo all’inizio.'; return; }
+    tkScanCodice(c.length === 12 ? '0' + c : c);
+  };
+  window.tkScanCodice = function(code){
+    spegni(); var io = ++giro, mio = miei().find(function(x){ return x && x.ean === code; });
+    var usa = function(f){ tkScanClose(); window.tkAfUsa(Object.assign({}, f, { _custom: true })); };
+    if(/^(2\d{12}|02\d{11})$/.test(code) && !mio) { messaggio('Questo codice è del negozio', 'I prodotti pesati al banco non sono nell’archivio. Cerca il nome, per esempio pollo o mele.', '<button onclick="tkScanClose()">Cerca il nome</button><button class="pri" onclick="tkScan()">Altro prodotto</button>'); return; }
+    if(mio && !mio._off) { usa(mio); return; } // valori scritti tutti dalla persona
+    finestra('<div class="msg" role="status"><h2>Cerco il prodotto…</h2><p>Un momento.</p></div><div class="row"><button onclick="tkScanClose()">Annulla</button></div>');
+    chiedi(code).then(function(p){
+      if(io !== giro) return;
+      if(!p) { if(mio) { usa(mio); return; } window._scManca = { ean: code }; messaggio('Prodotto non trovato', 'Puoi copiare i valori dall’etichetta. L’app se li ricorda per la prossima volta.', '<button onclick="tkScan()">Altro prodotto</button><button class="pri" onclick="tkScanMano()">Copia i valori</button>'); return; }
+      var r = window.tkScanFood(code, p), f = r.food;
+      if(mio) { usa(Object.assign({}, f, { n: mio.n, kcal: mio.kcal, pro: mio.pro, cho: mio.cho, fat: mio.fat, fiber: mio.fiber, unit: mio.unit, _corr: mio._corr })); return; } // restano i valori già controllati, gli allergeni si aggiornano
+      if(r.manca || !r.torna || !f.n) { window._scManca = f; window.tkScanMano(r.manca || !f.n ? 'Nell’archivio mancano dei valori. Copiali dall’etichetta, quelli per 100 g.' : 'I valori dell’archivio non tornano. Confrontali con l’etichetta e correggi quelli sbagliati.'); return; }
+      usa(f);
+    }, function(){
+      if(io !== giro) return; if(mio) { usa(mio); return; }
+      window._scManca = { ean: code }; window._scCod = code;
+      messaggio(navigator.onLine === false ? 'Non c’è internet' : 'L’archivio non risponde', 'Riprova tra poco, oppure copia i valori dall’etichetta.', '<button onclick="tkScanCodice(window._scCod)">Riprova</button><button class="pri" onclick="tkScanMano()">Copia i valori</button>');
+    });
+  };
+  window.tkScanMano = function(nota){ var f = window._scManca || {}; window._scManca = null; tkScanClose(); window.tkAfMano(f, typeof nota === 'string' ? nota : ''); };
+
+  document.addEventListener('visibilitychange', function(){ if(document.hidden && S && S.stream) tkScanClose(); }); // la fotocamera non resta mai accesa di nascosto
+  window.addEventListener('pagehide', function(){ spegni(); });
+  window.addEventListener('keydown', function(e){ if(e.key === 'Escape' && el('tk-scan')) { e.stopImmediatePropagation(); tkScanClose(); } }, true);
+})();
+</script>
+
 </body>
 </html>
