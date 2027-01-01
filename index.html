@@ -23236,9 +23236,9 @@ function _mapdConfirm() {
        + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">' + ((p.obiettivo === 'dimagrimento' || p.obiettivo === 'peaking') && !(tPeso < p.peso - 0.2) ? (m.avvisoDeficit ? 'Con le calorie minime di sicurezza il piano mantiene il peso: per perdere grasso aiuta muoversi di più.' : 'Sei già vicino al tuo peso ideale: il piano punta a migliorare la forma senza farti scendere troppo.') : 'Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg' + (p._tappa ? ' · prima tappa' : '')) + '</div>' : '')
        + '<div class="ios-bar" style="margin-top:12px;"><i style="width:' + pct + '%;background:var(--ios-accent)"></i></div></div>';
 
-    // Il tuo allenamento: solo per chi ha collegato l'app Allenamento
-    if (window.tkAllena && tkAllena.dove()) h += '<div class="ios-sec">Il tuo allenamento</div><div class="ios-card ios-pad"><div style="font-size:17px;font-weight:600;">Collegata a TATANKA Allenamento</div>'
-       + '<div style="font-size:15px;color:var(--ios-label2);margin-top:4px;">Se cambi obiettivo, tocca qui: l’allenamento si adegua.</div>'
+    // Il tuo allenamento: per tutti, appena l'app Allenamento è online; prima solo a chi l'ha già collegata
+    if (window.tkAllena && (tkAllena.dove() || tkAllena.online)) h += '<div class="ios-sec">Il tuo allenamento</div><div class="ios-card ios-pad"><div style="font-size:17px;font-weight:600;">' + (tkAllena.dove() ? 'Collegata a TATANKA Allenamento' : 'TATANKA Allenamento') + '</div>'
+       + '<div style="font-size:15px;color:var(--ios-label2);margin-top:4px;">' + (tkAllena.dove() ? 'Se cambi obiettivo, tocca qui: l’allenamento si adegua.' : 'L’app per allenarti: sa già il tuo obiettivo e ti consiglia la scheda giusta. Si installa da qui.') + '</div>'
        + '<div class="ios-btns"><button class="ios-btn primary" type="button" onclick="tkAllena.vai()">Apri l’allenamento</button></div></div>';
 
     el.innerHTML = h;
@@ -30811,7 +30811,7 @@ window.tkAllena = (function(){
   function profilo(){ var p = null; try { p = (JSON.parse(localStorage.getItem('tatanka_state')) || {}).profile; } catch(e) {} return p && Object.prototype.hasOwnProperty.call(OB, p.obiettivo) ? p : null; }
   function link(){
     var p = profilo(), d = p ? btoa(unescape(encodeURIComponent(JSON.stringify({n: String(p.nome || '').slice(0, 40), s: p.sesso === 'F' ? 'F' : 'M', o: p.obiettivo})))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : 'niente', w = dove();
-    return APPA[w] ? 'intent://np/' + d + '#Intent;scheme=tatankaallena;package=' + APPA[w] + ';end' : 'https://tatankanutripro.github.io/tatanka-allenamento/' + (p ? '#np=' + d : '');
+    return APPA[w] ? 'intent://np/' + d + '#Intent;scheme=tatankaallena;package=' + APPA[w] + ';end' : location.origin + '/tatanka-allenamento/' + (p ? '#np=' + d : '');
   }
   function vai(){ location.href = link(); }
   function chiudi(){ var e = document.getElementById('tkAllenaBox'); if (e) e.remove(); }
@@ -30834,7 +30834,11 @@ window.tkAllena = (function(){
   }
   window.addEventListener('hashchange', arriva);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arriva); else arriva();
-  return {dove: dove, vai: vai, link: link};
+  var me = {dove: dove, vai: vai, link: link, online: false};
+  try { me.online = localStorage.getItem(K + '_online') === '1'; } catch(e) {}
+  /* il tasto compare a tutti solo quando l'app Allenamento è davvero online */
+  try { fetch('/tatanka-allenamento/pronta.txt', {cache: 'no-store'}).then(function(r){ var si = r.ok, prima = me.online; me.online = si; try { localStorage.setItem(K + '_online', si ? '1' : '0'); } catch(e) {} if (si !== prima) { var o = document.getElementById('dashboard-content'); try { if (o && o.offsetParent && !window.scrollY && !document.getElementById('tkAllenaBox')) window.renderDashboard(); } catch(e) {} } }).catch(function(){}); } catch(e) {}
+  return me;
 })();
 </script>
 </body>
