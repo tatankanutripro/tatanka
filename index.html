@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.9 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.10 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -30815,7 +30815,13 @@ window.tkAllena = (function(){
     var p = profilo(), d = p ? btoa(unescape(encodeURIComponent(JSON.stringify({n: String(p.nome || '').slice(0, 40), s: p.sesso === 'F' ? 'F' : 'M', o: p.obiettivo})))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : 'niente', w = dove();
     return APPA[w] ? 'intent://np/' + d + '#Intent;scheme=tatankaallena;package=' + APPA[w] + ';end' : location.origin + '/tatanka-allenamento/' + (p ? '#np=' + d : '');
   }
-  function vai(){ location.href = link(); }
+  /* da Nutrition Pro installata il link resterebbe nella nostra finestra, dove Android non fa installare: si passa a Chrome */
+  function vai(){
+    var l = link(), dentro = false; try { dentro = matchMedia('(display-mode: standalone)').matches; } catch(e) {}
+    if (dentro && /Android/i.test(navigator.userAgent) && l.indexOf('https://') === 0) { if (l.indexOf('#') < 0) l += '#installa';
+      l = 'intent://' + l.slice(8) + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(l) + ';end'; }
+    location.href = l;
+  }
   function chiudi(){ var e = document.getElementById('tkAllenaBox'); if (e) e.remove(); }
   function mostra(){
     chiudi(); var p = profilo(), e = document.createElement('div'); e.id = 'tkAllenaBox'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-labelledby', 'tkAllenaT');
