@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- ═══ PWA MANIFEST ═══ -->
-  <link rel="manifest" href="/tatanka/manifest.json">
+  <script>(function(){ var i = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); if(i) return; var l = document.createElement('link'); l.rel = 'manifest'; l.href = '/tatanka/manifest.json'; document.head.appendChild(l); })();</script>
 
   <!-- ═══ PWA META TAG ═══ -->
   <meta name="application-name" content="TATANKA Nutrition Pro">
@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.10 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.11 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -10373,7 +10373,7 @@ function applyHealthConditionRules(profile) {
 
 function resetApp() {
   if(!confirm('Vuoi cancellare tutti i tuoi dati e ricominciare da capo? Non si può annullare.')) return;
-  localStorage.clear();
+  localStorage.clear(); if(window.tkPonteChiuso) tkPonteChiuso();
   Object.assign(APP,{profile:null,dailyData:{},weekPlan:{},trainingDays:[false,false,false,false,false,true,false],history:[],controlloHistory:[],photos:[],currentWeekDay:0});
   location.reload();
 }
@@ -22707,7 +22707,7 @@ function ricettaRestart() {
 const LEGAL_CONTENT = {
   privacy: `
     <h2>🔒 Privacy Policy</h2>
-    <p><em>Ultimo aggiornamento: 31 dicembre 2026 · Versione 2.1</em></p>
+    <p><em>Ultimo aggiornamento: 1 gennaio 2027 · Versione 2.2</em></p>
     <h3>1. Titolare</h3>
     <p>Mario Verrusio — TATANKA Nutrition Pro<br>San Giovanni la Punta (CT), Italia<br>Email: <strong>tatankapt@gmail.com</strong></p>
     <h3>2. Quali dati e dove restano</h3>
@@ -22716,6 +22716,7 @@ const LEGAL_CONTENT = {
     <p>Peso e composizione corporea possono essere dati relativi alla salute (art. 9 GDPR). Restano sul tuo dispositivo e li usi tu, con il tuo consenso esplicito dato all'avvio dell'app. L'app non chiede e non tratta malattie, farmaci o esami clinici.</p>
     <h3>4. Servizi esterni</h3>
     <p>L'app è ospitata su <strong>GitHub Pages</strong> (GitHub Inc.), che per farla funzionare riceve dati tecnici come l'indirizzo IP, come ogni sito web. Se usi la ricerca online di prodotti confezionati, il <strong>solo testo cercato</strong> viene inviato a <strong>Open Food Facts</strong> (open data, Francia): nessun dato personale o di salute. Se scansioni un <strong>codice a barre</strong>, le immagini della fotocamera restano sul telefono e non vengono salvate: a Open Food Facts arriva il <strong>solo numero del codice</strong>, insieme ai dati tecnici di ogni collegamento, come l'indirizzo IP. I dati dei prodotti vengono da Open Food Facts, con licenza Open Database License (ODbL). Non usiamo strumenti di analisi, pubblicità, pixel o profilazione.</p>
+    <p>Su <strong>iPhone</strong>, quando metti l'icona sulla schermata Home, i tuoi dati passano da Safari all'icona dentro l'indirizzo, dopo il simbolo «#»: questa parte resta sul telefono e <strong>non viene inviata</strong> a nessun sito.</p>
     <h3>5. Conservazione e cancellazione</h3>
     <p>I dati restano sul dispositivo finché non li cancelli con "Elimina tutti i dati e ricomincia" nella pagina Io o cancellando i dati del sito dal browser. Se rifiuti il consenso iniziale, i dati vengono cancellati.</p>
     <h3>6. I tuoi diritti</h3>
@@ -22781,7 +22782,7 @@ function acceptGdpr() {
 function refuseGdpr() {
   var _has = false; try { _has = !!localStorage.getItem('tatanka_state'); } catch(e) {}
   if(_has && !confirm('Se rifiuti, TATANKA cancella dal telefono il tuo profilo e il tuo piano. Vuoi davvero cancellare tutto?')) return;
-  try { localStorage.clear(); } catch(e) {}
+  try { localStorage.clear(); } catch(e) {} if(window.tkPonteChiuso) tkPonteChiuso();
   const banner = document.getElementById('gdpr-banner');
   if(banner) banner.innerHTML =
     '<div style="color:rgba(255,255,255,0.6);font-size:14px;text-align:center;padding:40px;">' +
@@ -27034,7 +27035,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       if(DIETE.indexOf(p.dieta) < 0) p.dieta = 'onnivoro';
       p.allergie = tkAllgValue(p.allergie);
       if(!p.weekStart) p.weekStart = new Date().toISOString();
-      if(!confirm('Vuoi usare i dati di ' + p.nome + '? Quelli che hai ora su questo telefono verranno sostituiti.')) return;
+      if(!window._tkPonte && !confirm('Vuoi usare i dati di ' + p.nome + '? Quelli che hai ora su questo telefono verranno sostituiti.')) return;
       var obj = function(x){ return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
       var arr = function(x){ return Array.isArray(x) ? x : []; };
       APP.profile = p;
@@ -28512,6 +28513,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(document.getElementById('tk-cook') && window.tkCookClose) { tkCookClose(); return true; }
     if(document.getElementById('tk-print') && window.tkPrintClose) { tkPrintClose(); return true; }
     if(window.tkScanClose && tkScanClose()) return true;
+    if(window.tkCasaClose && tkCasaClose()) return true;
     if(window.tkFilmClose && tkFilmClose()) return true;
     var ids = ['tk-sheet', 'ricetta-overlay'];
     for(var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if(e) { e.remove(); return true; } }
@@ -30849,5 +30851,152 @@ window.tkAllena = (function(){
   return me;
 })();
 </script>
+<!-- ============================================================
+     IPHONE: L'ICONA SULLA HOME TIENE I DATI (v5.11)
+     Su iPhone Safari e l'icona hanno due memorie separate (scelta di Apple).
+     1. L'app chiede l'icona PRIMA delle domande.
+     2. Chi ha già risposto: mentre si crea l'icona, i dati stanno nell'indirizzo dopo «#» (non va mai in rete)
+        e l'icona li ritrova da sola la prima volta che si apre.
+     3. Riserva: «Copia i miei dati» in Safari, «Incolla» nell'icona.
+     ============================================================ -->
+<style>
+#tk-casa { position: fixed; inset: 0; z-index: 100150; overflow-y: auto; background: var(--ios-bg, #f2f2f7); color: var(--ios-label, #1c1c1e); font-family: var(--font-body); padding: max(22px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom)); }
+#tk-casa > div { max-width: 430px; margin: 0 auto; }
+#tk-casa img { width: 72px; height: 72px; border-radius: 17px; display: block; margin: 0 0 14px; }
+#tk-casa h2 { font-size: 27px; line-height: 1.2; letter-spacing: -.4px; margin: 0 0 8px; color: inherit; }
+#tk-casa p { font-size: 17px; line-height: 1.45; margin: 0 0 14px; color: var(--ios-label2, #6e6e73); }
+#tk-casa ol { list-style: none; counter-reset: p; margin: 0 0 16px; padding: 4px 16px; background: var(--ios-card, #fff); border-radius: 16px; }
+#tk-casa li { counter-increment: p; position: relative; padding: 13px 0 13px 42px; font-size: 18px; line-height: 1.4; }
+#tk-casa li + li { border-top: .5px solid var(--ios-sep, rgba(60,60,67,.18)); }
+#tk-casa li::before { content: counter(p); position: absolute; left: 0; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: #d32f2f; color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+#tk-casa li svg { vertical-align: -4px; }
+#tk-casa .nota { background: rgba(255,159,10,.16); border-radius: 14px; padding: 12px 14px; color: inherit; font-size: 16px; }
+#tk-casa button { display: block; width: 100%; min-height: 54px; border: none; border-radius: 14px; margin: 10px 0 0; padding: 12px; font-size: 18px; font-weight: 600; font-family: var(--font-body); cursor: pointer; background: rgba(118,118,128,.16); color: inherit; }
+#tk-casa button.pri { background: #d32f2f; color: #fff; }
+#tk-ho-dati { display: block; margin: 14px auto 0; background: none; border: none; min-height: 44px; padding: 8px 12px; color: #fff; font-size: 17px; font-weight: 600; text-decoration: underline; font-family: var(--font-body); cursor: pointer; }
+</style>
+<script>
+(function(){
+  'use strict';
+  var UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(!IOS) return;
+  var DENTRO = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var ALTRA = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|WhatsApp/i.test(UA); // pagina aperta dentro un'altra app: lì l'icona non si può creare
+  var USATO = 'tatanka_ponte', TAPPE = ['tatanka_gdpr_consent', 'tatanka_theme'], CLIP = 'TATANKA-DATI.';
+  function leggi(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function scrivi(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+  function haDati(){ return !!(typeof APP !== 'undefined' && APP.profile && APP.profile.macros); }
+  function togliHash(){ if(/^#dati=/.test(location.hash)) try { history.replaceState(history.state, '', location.pathname + location.search); } catch(e) {} }
+
+  // ───────── Impacchettare e riaprire ─────────
+  function b64(u){ var s = ''; for(var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function un64(t){ var s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function passa(u, flusso){ return new Response(new Blob([u]).stream().pipeThrough(flusso)).arrayBuffer().then(function(a){ return new Uint8Array(a); }); }
+  function chiudi(o){ var u = new TextEncoder().encode(JSON.stringify(o)), z = null; try { z = new CompressionStream('deflate-raw'); } catch(e) {} return z ? passa(u, z).then(function(x){ return 'z' + b64(x); }) : Promise.resolve('j' + b64(u)); }
+  function apri(t){
+    return Promise.resolve().then(function(){ var k = t.charAt(0), u = un64(t.slice(1)); if(k === 'j') return u; if(k !== 'z') throw Error('formato'); return passa(u, new DecompressionStream('deflate-raw')); })
+      .then(function(u){ if(u.length > 6e6) throw Error('troppo grande'); var o = JSON.parse(new TextDecoder().decode(u)); if(!o || o.v !== 1 || !o.b) throw Error('contenuto'); return o; });
+  }
+  function pacco(liv){ // 0 tutto · 1 solo gli ultimi giorni, senza diario · 2 anche senza menù (si rifà da solo)
+    var p = Object.assign({}, APP.profile); delete p.photo;
+    var dd = {}, gg = Object.keys(APP.dailyData || {}).sort().slice(liv ? -21 : -400); gg.forEach(function(g){ var d = Object.assign({}, APP.dailyData[g]); if(liv) delete d.mangiato; dd[g] = d; });
+    var miei = []; try { miei = JSON.parse(leggi('tatanka_custom_foods') || '[]'); } catch(e) {}
+    var b = { app: 'TATANKA', version: '2.0', profile: p, dailyData: dd, trainingDays: APP.trainingDays, history: (APP.history || []).slice(liv ? -10 : -200), controlloHistory: (APP.controlloHistory || []).slice(liv ? -4 : -60), photos: [], fasting: APP.fasting || null, customFoods: miei.slice(liv ? -25 : -400), menuLocked: !!APP.menuLocked };
+    if(liv < 2) b.weekPlan = APP.weekPlan; if(!liv) b.menuArchive = (APP.menuArchive || []).slice(0, 4);
+    var f = {}; TAPPE.forEach(function(k){ var x = leggi(k); if(x) f[k] = x; });
+    return { v: 1, t: Date.now(), b: b, f: f };
+  }
+  function corto(){ var prova = function(l){ return chiudi(pacco(l)).then(function(s){ return s.length <= 14000 || l === 2 ? s : prova(l + 1); }); }; return prova(0); }
+
+  function usa(o){ // passa dagli stessi controlli di «Importa backup»
+    TAPPE.forEach(function(k){ if(o.f && typeof o.f[k] === 'string' && o.f[k].length < 400) scrivi(k, o.f[k]); });
+    var g = document.getElementById('gdpr-banner'); if(g && /"accepted":true/.test(leggi('tatanka_gdpr_consent') || '')) g.style.display = 'none';
+    ['tatanka_tour_done', 'tatanka_film_visto'].forEach(function(k){ scrivi(k, '1'); });
+    scrivi(USATO, String(o.t || 1)); window._tkPonte = true;
+    window.importProfile({ files: [new File([JSON.stringify(o.b)], 'icona.json', { type: 'application/json' })], value: '' });
+    return new Promise(function(si, no){ var n = 0, t = setInterval(function(){ if(haDati() && document.querySelector('#page-dashboard.active')) { clearInterval(t); window._tkPonte = false; si(); } else if(++n > 60) { clearInterval(t); window._tkPonte = false; no(Error('non importato')); } }, 100); });
+  }
+
+  // ───────── La pagina con i passi ─────────
+  var CON = '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M6 11H5v10h14V11h-1"/></svg>';
+  var _t = null;
+  function via(){ clearTimeout(_t); togliHash(); var d = document.getElementById('tk-casa'); if(!d) return false; d.remove(); return true; }
+  window.tkCasaClose = via;
+  function pagina(h){ var d = document.getElementById('tk-casa'); if(!d) { d = document.createElement('div'); d.id = 'tk-casa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Metti l’app sulla Home'); document.body.appendChild(d); } d.innerHTML = '<div>' + h + '</div>'; d.scrollTop = 0; return d; }
+  function tasto(id, f){ var e = document.getElementById(id); if(e) e.onclick = f; }
+  function copia(testo, fatto){ var no = function(){ notify('Non riesco a copiare: tieni premuto l’indirizzo in alto e copialo'); }; try { navigator.clipboard.writeText(testo).then(fatto, no); } catch(e) { no(); } }
+
+  function mostra(dopo){ // dopo = cosa fare se la persona continua senza icona
+    var dati = haDati(), LOGO = '<img src="/tatanka/icon_192.png" alt="">';
+    if(ALTRA) {
+      pagina(LOGO + '<h2>Aprila con Safari</h2><p>Questa pagina è dentro un’altra app. Da qui l’iPhone non può metterla sulla Home, e quello che scrivi si perde.</p>'
+        + '<ol><li>Tocca i tre puntini, di solito in alto a destra.</li><li>Tocca <b>Apri in Safari</b>, oppure <b>Apri nel browser esterno</b>.</li></ol><p>Non trovi i puntini? Copia il link, apri Safari e incollalo in alto.</p>'
+        + '<button class="pri" id="tk-c-link">Copia il link</button><button id="tk-c-no">' + (dati ? 'Chiudi' : 'Continuo qui lo stesso') + '</button>');
+      tasto('tk-c-link', function(){ copia(location.origin + '/tatanka/', function(){ notify('Link copiato: ora apri Safari e incollalo'); }); });
+      tasto('tk-c-no', function(){ via(); if(dopo) dopo(); }); return;
+    }
+    var passi = '<ol><li>Tocca <b>Condividi</b> ' + CON + '. Se non lo vedi, tocca prima i tre puntini in basso.</li><li>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</li><li>Se c’è <b>Apri come app web</b>, lascialo acceso. Poi tocca <b>Aggiungi</b>.</li><li>Chiudi Safari e apri l’app <b>dalla nuova icona</b>.</li></ol>';
+    if(!dati) {
+      pagina(LOGO + '<h2>Prima mettila sulla Home</h2><p>Bastano 10 secondi. Poi rispondi alle domande dalla nuova icona.</p>' + passi
+        + '<p class="nota"><b>Fallo adesso.</b> Sull’iPhone quello che scrivi qui in Safari non si vede nell’icona.</p><button id="tk-c-no">Continuo senza icona</button>');
+      tasto('tk-c-no', function(){ via(); if(dopo) dopo(); }); return;
+    }
+    pagina('<h2>Preparo i tuoi dati…</h2>');
+    corto().then(function(s){
+      if(!document.getElementById('tk-casa')) return;
+      history.replaceState(history.state, '', location.pathname + '#dati=' + s); clearTimeout(_t); _t = setTimeout(togliHash, 15 * 60000);
+      var foto = (APP.photos || []).length || (APP.profile || {}).photo;
+      pagina(LOGO + '<h2>Mettila sulla Home</h2><p>I tuoi dati vanno insieme all’icona: non devi riscriverli.</p>' + passi
+        + '<p class="nota"><b>Hai già un’icona che ti chiede i dati?</b> Cancella quella e fanne una nuova da qui.</p>'
+        + '<p class="nota">Adesso non mandare questo link a nessuno: dentro ci sono i tuoi dati. Quando tocchi «Ho fatto» torna normale.' + (foto ? ' Le foto non passano: restano qui in Safari.' : '') + '</p>'
+        + '<button class="pri" id="tk-c-si">Ho fatto</button><button id="tk-c-copia">L’icona chiede ancora i dati?</button><button id="tk-c-no">Non adesso</button>');
+      tasto('tk-c-si', function(){ scrivi('tatanka_icona', String(Date.now())); scrivi('tatanka_install_no', 'done'); via(); try { renderDashboard(); } catch(e) {} notify('Da ora apri l’app solo dall’icona'); });
+      tasto('tk-c-no', via);
+      tasto('tk-c-copia', function(){ chiudi(pacco(0)).then(function(x){ copia(CLIP + x, function(){ pagina('<h2>Dati copiati</h2><p>Ora portali nell’icona:</p><ol><li>Apri l’app dall’icona.</li><li>Nella prima pagina tocca <b>Ho già i dati in Safari</b>.</li><li>Tocca <b>Incolla i miei dati</b>, e poi <b>Incolla</b> se l’iPhone lo chiede.</li></ol><button class="pri" id="tk-c-ok">Ho capito</button>'); tasto('tk-c-ok', via); }); }); });
+    }).catch(function(){ via(); notify('Non riesco a preparare i dati: usa Io, Esporta backup'); });
+  }
+
+  // ───────── Nell'icona: «Ho già i dati in Safari» ─────────
+  function incolla(){
+    pagina('<h2>Porta qui i tuoi dati</h2><p>In Safari tocca <b>Io</b>, <b>Installa l’app</b>, poi <b>L’icona chiede ancora i dati?</b>. Dopo torna qui.</p><button class="pri" id="tk-c-inc">Incolla i miei dati</button><button id="tk-c-no">Torna indietro</button>');
+    tasto('tk-c-no', via);
+    tasto('tk-c-inc', function(){
+      var no = function(){ notify('Non trovo i dati copiati. Rifai la copia in Safari, poi torna qui'); };
+      try { navigator.clipboard.readText().then(function(t){ t = String(t || '').trim(); if(t.indexOf(CLIP) !== 0) { no(); return; } return apri(t.slice(CLIP.length)).then(usa).then(function(){ via(); try { navigator.clipboard.writeText(''); } catch(e) {} }); }).catch(no); } catch(e) { no(); }
+    });
+  }
+
+  if(DENTRO) {
+    var m = /^#dati=([\w-]+)$/.exec(location.hash); togliHash();
+    var avvio = function(){
+      if(haDati()) return;
+      if(m && !leggi(USATO)) { var x = m[1]; m = null; apri(x).then(usa).then(function(){ notify('Ecco i tuoi dati, ' + APP.profile.nome + '. Da ora usa sempre questa icona'); }).catch(function(){ bottone(); }); return; }
+      bottone();
+    };
+    var bottone = function(){ var r = document.querySelector('#page-splash .btn-red'); if(!r || document.getElementById('tk-ho-dati')) return; r.insertAdjacentHTML('afterend', '<button type="button" id="tk-ho-dati">Ho già i dati in Safari</button>'); tasto('tk-ho-dati', incolla); };
+    // dopo «Elimina tutti i dati» l'icona non deve riportare quelli vecchi
+    window.tkPonteChiuso = function(){ scrivi(USATO, 'no'); };
+    if(document.readyState === 'complete') setTimeout(avvio, 300); else window.addEventListener('load', function(){ setTimeout(avvio, 300); });
+    return;
+  }
+  togliHash(); // un link con i dati aperto in Safari non si usa mai: vale solo per l'icona
+  window.tkInstall = function(){ mostra(null); };
+  var _go = window.goToOnboarding, saltato = false;
+  if(typeof _go === 'function') window.goToOnboarding = function(){
+    var io = this, a = arguments; if(haDati() || saltato) return _go.apply(io, a);
+    mostra(function(){ saltato = true; _go.apply(io, a); });
+  };
+  // Chi ha l'icona e riapre Safari: qui i dati non si aggiornano più
+  var _rd = window.renderDashboard;
+  if(typeof _rd === 'function') window.renderDashboard = function(){
+    var r = _rd.apply(this, arguments);
+    try { var h = document.querySelector('#dashboard-content .ios-hdr'); if(h && leggi('tatanka_icona') && !document.getElementById('tk-usa-icona')) h.insertAdjacentHTML('afterend', '<div class="tk-card-note" id="tk-usa-icona"><span class="tx"><b>Apri l’app dall’icona</b>Quello che scrivi qui in Safari non arriva nell’icona.</span><button class="go" onclick="tkInstall()">Rifai l’icona</button></div>'); } catch(e) {}
+    return r;
+  };
+  // Io: la riga «Installa l'app» c'è già (chiama tkInstall)
+  window.addEventListener('keydown', function(e){ if(e.key === 'Escape' && document.getElementById('tk-casa')) { e.stopImmediatePropagation(); via(); } }, true);
+})();
+</script>
+
 </body>
 </html>
