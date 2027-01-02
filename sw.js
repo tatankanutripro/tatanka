@@ -5,7 +5,7 @@
 //  Icone e manifest: prima la copia salvata.
 // ═══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'tatanka-v36';
+const CACHE_NAME = 'tatanka-v37';
 const STATIC_ASSETS = [
   '/tatanka/',
   '/tatanka/index.html',
