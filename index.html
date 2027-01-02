@@ -558,21 +558,20 @@ body {
      ========================================================= -->
 <div id="gdpr-banner">
   <div id="gdpr-inner">
-    <div style="font-size:32px;text-align:center;margin-bottom:10px;">🔒</div>
-    <div class="gdpr-title" style="text-align:center;">Privacy &amp; Consenso</div>
+        <div class="gdpr-title" style="text-align:center;">Prima di iniziare</div>
     <p class="gdpr-text">
       Benvenuto in <strong style="color:var(--tatanka-red-light,#ef9a9a);">TATANKA Nutrition Pro</strong>.<br><br>
       Tutti i tuoi dati (peso, altezza, obiettivi, alimenti) restano <strong style="color:#c9a227;">solo sul tuo dispositivo</strong>, non vengono mai inviati a server esterni.<br><br>
       La prima volta che apri l’app dalla sua icona parte solo un <strong>segnale anonimo</strong>, per contare quante persone la installano: niente nome e niente dati su di te.<br><br>
-      Utilizziamo <strong>localStorage</strong> del browser per salvare le tue preferenze. Nessun cookie di tracciamento, nessuna pubblicità, nessun account richiesto.<br><br>
-      Cliccando <em>Accetto e continuo</em> dichiari di avere <strong>almeno 18 anni</strong>, di aver letto Privacy Policy, Termini di Servizio e Disclaimer Medico, e acconsenti esplicitamente a salvare sul tuo dispositivo i dati sul tuo corpo (peso, misure), che possono essere dati relativi alla salute.
+      I dati si salvano nella memoria del telefono. Nessun cookie, nessuna pubblicità, nessun account.<br><br>
+      Toccando <em>Accetto e continuo</em> dichiari di avere <strong>almeno 18 anni</strong>, di aver letto Privacy, Termini di servizio e Avvertenze sulla salute, e acconsenti esplicitamente a salvare sul tuo dispositivo i dati sul tuo corpo (peso, misure, temperatura, allergie, ciclo), che possono essere dati relativi alla salute.
     </p>
     <div class="gdpr-links">
-      <button class="gdpr-link" onclick="openLegal('privacy')">📄 Privacy Policy</button>
-      <button class="gdpr-link" onclick="openLegal('terms')">📋 Termini di Servizio</button>
-      <button class="gdpr-link" onclick="openLegal('disclaimer')">⚕️ Disclaimer Medico</button>
+      <button class="gdpr-link" onclick="openLegal('privacy')">Privacy</button>
+      <button class="gdpr-link" onclick="openLegal('terms')">Termini di servizio</button>
+      <button class="gdpr-link" onclick="openLegal('disclaimer')">Avvertenze sulla salute</button>
     </div>
-    <button class="gdpr-accept" onclick="acceptGdpr()">✅ Accetto e continuo</button>
+    <button class="gdpr-accept" onclick="acceptGdpr()">Accetto e continuo</button>
     <button class="gdpr-refuse" onclick="refuseGdpr()">Rifiuta e chiudi l'app</button>
   </div>
 </div>
@@ -600,20 +599,20 @@ body {
     <div style="font-family:var(--font-display);color:#fff;font-size:36px;font-weight:700;letter-spacing:2px;line-height:1.1;margin-bottom:6px;">Nutrition<br><span style="color:var(--tatanka-red-light);">Pro</span></div>
     <div style="color:rgba(255,255,255,0.35);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:50px;">Il tuo allenatore</div>
     <button class="btn btn-red btn-full" style="border-radius:20px;padding:18px;font-size:15px;letter-spacing:1px;" onclick="goToOnboarding()">
-      🦬 BENVENUTO — TOCCA PER ENTRARE
+      TOCCA PER ENTRARE
     </button>
     <div class="medical-disclaimer">
-      ⚕️ <strong>Disclaimer Medico:</strong> Questa app ha finalità puramente informative e non sostituisce
+      <strong>Avvertenze sulla salute:</strong> Questa app ha finalità puramente informative e non sostituisce
       il parere di un medico, dietista o nutrizionista abilitato. Consulta sempre un professionista della salute
       prima di modificare la tua dieta.
     </div>
     <div class="legal-footer-links">
-      <button class="legal-footer-btn" onclick="openLegal('privacy')">Privacy Policy</button>
+      <button class="legal-footer-btn" onclick="openLegal('privacy')">Privacy</button>
       <button class="legal-footer-btn" onclick="openLegal('terms')">Termini di Servizio</button>
-      <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
+      <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Avvertenze sulla salute</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.17 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.18 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -743,13 +742,13 @@ body {
 <div class="modal-overlay" id="modal-dati-giornalieri">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-title">📊 Inserisci Dati di Oggi</div>
+    <div class="modal-title">Le misure di oggi</div>
     <div class="form-group">
       <label class="form-label">Peso (kg)</label>
       <input type="number" class="form-input" id="input-peso-oggi" placeholder="es. 78.5" step="0.1">
     </div>
     <div class="form-group">
-      <label class="form-label">Temperatura corporea (°C) · al mattino, appena sveglio</label>
+      <label class="form-label">Temperatura corporea (°C) · al mattino, appena svegli</label>
       <input type="number" class="form-input" id="input-temp-oggi" placeholder="es. 36.6" step="0.1">
     </div>
     <div class="form-group">
@@ -761,10 +760,10 @@ body {
       <input type="number" class="form-input" id="input-fianchi-oggi" placeholder="es. 100">
     </div>
     <div class="form-group">
-      <label class="form-label">Note / Sensazioni <span style="font-size:10px;color:var(--text-muted);font-weight:400;">(appaiono nella Timeline Grafici)</span></label>
+      <label class="form-label">Note / Sensazioni <span style="font-size:10px;color:var(--text-muted);font-weight:400;">(le ritrovi in Io, Cronologia)</span></label>
       <input type="text" class="form-input" id="input-note-oggi" placeholder="Es. stanco, stallo, mi sento bene, gonfiore...">
     </div>
-    <button class="btn btn-primary btn-full" onclick="saveDatiGiornalieri()" style="margin-top:8px;">💾 Salva Dati</button>
+    <button class="btn btn-primary btn-full" onclick="saveDatiGiornalieri()" style="margin-top:8px;">Salva</button>
     <button class="btn btn-outline btn-full" onclick="closeModal('modal-dati-giornalieri')" style="margin-top:8px;">Annulla</button>
   </div>
 </div>
@@ -831,10 +830,10 @@ body {
 <div class="modal-overlay" id="modal-foto">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-title">📸 Foto Progresso</div>
+    <div class="modal-title">Foto dei progressi</div>
     <div id="foto-grid-modal" class="foto-grid"></div>
     <input type="file" id="foto-input" accept="image/*" style="display:none;" onchange="addFoto(this)">
-    <button class="btn btn-outline btn-full" onclick="document.getElementById('foto-input').click()" style="margin-top:12px;">📷 Aggiungi Foto</button>
+    <button class="btn btn-outline btn-full" onclick="document.getElementById('foto-input').click()" style="margin-top:12px;">Aggiungi foto</button>
     <button class="btn btn-outline btn-full" onclick="closeModal('modal-foto')" style="margin-top:8px;">Chiudi</button>
   </div>
 </div>
@@ -1008,8 +1007,8 @@ function renderStep1() {
         <div class="form-group">
           <label class="form-label">Sesso</label>
           <select class="form-input form-select" id="f-sesso">
-            <option value="M" ${(p.sesso||'M')==='M'?'selected':''}>Maschile</option>
-            <option value="F" ${p.sesso==='F'?'selected':''}>Femminile</option>
+            <option value="M" ${(p.sesso||'M')==='M'?'selected':''}>Uomo</option>
+            <option value="F" ${p.sesso==='F'?'selected':''}>Donna</option>
           </select>
         </div>
       </div>
@@ -1387,12 +1386,12 @@ function renderStep3() {
       <div class="card-title">🎯 Cosa vuoi ottenere?</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;" id="obiettivo-grid">
         ${[
-          {v:'dimagrimento',  e:'🔥', l:'Perdere grasso',      d:'Deficit calorico guidato'},
-          {v:'massa',         e:'💪', l:'Aumentare la massa',  d:'Surplus controllato'},
-          {v:'recomposizione',e:'⚖️', l:'Ricomposizione',      d:'Grasso ↓ Muscolo ↑'},
+          {v:'dimagrimento',  e:'🔥', l:'Perdere grasso',      d:'Mangi un po’ meno di quanto consumi'},
+          {v:'massa',         e:'💪', l:'Aumentare la massa',  d:'Mangi un po’ più di quanto consumi'},
+          {v:'recomposizione',e:'⚖️', l:'Ricomposizione',      d:'Meno grasso e più muscolo, a peso quasi uguale'},
           {v:'mantenimento',  e:'✅', l:'Mantenermi',          d:'Peso stabile'},
-          {v:'reset',         e:'🔄', l:'Pausa dalla dieta',   d:'Calorie di mantenimento'},
-          {v:'peaking',       e:'🏆', l:'Definizione',         d:'Deficit più marcato'},
+          {v:'reset',         e:'🔄', l:'Pausa dalla dieta',   d:'Mangi quanto consumi, per riposare dalla dieta'},
+          {v:'peaking',       e:'🏆', l:'Definizione',         d:'Togli il grasso rimasto, con meno calorie'},
         ].map(o=>`
           <div onclick="selectObiettivo('${o.v}')" id="ob-${o.v}"
             style="border:2px solid ${(p.obiettivo||'')===o.v?'var(--tatanka-red)':'var(--border)'};
@@ -1483,7 +1482,7 @@ function collectStep3() {
   // SICUREZZA: niente perdita di peso se il peso è già sotto la norma (BMI < 18,5)
   const _bmi = (p.peso && p.altezza) ? p.peso / Math.pow(p.altezza/100, 2) : 22;
   if(_bmi < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(p.obiettivo) !== -1) {
-    notify('⚠️ Il tuo peso è già sotto la norma (BMI ' + _bmi.toFixed(1) + '). Scegli "Mantenermi" o "Aumentare la massa" e parlane con un medico.');
+    notify('⚠️ Il tuo peso è già sotto la norma (indice ' + _bmi.toFixed(1).replace('.', ',') + '). Scegli "Mantenermi" o "Aumentare la massa" e parlane con un medico.');
     return false;
   }
   // Set bf_obiettivo automatically based on current BF and goal
@@ -1509,9 +1508,9 @@ function renderStep4() {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
           ${[
             {v:'onnivoro',     e:'🍖', l:'Onnivoro',     d:'Mangio tutto'},
-            {v:'vegetariano',  e:'🥗', l:'Vegetariano',  d:'No carne/pesce'},
-            {v:'vegano',       e:'🌱', l:'Vegano',       d:'Solo vegetale'},
-            {v:'pescetariano', e:'🐟', l:'Pescetariano', d:'No carne, sì pesce'},
+            {v:'vegetariano',  e:'🥗', l:'Vegetariano',  d:'Niente carne né pesce'},
+            {v:'vegano',       e:'🌱', l:'Vegano',       d:'Solo cibi vegetali'},
+            {v:'pescetariano', e:'🐟', l:'Pescetariano', d:'Niente carne, pesce sì'},
           ].map(o=>`
             <div onclick="selectDieta('${o.v}')" id="di-${o.v}"
               style="border:2px solid ${(p.dieta||'')=== o.v?'var(--tatanka-red)':'var(--border)'};
@@ -1538,7 +1537,7 @@ function renderStep4() {
         <li>gravidanza o allattamento</li>
         <li>disturbi alimentari, oggi o in passato</li>
       </ul>
-      <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px;">Allergie, intolleranze e celiachia non contano qui: le indichi sopra.</p>
+      <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px;">Allergie, intolleranze e celiachia non contano qui: le hai già indicate nella domanda 6.</p>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div onclick="selectIdoneita(true)" id="id-ok"
           style="border:2px solid ${p.idoneo===true?'var(--tatanka-red)':'var(--border)'};background:${p.idoneo===true?'rgba(211,47,47,0.06)':'var(--bg-card2)'};border-radius:12px;padding:12px;cursor:pointer;font-size:13px;font-weight:700;">✅ Nessuno di questi casi mi riguarda</div>
@@ -1624,9 +1623,9 @@ function nextStep() {
       });
     }
     APP.history.push({date:new Date().toISOString(), type:'profilo',
-      text:'Profilo creato: '+APP.profile.nome+', '+APP.profile.somatotipo+', BF '+APP.profile.bf_attuale+'%, obiettivo '+APP.profile.obiettivo});
+      text:'Profilo creato: '+APP.profile.nome+', massa grassa '+String(APP.profile.bf_attuale).replace('.',',')+'%, obiettivo: '+(({dimagrimento:'perdere grasso',massa:'aumentare la massa',recomposizione:'ricomposizione',mantenimento:'mantenermi',reset:'pausa dalla dieta',peaking:'definizione'})[APP.profile.obiettivo]||'')});
     saveState();
-    notify('🦬 Piano creato con successo!');
+    notify('Il tuo piano è pronto');
     showMainDashboard();
   }
 }
@@ -2082,7 +2081,7 @@ const LOCAL_FOODS = [
   {id:1428,n:"Pane alle patate",cho:53.0,pro:8.0,fat:1.5,kcal:260,fiber:2.5,unit:"g",portion:100,cat:"Pane"},
   {id:1429,n:"Pane di Pasqua (al formaggio, senza grassi aggiunti)",cho:45.0,pro:13.0,fat:10.0,kcal:320,fiber:1.5,unit:"g",portion:100,cat:"Pane"},
   {id:1430,n:"Pane di semola di grano duro (filone siciliano)",cho:57.0,pro:9.5,fat:1.5,kcal:280,fiber:3.0,unit:"g",portion:100,cat:"Pane"},
-  {id:1431,n:"Pane di farina di ceci (panissa, ma come pane piatto)",cho:30.0,pro:12.0,fat:5.0,kcal:220,fiber:8.0,unit:"g",portion:100,cat:"Pane"},
+  {id:1431,n:"Pane di farina di ceci (basso)",cho:30.0,pro:12.0,fat:5.0,kcal:220,fiber:8.0,unit:"g",portion:100,cat:"Pane"},
   {id:1432,n:"Pane a lievitazione naturale (lievito madre, senza grassi)",cho:52.0,pro:9.0,fat:1.0,kcal:255,fiber:3.0,unit:"g",portion:100,cat:"Pane"},
   {id:1433,n:"Pane al farro monococco",cho:50.0,pro:11.0,fat:1.8,kcal:260,fiber:4.0,unit:"g",portion:100,cat:"Pane"},
   {id:1434,n:"Pane di avena integrale (100% avena)",cho:42.0,pro:11.0,fat:5.0,kcal:250,fiber:8.5,unit:"g",portion:100,cat:"Pane"},
@@ -9835,7 +9834,7 @@ document.addEventListener('click', e => { if(e.target.classList.contains('modal-
 function notify(msg) {
   const el=document.getElementById('notification');
   if(!el) return;
-  el.textContent=msg; el.classList.add('show');
+  el.textContent=String(msg).replace(/^(?:\p{Extended_Pictographic}|\u2695|\uFE0F|\u200D|\s)+/u, ''); el.classList.add('show');
   // I messaggi lunghi (es. avvisi di sicurezza) restano visibili più a lungo
   clearTimeout(notify._t);
   notify._t = setTimeout(()=>el.classList.remove('show'), Math.max(2000, Math.min(6000, String(msg).length * 50)));
@@ -10361,9 +10360,11 @@ function applyHealthConditionRules(profile) {
   profile._alimentiLimitatiDaAnalisi = [...existingL];
 }
 
+// si cancellano solo i dati di Nutrition: Allenamento e Agenda stanno sullo stesso sito e non vanno toccate
+function tkPulisci() { try { Object.keys(localStorage).forEach(function(k) { if(/^tatanka_/.test(k) && !/^tatanka_(contata|nuova)_/.test(k)) localStorage.removeItem(k); }); } catch(e) {} }
 function resetApp() {
   if(!confirm('Vuoi cancellare tutti i tuoi dati e ricominciare da capo? Non si può annullare.')) return;
-  localStorage.clear(); if(window.tkPonteChiuso) tkPonteChiuso();
+  tkPulisci(); if(window.tkPonteChiuso) tkPonteChiuso();
   Object.assign(APP,{profile:null,dailyData:{},weekPlan:{},trainingDays:[false,false,false,false,false,true,false],history:[],controlloHistory:[],photos:[],currentWeekDay:0});
   location.reload();
 }
@@ -10372,10 +10373,10 @@ function resetApp() {
 function getTodayKey() { return new Date().toISOString().split('T')[0]; }
 function getDayKey(idx) { return ['lun','mar','mer','gio','ven','sab','dom'][idx]||'lun'; }
 function getMealLabel(key) {
-  const base = {colazione:'☀️ Colazione',spuntino_mattina:'🍎 Spuntino mattina',pranzo:'🍽️ Pranzo',
-    spuntino_pomeriggio:'🥜 Spuntino pomeriggio',cena:'🌙 Cena',spuntino_sera:'🥛 Spuntino sera',
+  const base = {colazione:'☀️ Colazione',spuntino_mattina:'🍎 Spuntino a metà mattina',pranzo:'🍽️ Pranzo',
+    spuntino_pomeriggio:'🥜 Merenda',cena:'🌙 Cena',spuntino_sera:'🥛 Spuntino la sera',
     pre_workout:'⚡ Prima dell’allenamento',post_workout:'💪 Dopo l’allenamento',
-    omad_meal:'🍱 Il Tuo Unico Pasto · OMAD'}[key];
+    omad_meal:'🍱 Il tuo unico pasto'}[key];
   if(base) return base;
   if(key && key.startsWith('extra_after_')) {
     const afterKey = key.replace('extra_after_','');
@@ -10626,7 +10627,7 @@ function getStatusColors(kcalP) {
     sb:   ok ? 'rgba(46,125,50,0.08)' : over ? 'rgba(198,40,40,0.08)' : 'rgba(230,81,0,0.08)',
     bgPage: ok ? 'rgba(46,125,50,0.05)' : over ? 'rgba(198,40,40,0.06)' : 'rgba(230,81,0,0.05)',
     si: ok ? '✅' : over ? '🚨' : '⚠️',
-    sl: ok ? 'In linea ±5%' : over ? 'Sopra' : 'Sotto'};
+    sl: ok ? 'In linea' : over ? 'Sopra' : 'Sotto'};
 }
 
 // ---- FOOD GENERATION ----
@@ -10886,7 +10887,7 @@ function tkAllgPicker(id, val) {
   return '<div class="tk-allg" data-for="' + id + '"><input type="hidden" id="' + id + '" value="' + tkAllgValue(val) + '">'
     + '<button type="button" data-v="nessuna" class="' + (l.length ? '' : 'on') + '" onclick="tkAllgTap(this)">Nessuna</button>'
     + TK_ALLG.map(function(x){ return '<button type="button" data-v="' + x[0] + '" class="' + (l.indexOf(x[0]) >= 0 ? 'on' : '') + '" onclick="tkAllgTap(this)">' + x[1] + '</button>'; }).join('')
-    + '<div class="tk-allg-hint">Puoi sceglierne più di una. Se sei allergico al latte scegli «Latte»: anche i cibi senza lattosio contengono latte.<br>La tua allergia non è in elenco? L’app non può tenerne conto: controlla tu ogni alimento.</div></div>';
+    + '<div class="tk-allg-hint">Puoi sceglierne più di una. Se hai l’allergia al latte scegli «Latte (allergia)»: anche i cibi senza lattosio contengono latte.<br>La tua allergia non è in elenco? L’app non può tenerne conto: controlla tu ogni alimento.</div></div>';
 }
 function tkAllgTap(b) {
   var box = b.parentNode, v = b.getAttribute('data-v');
@@ -10956,7 +10957,7 @@ function pickMealRecipe(mk, targetKcal, dieta, allergie, seed, tgt) {
   // Porzioni realistiche: tra mezza porzione e due porzioni.
   // Escluse le ricette con valori riferiti all'intera preparazione (oltre 850 kcal)
   eligible = eligible.filter(function(r) {
-    if(r.kcal > 850) return false;
+    if(r.kcal > 850 || r.porz) return false;
     var sc = targetKcal > 0 ? targetKcal / r.kcal : 1;
     return sc >= 0.5 && sc <= 2;
   });
@@ -12049,8 +12050,8 @@ function renderSettimana() {
   const p=APP.profile; if(!p?.macros){document.getElementById('settimana-content').innerHTML='<div class="card">Nessun profilo.</div>';return;}
   const dayNames=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
   let html='<div style="display:flex;gap:8px;padding:16px 20px 0;flex-wrap:wrap;">'
-    +'<button class="btn btn-primary btn-sm" style="flex:1;" onclick="generateCurrentDay()">🍽️ Crea Menù</button>'
-    +'<button class="btn btn-outline btn-sm" style="flex:1;" onclick="openModal(\'modal-pdf\');preparePDF()">🖨️ Stampa PDF</button></div>'
+    +'<button class="btn btn-primary btn-sm" style="flex:1;" onclick="generateCurrentDay()">Crea un menù nuovo</button>'
+    +'<button class="btn btn-outline btn-sm" style="flex:1;" onclick="openModal(\'modal-pdf\');preparePDF()">Stampa la settimana</button></div>'
     +'<div style="padding:12px 8px 0;"><div class="week-strip" id="week-strip">'
     +dayNames.map((d,i)=>{
       const is52=is52RestrictedDay(i);
@@ -12064,8 +12065,8 @@ function renderSettimana() {
     +'<div style="padding:12px 16px 0;" id="week-macro-banner">'+renderWeekMacroBanner(APP.currentWeekDay)+'</div>'
     +'<div style="padding:8px 20px 0;"><div class="card" style="padding:12px 16px;">'
     +'<div class="toggle-row" style="padding:0;">'
-    +'<div><div class="toggle-label">'+dayNames[APP.currentWeekDay]+' · '+(APP.trainingDays[APP.currentWeekDay]?'Allenamento 🔥':'Riposo 😴')+'</div>'
-    +'<div style="font-size:11px;color:var(--text-muted);">Attiva per aggiornare i macro</div></div>'
+    +'<div><div class="toggle-label">'+dayNames[APP.currentWeekDay]+' · '+(APP.trainingDays[APP.currentWeekDay]?'Allenamento':'Riposo')+'</div>'
+    +'<div style="font-size:11px;color:var(--text-muted);">Accendilo se ti alleni: il menù si adatta</div></div>'
     +'<label class="toggle"><input type="checkbox" '+(APP.trainingDays[APP.currentWeekDay]?'checked':'')+' onchange="toggleTrainingDay('+APP.currentWeekDay+',this.checked)"><span class="toggle-slider"></span></label>'
     +'</div></div></div>'
     +'<div style="padding:12px 20px;" id="week-day-content">'
@@ -12091,17 +12092,17 @@ function render52DayBanner(dayIdx) {
       + '<div style="display:flex;align-items:flex-start;gap:10px;">'
       + '<span style="font-size:22px;flex-shrink:0;">🍱</span>'
       + '<div style="flex:1;">'
-      + '<div style="font-size:13px;font-weight:800;color:#512da8;margin-bottom:4px;">Modalità OMAD — Un Solo Pasto</div>'
+      + '<div style="font-size:13px;font-weight:800;color:#512da8;margin-bottom:4px;">Un pasto al giorno</div>'
       + '<div style="font-size:11px;color:var(--text-secondary);line-height:1.6;">'
       + '🥩 Proteine: <strong>' + omadM.pro + 'g</strong> · '
       + '🍚 Carboidrati: <strong>' + omadM.cho + 'g</strong> · '
       + '🥑 Grassi: <strong>' + omadM.fat + 'g</strong> · '
       + '🔥 <strong>' + omadM.kcal + ' kcal</strong></div>'
-      + '<div style="font-size:9px;color:#7e57c2;margin-top:3px;">Proteine 1.6-2.0g/kg · Grassi 30% kcal · CHO il rimanente</div>'
+      + '<div style="font-size:9px;color:#7e57c2;margin-top:3px;">Tutto il cibo del giorno in un pasto solo</div>'
       + '<button onclick="generateDayPlan(' + dayIdx + ')" '
       + 'style="margin-top:8px;background:#512da8;border:none;border-radius:10px;padding:7px 14px;'
       + 'color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font-body);">'
-      + '🔄 Rigenera menu OMAD</button>'
+      + 'Crea un menù nuovo per questo giorno</button>'
       + '</div></div></div>';
   }
   // Banner 5:2 nella pagina Settimana
@@ -12113,15 +12114,15 @@ function render52DayBanner(dayIdx) {
     + 'padding:12px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;">'
     + '<span style="font-size:22px;flex-shrink:0;">📅</span>'
     + '<div style="flex:1;">'
-    + '<div style="font-size:13px;font-weight:800;color:#2e7d32;margin-bottom:2px;">Giorno di Restrizione 5:2</div>'
+    + '<div style="font-size:13px;font-weight:800;color:#2e7d32;margin-bottom:2px;">Giorno leggero</div>'
     + '<div style="font-size:11px;color:var(--text-secondary);line-height:1.5;">'
-    + 'Obiettivo ridotto a <strong style="color:#2e7d32;">' + kcalRestrict + ' kcal</strong>'
-    + ' (invece di ' + kcalFull + ' kcal normali). '
-    + 'I macro del menu sono stati calcolati in proporzione.</div>'
+    + 'In questo giorno mangi <strong style="color:#2e7d32;">' + kcalRestrict + ' kcal</strong>'
+    + ' invece di ' + kcalFull + '. '
+    + 'Il menù è già adattato.</div>'
     + '<button onclick="generateDayPlan(' + dayIdx + ')" '
     + 'style="margin-top:8px;background:#2e7d32;border:none;border-radius:10px;padding:7px 14px;'
     + 'color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font-body);">'
-    + '🔄 Rigenera menu con restrizione 5:2</button>'
+    + 'Crea un menù nuovo per questo giorno</button>'
     + '</div></div>';
 }
 
@@ -13937,7 +13938,7 @@ function openEditCustomFood(customIdx) {
   html += '<button onclick="renderDatabaseArea(\'MIEI\')" '
     + 'style="background:none;border:1.5px solid var(--border);border-radius:10px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:16px;">← I miei alimenti</button>';
 
-  html += '<div style="font-size:18px;font-weight:800;margin-bottom:16px;">✏️ Modifica alimento</div>';
+  html += '<div style="font-size:18px;font-weight:800;margin-bottom:16px;">Modifica alimento</div>';
 
   html += '<div style="background:#fff;border-radius:14px;padding:16px;border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;">';
 
@@ -13949,10 +13950,10 @@ function openEditCustomFood(customIdx) {
   // Grid macro
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">';
   [
-    {id:'edit-cf-cho', label:'Carboidrati (g/100g)', val: food.cho||0, color:'#e67e22'},
-    {id:'edit-cf-pro', label:'Proteine (g/100g)',    val: food.pro||0, color:'#2980b9'},
-    {id:'edit-cf-fat', label:'Grassi (g/100g)',      val: food.fat||0, color:'#8e44ad'},
-    {id:'edit-cf-kcal',label:'Kcal (per 100g)',      val: food.kcal||0,color:'#c62828'},
+    {id:'edit-cf-cho', label:'Carboidrati (g)', val: food.cho||0, color:'#e67e22'},
+    {id:'edit-cf-pro', label:'Proteine (g)',    val: food.pro||0, color:'#2980b9'},
+    {id:'edit-cf-fat', label:'Grassi (g)',      val: food.fat||0, color:'#8e44ad'},
+    {id:'edit-cf-kcal',label:'Calorie (kcal)',      val: food.kcal||0,color:'#c62828'},
   ].forEach(function(f) {
     html += '<div>'
       + '<div style="font-size:11px;font-weight:700;color:' + f.color + ';text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">' + f.label + '</div>'
@@ -14006,7 +14007,7 @@ function saveEditCustomFood(customIdx) {
 
   customs[customIdx] = updated;
   localStorage.setItem('tatanka_custom_foods', JSON.stringify(customs));
-  notify('✅ "' + nome + '" aggiornato!');
+  notify('Alimento aggiornato: ' + nome);
   renderDatabaseArea('MIEI');
 }
 
@@ -17181,8 +17182,12 @@ function _buildDatabaseSnapshot() {
     snapshot.push(f);
   });
 
-  // ── PIZZA: già in LOCAL_FOODS con cat:"Pizze" ──
-  // ── DB_BASES rimosso: i dati reali sono in LOCAL_FOODS da MACRO_1.txt ──
+  DB_BASES.forEach(b => {
+    if(b[6] !== 'Frutta') return;
+    if(!catMap['Frutta']) catMap['Frutta'] = [];
+    catMap['Frutta'].push(snapshot.length);
+    snapshot.push({ n: b[0], cho: b[1], pro: b[2], fat: b[3], kcal: b[4], fiber: b[5], cat: 'Frutta', unit: 'g', portion: 100 });
+  });
 
   const sortedCats = Object.keys(catMap).sort((a,b) => {
     if(a === 'I miei alimenti') return -1;
@@ -18589,7 +18594,7 @@ function renderMiniChart(values,color,dates) {
 }
 function renderTempChart() {
   const temps=Object.entries(APP.dailyData).map(([d,v])=>({d,v:v.temp})).filter(x=>x.v).sort((a,b)=>a.d.localeCompare(b.d));
-  if(temps.length<2) return '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">Inserisci temperatura giornaliera.</div>';
+  if(temps.length<2) return '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">Scrivi la temperatura per almeno due giorni per vedere il grafico.</div>';
   const vals=temps.slice(-14).map(x=>x.v);
   const max=Math.max(...vals), min=Math.min(...vals), range=max-min||0.5;
   const bars=vals.map(v=>{
@@ -19315,25 +19320,25 @@ function renderSummaryStep() {
   if(!APP.profile) APP.profile={};
   const m=calcMacros(p);
   document.getElementById('profilo-content').innerHTML=
-    '<div class="card"><div class="card-title">📊 Il Tuo Piano Nutrizionale</div>'
+    '<div class="card"><div class="card-title">Il tuo piano</div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">'
     +'<div class="stat-box"><div class="stat-value">'+m.rmr+'</div><div class="stat-label">Calorie a riposo</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+m.tdee+'</div><div class="stat-label">Consumo della giornata</div></div>'
     +'<div class="stat-box" style="background:rgba(192,57,43,0.06);"><div class="stat-value" style="color:var(--tatanka-red)">'+(m.kcalActual||m.kcalTarget)+'</div><div class="stat-label">Calorie del piano</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+String(m.water).replace('.',',')+' L</div><div class="stat-label">Acqua/giorno</div></div></div>'
-    +'<div class="section-label">Macronutrienti giornalieri</div>'
+    +'<div class="section-label">Cosa mangi ogni giorno</div>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">'
     +'<div class="stat-box" style="background:rgba(230,126,34,0.08);"><div class="stat-value" style="color:#e67e22">'+m.cho+'g</div><div class="stat-label">Carboidrati</div><div class="stat-unit">'+m.cho*4+' kcal</div></div>'
     +'<div class="stat-box" style="background:rgba(41,128,185,0.08);"><div class="stat-value" style="color:#2980b9">'+m.pro+'g</div><div class="stat-label">Proteine</div><div class="stat-unit">'+m.pro*4+' kcal</div></div>'
     +'<div class="stat-box" style="background:rgba(142,68,173,0.08);"><div class="stat-value" style="color:#8e44ad">'+m.fat+'g</div><div class="stat-label">Grassi</div><div class="stat-unit">'+m.fat*9+' kcal</div></div>'
     +'</div>'
     +'<div class="alert-box alert-info"><span class="alert-icon">💡</span><p>Nei giorni di allenamento: 30 g di carboidrati in più, '+m.choPlusTraining+' g in tutto ('+m.kcalTraining+' kcal)</p></div></div>'
-    +'<div class="card"><div class="card-title">📅 Pianificazione Obiettivi</div>'
+    +'<div class="card"><div class="card-title">Il tuo obiettivo</div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'
     +'<div class="stat-box"><div class="stat-value">'+m.weeksToGoal+'</div><div class="stat-label">Settimane previste</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+m.checkInterval+'</div><div class="stat-label">Controllo ogni (settimane)</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+m.checkInterval+'</div><div class="stat-label">Settimane tra un controllo automatico e l’altro</div></div>'
     +'<div class="stat-box"><div class="stat-value">'+String(m.tbw).replace('.',',')+' kg</div><div class="stat-label">Massa magra</div></div>'
-    +'<div class="stat-box"><div class="stat-value">'+(p.bf_obiettivo||15)+'%</div><div class="stat-label">Massa grassa obiettivo</div></div>'
+    +'<div class="stat-box"><div class="stat-value">'+String(p.bf_obiettivo||15).replace('.',',')+'%</div><div class="stat-label">Massa grassa obiettivo</div></div>'
     +'</div></div>';
 }
 function renderStep5Summary() { renderSummaryStep(); }
@@ -20165,29 +20170,28 @@ function openCambioObiettivo() {
   const p = APP.profile;
   if(!p) return;
   const obiettivi = [
-    {id:'dimagrimento',    label:'Perdere grasso',     icon:'📉', desc:'Deficit calorico controllato per ridurre il grasso corporeo'},
-    {id:'massa',           label:'Aumentare la massa',  icon:'💪', desc:'Surplus calorico per aumentare la massa muscolare'},
-    {id:'recomposizione',  label:'Ricomposizione',      icon:'⚖️', desc:'Perdita di grasso e aumento muscolare simultanei'},
-    {id:'mantenimento',    label:'Mantenermi',          icon:'🎯', desc:'Mantenere peso e composizione attuali'},
-    {id:'reset',           label:'Pausa dalla dieta',   icon:'🔄', desc:'Calorie di mantenimento per riposare dalla dieta'},
-    {id:'peaking',         label:'Definizione',icon:'🏆', desc:'Deficit più marcato per una definizione muscolare'},
+    {id:'dimagrimento',    label:'Perdere grasso',     icon:'📉', desc:'Mangi un po’ meno di quanto consumi'},
+    {id:'massa',           label:'Aumentare la massa',  icon:'💪', desc:'Mangi un po’ più di quanto consumi'},
+    {id:'recomposizione',  label:'Ricomposizione',      icon:'⚖️', desc:'Meno grasso e più muscolo, a peso quasi uguale'},
+    {id:'mantenimento',    label:'Mantenermi',          icon:'🎯', desc:'Il peso resta com’è'},
+    {id:'reset',           label:'Pausa dalla dieta',   icon:'🔄', desc:'Mangi quanto consumi, per riposare dalla dieta'},
+    {id:'peaking',         label:'Definizione',icon:'🏆', desc:'Togli il grasso rimasto, con meno calorie'},
   ];
   const ov = document.createElement('div');
   ov.id = 'modal-obiettivo';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9000;display:flex;align-items:flex-end;justify-content:center;';
   let html = '<div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:20px;max-height:80vh;overflow-y:auto;">'
     + '<div style="width:40px;height:4px;background:#e0e0e0;border-radius:99px;margin:0 auto 16px;"></div>'
-    + '<div style="font-size:18px;font-weight:800;color:#1c1c1e;margin-bottom:4px;">Cambia Obiettivo</div>'
-    + '<div style="font-size:12px;color:#8e8e93;margin-bottom:16px;">Il piano alimentare verrà ricalcolato automaticamente.</div>';
+    + '<div style="font-size:18px;font-weight:800;color:#1c1c1e;margin-bottom:4px;">Cambia obiettivo</div>'
+    + '<div style="font-size:14px;color:#6e6e73;margin-bottom:16px;">Il menù si adatta da solo.</div>';
 
   obiettivi.forEach(o => {
     const active = p.obiettivo === o.id;
     html += '<div onclick="selectNewObiettivo(\''+o.id+'\')" style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;margin-bottom:8px;cursor:pointer;'
       + (active ? 'background:#1c1c1e;' : 'background:#f2f2f7;border:1.5px solid transparent;') + '">'
-      + '<div style="font-size:28px;flex-shrink:0;">' + o.icon + '</div>'
       + '<div style="flex:1;">'
-      + '<div style="font-size:14px;font-weight:700;color:' + (active?'#fff':'#1c1c1e') + ';">' + o.label + (active?' ✓':'') + '</div>'
-      + '<div style="font-size:11px;color:' + (active?'rgba(255,255,255,0.6)':'#8e8e93') + ';margin-top:2px;">' + o.desc + '</div>'
+      + '<div style="font-size:17px;font-weight:700;color:' + (active?'#fff':'#1c1c1e') + ';">' + o.label + (active?' ✓':'') + '</div>'
+      + '<div style="font-size:14px;line-height:1.35;color:' + (active?'rgba(255,255,255,0.85)':'#6e6e73') + ';margin-top:2px;">' + o.desc + '</div>'
       + '</div></div>';
   });
 
@@ -20207,7 +20211,7 @@ function selectNewObiettivo(obj) {
   // SICUREZZA: niente perdita di peso se il peso è già sotto la norma (BMI < 18,5)
   const _bmi = (p.peso && p.altezza) ? p.peso / Math.pow(p.altezza/100, 2) : 22;
   if(_bmi < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(obj) !== -1) {
-    notify('⚠️ Il tuo peso è già sotto la norma (BMI ' + _bmi.toFixed(1) + '): questo obiettivo non è disponibile. Parlane con un medico.');
+    notify('⚠️ Il tuo peso è già sotto la norma (indice di massa corporea ' + _bmi.toFixed(1).replace('.', ',') + '): questo obiettivo non è disponibile. Parlane con un medico.');
     return;
   }
   p.obiettivo = obj;
@@ -20217,11 +20221,11 @@ function selectNewObiettivo(obj) {
     APP.weekPlan[dk] = generateMealPlanPrecise(p, p.macros, i, APP.trainingDays[i], Math.floor(Math.random()*999983)+i*7);
   });
   APP.weekPlan._version = _PLAN_VERSION;
-  APP.history.push({date:new Date().toISOString(), type:'Cambio Obiettivo',
-    text:'Obiettivo cambiato da "'+old+'" a "'+obj+'". Piano alimentare ricalcolato.'});
+  APP.history.push({date:new Date().toISOString(), type:'obiettivo',
+    text:'Nuovo obiettivo: '+(({dimagrimento:'perdere grasso',massa:'aumentare la massa',recomposizione:'ricomposizione',mantenimento:'mantenermi',reset:'pausa dalla dieta',peaking:'definizione'})[obj]||obj)+'. Piano ricalcolato.'});
   saveState();
   document.getElementById('modal-obiettivo')?.remove();
-  notify('✅ Obiettivo aggiornato: '+obj+'. Piano ricalcolato.');
+  notify('Obiettivo cambiato: il piano è aggiornato.');
   renderProfiloView();
 }
 
@@ -22687,28 +22691,28 @@ function ricettaRestart() {
 
 const LEGAL_CONTENT = {
   privacy: `
-    <h2>🔒 Privacy Policy</h2>
-    <p><em>Ultimo aggiornamento: 1 gennaio 2027 · Versione 2.2</em></p>
+    <h2>Privacy</h2>
+    <p><em>Ultimo aggiornamento: 2 gennaio 2027 · Versione 2.3</em></p>
     <h3>1. Titolare</h3>
     <p>Mario Verrusio — TATANKA Nutrition Pro<br>San Giovanni la Punta (CT), Italia<br>Email: <strong>tatankapt@gmail.com</strong></p>
     <h3>2. Quali dati e dove restano</h3>
-    <p>I dati che inserisci (nome, età, sesso, altezza, peso, misure, foto, obiettivi, alimenti, digiuno) sono salvati <strong>solo sul tuo dispositivo</strong>, nella memoria del browser (localStorage). Il titolare <strong>non riceve, non vede e non conserva</strong> questi dati: non esistono server, account o copie online.</p>
+    <p>I dati che inserisci (nome, età, sesso, altezza, peso, misure, temperatura, ciclo mestruale, foto, obiettivi, alimenti, allergie, digiuno) sono salvati <strong>solo sul tuo dispositivo</strong>, nella memoria del browser (localStorage). Il titolare <strong>non riceve, non vede e non conserva</strong> questi dati: non li mandiamo a nessun server e non ne facciamo copie online. Non serve un account.</p>
     <h3>3. Dati relativi alla salute</h3>
-    <p>Peso e composizione corporea possono essere dati relativi alla salute (art. 9 GDPR). Restano sul tuo dispositivo e li usi tu, con il tuo consenso esplicito dato all'avvio dell'app. L'app non chiede e non tratta malattie, farmaci o esami clinici.</p>
+    <p>Peso, misure, temperatura, allergie e ciclo mestruale possono essere dati relativi alla salute (art. 9 GDPR). Restano sul tuo dispositivo e li usi tu, con il tuo consenso esplicito dato all'avvio dell'app. L'app chiede solo se hai una condizione per cui serve un medico (sì o no). Non chiede quale malattia hai, quali farmaci prendi o i tuoi esami.</p>
     <h3>4. Servizi esterni</h3>
-    <p>L'app è ospitata su <strong>GitHub Pages</strong> (GitHub Inc.), che per farla funzionare riceve dati tecnici come l'indirizzo IP, come ogni sito web. Se usi la ricerca online di prodotti confezionati, il <strong>solo testo cercato</strong> viene inviato a <strong>Open Food Facts</strong> (open data, Francia): nessun dato personale o di salute. Se scansioni un <strong>codice a barre</strong>, le immagini della fotocamera restano sul telefono e non vengono salvate: a Open Food Facts arriva il <strong>solo numero del codice</strong>, insieme ai dati tecnici di ogni collegamento, come l'indirizzo IP. I dati dei prodotti vengono da Open Food Facts, con licenza Open Database License (ODbL). Non usiamo strumenti di analisi, pubblicità, pixel o profilazione.</p>
+    <p>L'app è ospitata su <strong>GitHub Pages</strong> (GitHub Inc.), che per farla funzionare riceve dati tecnici come l'indirizzo IP, come ogni sito web. Se scansioni un <strong>codice a barre</strong>, le immagini della fotocamera restano sul telefono e non vengono salvate: a <strong>Open Food Facts</strong> (archivio pubblico, Francia) arriva il <strong>solo numero del codice</strong>, insieme ai dati tecnici di ogni collegamento, come l'indirizzo IP. I dati dei prodotti vengono da Open Food Facts, con licenza Open Database License (ODbL). Per contare quante persone installano l'app, la prima volta che la apri dalla sua icona parte <strong>un solo segnale anonimo</strong>: dice quale app è, l'ora e se la usavi già. Non contiene il tuo nome né i tuoi dati. Passa da alcuni server esterni, che come ogni sito vedono l'indirizzo IP. Non usiamo pubblicità, pixel o profilazione.</p><p>Se tocchi il tasto dell’app Allenamento, le passiamo il tuo nome, il sesso e l’obiettivo dentro l’indirizzo, dopo il simbolo «#»: questa parte resta sul telefono. YouTube e WhatsApp si aprono solo se li tocchi tu e seguono le loro regole.</p>
     <p>Su <strong>iPhone</strong>, quando metti l'icona sulla schermata Home, i tuoi dati passano da Safari all'icona dentro l'indirizzo, dopo il simbolo «#»: questa parte resta sul telefono e <strong>non viene inviata</strong> a nessun sito.</p>
     <h3>5. Conservazione e cancellazione</h3>
     <p>I dati restano sul dispositivo finché non li cancelli con "Elimina tutti i dati e ricomincia" nella pagina Io o cancellando i dati del sito dal browser. Se rifiuti il consenso iniziale, i dati vengono cancellati.</p>
     <h3>6. I tuoi diritti</h3>
-    <p>Puoi esportare, correggere o cancellare i tuoi dati in qualsiasi momento dal Profilo. Puoi revocare il consenso cancellando i dati. Per domande scrivi a tatankapt@gmail.com. Hai diritto di reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
+    <p>Puoi esportare, correggere o cancellare i tuoi dati in qualsiasi momento dalla pagina Io. Puoi revocare il consenso cancellando i dati. Per domande scrivi a tatankapt@gmail.com. Hai diritto di reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
     <h3>7. Cookie e memoria del browser</h3>
     <p>L'app non usa cookie. Usa solo la memoria locale del browser per salvare i tuoi dati e le tue preferenze, ed è necessaria al funzionamento.</p>
     <h3>8. Età minima</h3>
     <p>L'app è riservata ai maggiorenni (18+).</p>
   `,
   terms: `
-    <h2>📋 Termini di Servizio</h2>
+    <h2>Termini di servizio</h2>
     <p><em>Ultimo aggiornamento: 2 dicembre 2026 · Versione 2.0</em></p>
     <h3>1. Accettazione</h3>
     <p>Utilizzando TATANKA Nutrition Pro accetti i presenti Termini. Se non li accetti, non utilizzare l'app.</p>
@@ -22732,12 +22736,12 @@ const LEGAL_CONTENT = {
     <p>Per qualsiasi domanda: <strong>tatankapt@gmail.com</strong></p>
   `,
   disclaimer: `
-    <h2>⚕️ Disclaimer Medico</h2>
+    <h2>Avvertenze sulla salute</h2>
     <p><strong>IMPORTANTE: Leggi attentamente prima di utilizzare l'app.</strong></p>
     <h3>Finalità Esclusivamente Informativa</h3>
     <p>TATANKA Nutrition Pro fornisce informazioni nutrizionali a scopo <strong>educativo e informativo</strong>. I contenuti NON costituiscono consulenza medica, nutrizionale o dietetica professionale.</p>
     <h3>Non Sostituisce il Professionista Sanitario</h3>
-    <p>I piani alimentari generati dall'app <strong>non sostituiscono</strong> il parere di un medico, dietista, biologo nutrizionista o nutrizionista abilitato. Prima di iniziare qualsiasi programma alimentare, consulta sempre un professionista della salute.</p>
+    <p>I piani alimentari generati dall'app <strong>non sostituiscono</strong> il parere di un medico, dietista o biologo nutrizionista. Prima di iniziare qualsiasi programma alimentare, consulta sempre un professionista della salute.</p>
     <h3>Professioni sanitarie</h3>
     <p>In Italia l'elaborazione di diete personalizzate è riservata a medici, dietisti e biologi nutrizionisti abilitati. TATANKA fornisce stime generali per adulti in salute e non sostituisce questi professionisti.</p>
     <h3>Non è un dispositivo medico</h3>
@@ -22763,11 +22767,11 @@ function acceptGdpr() {
 function refuseGdpr() {
   var _has = false; try { _has = !!localStorage.getItem('tatanka_state'); } catch(e) {}
   if(_has && !confirm('Se rifiuti, TATANKA cancella dal telefono il tuo profilo e il tuo piano. Vuoi davvero cancellare tutto?')) return;
-  try { localStorage.clear(); } catch(e) {} if(window.tkPonteChiuso) tkPonteChiuso();
+  tkPulisci(); if(window.tkPonteChiuso) tkPonteChiuso();
   const banner = document.getElementById('gdpr-banner');
   if(banner) banner.innerHTML =
     '<div style="color:rgba(255,255,255,0.6);font-size:14px;text-align:center;padding:40px;">' +
-    '❌ Consenso non prestato.<br>Chiudi il browser per uscire dall’app.<br><br><button class="gdpr-accept" onclick="location.reload()">Ho cambiato idea</button></div>';
+    'Non hai dato il consenso.<br>Chiudi il browser per uscire dall’app.<br><br><button class="gdpr-accept" onclick="location.reload()">Ho cambiato idea</button></div>';
 }
 
 // ── Apertura/chiusura modal legale ────────────────────────────
@@ -23019,7 +23023,8 @@ function _mapdConfirm() {
 .ios-next-title span { font-size: 15px; color: var(--ios-label2); font-variant-numeric: tabular-nums; }
 .ios-food { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: .5px solid var(--ios-sep); font-size: 15px; }
 .ios-food:last-child { border-bottom: none; }
-.ios-food .q { color: var(--ios-label2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ios-food > span:first-child { min-width: 42%; }
+.ios-food .q { color: var(--ios-label2); text-align: right; font-variant-numeric: tabular-nums; }
 .ios-food a { color: var(--ios-label); text-decoration: none; }
 .ios-food a.rec { color: var(--ios-accent); }
 .ios-btns { display: flex; gap: 10px; margin-top: 14px; }
@@ -23213,8 +23218,8 @@ function _mapdConfirm() {
     var pct = m.weeksToGoal ? Math.min(100, Math.round(wEl / m.weeksToGoal * 100)) : 0;
     var showTarget = ['dimagrimento','peaking','massa','recomposizione'].indexOf(p.obiettivo) !== -1;
     h += '<div class="ios-sec">Obiettivo</div><div class="ios-card ios-pad" onclick="showMainTab(\'profilo-view\')" style="cursor:pointer;">'
-       + '<div class="ios-goal"><b>' + esc(objLbl) + '</b><span style="color:var(--ios-label2);">' + (wLeft ? 'ancora ' + wLeft + (wLeft === 1 ? ' settimana' : ' settimane') : 'periodo concluso') + '</span></div>'
-       + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">' + ((p.obiettivo === 'dimagrimento' || p.obiettivo === 'peaking') && !(tPeso < p.peso - 0.2) ? (m.avvisoDeficit ? 'Con le calorie minime di sicurezza il piano mantiene il peso: per perdere grasso aiuta muoversi di più.' : 'Sei già vicino al tuo peso ideale: il piano punta a migliorare la forma senza farti scendere troppo.') : 'Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg' + (p._tappa ? ' · prima tappa' : '')) + '</div>' : '')
+       + '<div class="ios-goal"><b>' + esc(objLbl) + '</b><span style="color:var(--ios-label2);">' + (m.arrivato ? 'raggiunto' : wLeft ? 'ancora ' + wLeft + (wLeft === 1 ? ' settimana' : ' settimane') : 'periodo concluso') + '</span></div>'
+       + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">' + (m.arrivato ? 'Sei al tuo peso giusto: il piano ora lo mantiene. Se vuoi, scegli un altro obiettivo nella pagina Io.' : (p.obiettivo === 'dimagrimento' || p.obiettivo === 'peaking') && !(tPeso < p.peso - 0.2) ? (m.avvisoDeficit ? 'Con le calorie minime di sicurezza il piano mantiene il peso: per perdere grasso aiuta muoversi di più.' : 'Sei già vicino al tuo peso ideale: il piano punta a migliorare la forma senza farti scendere troppo.') : 'Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg' + (p._tappa ? ' · prima tappa' : '')) + '</div>' : '')
        + '<div class="ios-bar" style="margin-top:12px;"><i style="width:' + pct + '%;background:var(--ios-accent)"></i></div></div>';
 
     el.innerHTML = h;
@@ -23527,7 +23532,7 @@ body { -webkit-font-smoothing: antialiased; }
        + '<div id="db-global-results" style="margin:8px 16px 0;"></div>';
 
     h += '<div class="ios-sec">Ricette</div><div class="ios-list">'
-       + row({icon:'chef', color:'#d32f2f', title:'Ricette', sub:'Per onnivori, pescetariani, vegetariani e vegani', detail:fmt(totRic), onclick:'_renderDatabaseRicetteHome()'})
+       + row({icon:'chef', color:'#d32f2f', title:'Ricette', sub:'Per ogni modo di mangiare', detail:fmt(totRic), onclick:'_renderDatabaseRicetteHome()'})
        + '</div>';
 
     h += '<div class="ios-sec">Alimenti</div><div class="ios-list">'
@@ -23584,7 +23589,7 @@ body { -webkit-font-smoothing: antialiased; }
     var tech = '<div style="line-height:1.6;">Metabolismo a riposo: <b>' + n(m.rmr) + ' kcal</b><br>Consumo totale stimato: <b>' + n(m.tdee) + ' kcal</b><br>'
       + 'Nei giorni di allenamento: <b>+30 g</b> di carboidrati<br><span style="font-size:12px;">Stime basate su formule standard: il fabbisogno reale può variare.</span></div>';
     h += '<div class="ios-sec">Fabbisogno giornaliero</div><div class="ios-list">'
-       + row({icon:'flame', color:'#ff375f', title:'Energia', detail:n(m.kcalActual || m.kcalTarget) + ' kcal', chev:false})
+       + row({icon:'flame', color:'#ff375f', title:'Energia', sub:'Giorno di riposo', detail:n(m.kcalActual || m.kcalTarget) + ' kcal', chev:false})
        + row({icon:'meat', color:'#0a84ff', title:'Proteine', detail:n(m.pro) + ' g', chev:false})
        + row({icon:'grain', color:'#30b85a', title:'Carboidrati', detail:n(m.cho) + ' g', chev:false})
        + row({icon:'drop', color:'#ff9f0a', title:'Grassi', detail:n(m.fat) + ' g', chev:false})
@@ -23600,7 +23605,7 @@ body { -webkit-font-smoothing: antialiased; }
     h += '<div class="ios-sec">Progressi</div><div class="ios-list">'
        + expRow({icon:'chart', color:'#30b85a', title:'Andamento del peso', detail:pesi.length ? (pesi.length === 1 ? '1 misura' : pesi.length + ' misure') : ''}, pesi.length < 2 ? empty('Registra il peso per almeno due giorni per vedere il grafico.') : renderMiniChart(pesi.map(function(x){ return x.v; }), '#d32f2f', pesi.map(function(x){ return x.d; })))
        + expRow({icon:'photo', color:'#ff9f0a', title:'Foto dei progressi', detail:(APP.photos || []).length || ''}, fotoHtml)
-       + expRow({icon:'check', color:'#0a84ff', title:'Controlli', detail:hist.length || ''}, ctrlHtml)
+       + (hist.length ? expRow({icon:'check', color:'#0a84ff', title:'Controlli', detail:hist.length || ''}, ctrlHtml) : '')
        + expRow({icon:'therm', color:'#8e8e93', title:'Andamento temperatura'}, renderTempChart())
        + expRow({icon:'clock', color:'#5856d6', title:'Cronologia'}, cron)
        + '</div>';
@@ -23610,13 +23615,13 @@ body { -webkit-font-smoothing: antialiased; }
        + row({icon:'leaf', color:'#30b85a', title:'Tipo di dieta', detail:DIET[p.dieta] || '—', chev:false})
        + row({icon:'alert', color:'#ff9f0a', title:'Allergie e intolleranze', detail:tkAllgLabel(p.allergie, true), chev:false})
        + row({icon:'fork', color:'#d32f2f', title:'I tuoi pasti', detail:tkPastiList(p).length + ' al giorno', chev:false})
-       + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti tocca «Modifica i tuoi dati» in alto.' + (/lattosio/.test(p.allergie || '') && !/latte/.test(p.allergie || '') ? ' Hai scelto Lattosio, cioè l’intolleranza: se sei allergico al latte, scegli «Latte (allergia)».' : '') + '</div>';
+       + '</div><div class="ios-foot">Per cambiare dieta, allergie o pasti tocca «Modifica i tuoi dati» in alto.' + (/lattosio/.test(p.allergie || '') && !/latte/.test(p.allergie || '') ? ' Hai scelto Lattosio, cioè l’intolleranza: se hai l’allergia al latte, scegli «Latte (allergia)».' : '') + '</div>';
 
     // Dati e informazioni
     h += '<div class="ios-sec">I tuoi dati</div><div class="ios-list">'
        + row({icon:'up', color:'#0a84ff', title:'Esporta backup', sub:'Salva un file con tutti i tuoi dati', onclick:'exportProfile()'})
        + '<label class="ios-li" style="cursor:pointer;"><span class="ios-ic" style="background:#0a84ff">' + I.down + '</span><span class="tt">Importa backup<small>Ripristina da un file salvato</small></span>' + CV + '<input type="file" accept=".json" style="display:none" onchange="importProfile(this)"></label>'
-       + '</div><div class="ios-foot">I dati restano solo su questo dispositivo: nessun account, nessun server.</div>';
+       + '</div><div class="ios-foot">I tuoi dati restano solo su questo telefono. Non serve un account.</div>';
 
     h += '<div class="ios-sec">Informazioni</div><div class="ios-list">'
        + row({icon:'book', color:'#ff9f0a', title:'Guida', onclick:"showMainTab('guida')"})
@@ -23627,7 +23632,7 @@ body { -webkit-font-smoothing: antialiased; }
 
     h += '<div class="ios-sec"></div><div class="ios-list noicon">'
        + row({title:'Elimina tutti i dati e ricomincia', cls:'danger', onclick:'resetApp()', chev:false})
-       + '</div><div class="ios-foot" style="text-align:center;padding-top:16px;">TATANKA Nutrition Pro · versione 2.0</div>';
+       + '</div><div class="ios-foot" style="text-align:center;padding-top:16px;">TATANKA Nutrition Pro · versione ' + ((/Versione ([\d.]+)/.exec((document.getElementById('page-splash') || {}).textContent || '') || [])[1] || '') + '</div>';
     h += '</div>';
     el.innerHTML = h;
   };
@@ -23656,6 +23661,7 @@ body { -webkit-font-smoothing: antialiased; }
 .ios-qty input { text-align: center; }
 .ios-cta { margin: 16px; }
 .ios-cta .btn { width: 100%; padding: 15px; font-size: 17px; }
+#db-main-search::-webkit-search-cancel-button { display: none; }
 #db-global-results .ios-list { margin: 0; }
 #db-global-results .ios-sec { padding-left: 4px; padding-right: 4px; }
 </style>
@@ -23731,7 +23737,7 @@ body { -webkit-font-smoothing: antialiased; }
     var foods = (catMap[cat] || []).map(function(i){ return all[i]; }).filter(Boolean).sort(function(x, y){ return (x.n || '').localeCompare(y.n || '', 'it'); });
     window._dbCatFoods = foods; window._dbCatIdx = catIdx;
     var h = '<div class="ios-wrap">' + nav("renderDatabaseArea('" + (back || '') + "')", (AREA[back] || {}).t || 'Indietro')
-      + '<div class="ios-h2">' + esc(cat) + '</div><div class="ios-h2sub">' + foods.length + ' alimenti · valori per 100 g</div>'
+      + '<div class="ios-h2">' + esc(cat) + '</div><div class="ios-h2sub">' + foods.length + (foods.length === 1 ? ' alimento' : ' alimenti') + ' · valori per 100 g</div>'
       + searchBox('db-cat-food-search', 'Cerca in ' + cat, 'filterDbCatFoods(this.value)')
       + '<div class="ios-sec"></div><div class="ios-list noicon" id="db-cat-food-list">';
     foods.forEach(function(f, i){
@@ -23839,34 +23845,20 @@ body { -webkit-font-smoothing: antialiased; }
     var clr = document.getElementById('db-main-clear'); if(clr) clr.style.display = q ? 'block' : 'none';
     q = String(q || '').toLowerCase().trim();
     if(q.length < 2) { res.innerHTML = ''; return; }
-    var userDiet = ({onnivoro:'onnivori', pescetariano:'pescetariani', vegetariano:'vegetariani', vegano:'vegani'})[(APP.profile && APP.profile.dieta) || 'onnivoro'] || 'onnivori';
-    var order = [userDiet, 'onnivori', 'pescetariani', 'vegetariani', 'vegani'], seen = {}, recs = [];
-    if(typeof RICETTE_PER_DIETA !== 'undefined') order.forEach(function(dk){
-      var dd = RICETTE_PER_DIETA[dk] || {};
-      Object.keys(dd).forEach(function(sec){ (dd[sec] || []).forEach(function(r){
-        if(recs.length >= 6 || seen[r.n]) return;
-        if(clean(r.n).toLowerCase().indexOf(q) !== -1) { seen[r.n] = 1; recs.push({r:r, d:dk, s:sec}); }
-      }); });
-    });
-    var snap = _buildDatabaseSnapshot(), all = window.allFoodsSnapshot || [], foods = [];
-    Object.keys(snap.catMap).forEach(function(c){ (snap.catMap[c] || []).forEach(function(i){
-      var f = all[i]; if(!f || foods.length >= 12) return;
-      if(clean(f.n).toLowerCase().indexOf(q) !== -1) foods.push(f);
-    }); });
+    var F = tkFindFoods(q), foods = F.foods || [], recs = F.rec || [], h = '';
     window._dbSearchFoods = foods;
-    var h = '';
-    if(recs.length) {
-      h += '<div class="ios-sec">Ricette</div><div class="ios-list noicon">';
-      recs.forEach(function(x){
-        h += '<button class="ios-li" onclick="_renderRicettaDbDetail(\'' + jsq(x.r.n) + '\',' + x.r.kcal + ',' + x.r.cho + ',' + x.r.pro + ',' + x.r.fat + ',\'' + x.d + '\',\'' + x.s + '\',1)">'
-          + '<span class="tt">' + esc(clean(x.r.n)) + macLine(x.r.cho, x.r.pro, x.r.fat, x.r.kcal, ' · ' + (DIETS[x.d] || {}).t) + '</span>' + CV + '</button>';
-      });
-      h += '</div>';
-    }
     if(foods.length) {
       h += '<div class="ios-sec">Alimenti · per 100 g</div><div class="ios-list noicon">';
       foods.forEach(function(f, i){
         h += '<button class="ios-li" onclick="iosOpenSearchFood(' + i + ')"><span class="tt">' + esc(clean(f.n)) + macLine(f.cho, f.pro, f.fat, f.kcal, ' · ' + esc(f.cat || '')) + '</span>' + CV + '</button>';
+      });
+      h += '</div>';
+    }
+    if(recs.length) {
+      h += '<div class="ios-sec">Ricette</div><div class="ios-list noicon">';
+      recs.forEach(function(x){
+        h += '<button class="ios-li" onclick="_renderRicettaDbDetail(\'' + jsq(x.n) + '\',' + x.kcal + ',' + x.cho + ',' + x.pro + ',' + x.fat + ',\'' + x._recipeDbDiet + '\',\'' + x._recipeDbSec + '\',1)">'
+          + '<span class="tt">' + esc(clean(x.n)) + macLine(x.cho, x.pro, x.fat, x.kcal, '') + '</span>' + CV + '</button>';
       });
       h += '</div>';
     }
@@ -24325,7 +24317,8 @@ html[data-theme="dark"] .hb-search { background: rgba(118,118,128,0.24); }
     var box = document.getElementById('hb-' + m.g); if(!box) return;
     var p = APP.profile || {}, a = ab(), dieta = p.dieta || 'onnivoro', all = p.allergie || 'nessuna';
     if(m.g === 'spuntino' && !tkPastiList(p).some(function(k){ return /^spuntino/.test(k); })) {
-      box.innerHTML = '<div class="hb-note">Non hai scelto spuntini, quindi nel piano non ci sono. Puoi andare avanti.</div>';
+      if(box.previousElementSibling) box.previousElementSibling.style.display = 'none';
+      box.innerHTML = '<div class="hb-note">Nei tuoi pasti non ci sono spuntini: qui non devi scegliere niente.</div>';
       return;
     }
     var chosen = {}; (a[m.g] || []).forEach(function(o){ if(o.key) chosen[o.key] = true; });
@@ -25470,7 +25463,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       + '<div class="tk-fr"><label>Sesso</label>' + seg('sesso', [['M','Uomo'],['F','Donna']], _form.sesso) + '</div>'
       + '<div class="tk-fr"><label for="tf-alt">Altezza (cm)</label><input id="tf-alt" type="number" inputmode="numeric" min="130" max="230" value="' + esc(p.altezza || '') + '"></div>'
       + '<div class="tk-fr"><label for="tf-bf">Massa grassa (%)</label><input id="tf-bf" type="number" inputmode="decimal" min="4" max="60" step="0.5" value="' + esc(p.bf_attuale || '') + '"></div>'
-      + '</div><div class="ios-foot">Il peso si aggiorna da “Peso” nella pagina Io o da “Peso di oggi” in Oggi.</div>'
+      + '</div><div class="ios-foot">Il peso si aggiorna da «Peso» nella pagina Io o da «Misure del mattino» in Oggi.</div>'
       + '<div class="ios-sec">Allenamento</div><div class="tk-form">'
       + '<div class="tk-fr"><label for="tf-all">Quanto ti alleni</label>' + sel('tf-all', TRAIN, p.allenamento || '3x_settimana') + '</div></div>'
       + '<div class="ios-sec">Alimentazione</div><div class="tk-form">'
@@ -25531,14 +25524,14 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var tr = (TRAIN.find(function(x){ return x[0] === p.allenamento; }) || [])[2] || '—';
     el.querySelectorAll('.ios-li').forEach(function(r){
       var t = (r.querySelector('.tt') || {}).textContent || '';
-      if(/^Massa grassa|^Tipo di dieta|^Allergie e intolleranze|^Pasti al giorno/.test(t)) {
+      if(/^Massa grassa|^Tipo di dieta|^Allergie e intolleranze|^Pasti al giorno|^I tuoi pasti/.test(t)) {
         r.setAttribute('onclick', 'tkOpenDati()');
         if(!r.querySelector('.cv')) r.insertAdjacentHTML('beforeend', '<span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span>');
       }
-      if(/^Pasti al giorno/.test(t) && !document.getElementById('io-train')) {
+      if(/^Pasti al giorno|^I tuoi pasti/.test(t) && !document.getElementById('io-train')) {
         r.insertAdjacentHTML('afterend', '<button class="ios-li" id="io-train" onclick="tkOpenDati()"><span class="ios-ic" style="background:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span><span class="tt">Allenamento</span><span class="dt">' + esc(tr) + '</span><span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span></button>');
       }
-      if(/^Massa grassa/.test(t)) { var sm = r.querySelector('.tt small'); if(sm) sm.textContent = 'A occhio, metro, plicometro o bilancia'; r.setAttribute('onclick', "tkOpenDati('grasso')"); }
+      if(/^Massa grassa/.test(t)) { var sm = r.querySelector('.tt small'); if(sm) sm.textContent = 'Tocca per misurarla'; r.setAttribute('onclick', "tkOpenDati('grasso')"); }
     });
     el.querySelectorAll('.ios-foot').forEach(function(f){ if(/crea di nuovo il profilo/.test(f.textContent)) f.textContent = 'Tocca una riga per cambiarla. Il piano si aggiorna da solo.'; });
   };
@@ -25631,9 +25624,9 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var cut = uniq(ings.filter(function(i){ return /^(carot|zucchin|peperon|melanzan|patat|sedano|funghi|pomodor|cetriol|finocch|broccol|cavol|asparag)/i.test(i.base); }).map(function(i){ return i.base.split(' ')[0].toLowerCase(); }));
     function lst(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0]; }
     var prep = 'Prima di iniziare, pesa e prepara tutti gli ingredienti';
-    if(cut.length) prep += '. Lava e taglia a pezzetti ' + lst(cut.slice(0, 3));
-    if(leaf.length) prep += (cut.length ? '; lava ' : '. Lava ') + lst(leaf.slice(0, 2));
-    if(veg.length) prep += (cut.length ? ', poi trita ' : '. Trita ') + veg.slice(0, 2).join(' e ');
+    if(cut.length) prep += '. Lava e taglia a pezzetti: ' + lst(cut.slice(0, 3));
+    if(leaf.length) prep += (cut.length ? '; lava: ' : '. Lava: ') + lst(leaf.slice(0, 2));
+    if(veg.length) prep += (cut.length ? ', poi trita: ' : '. Trita: ') + veg.slice(0, 2).join(' e ');
     out.push({ t: prep + '.', ing: true });
     steps.forEach(function(s){
       var txt = imper(s);
@@ -25677,6 +25670,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   }
   function enhanceRecipe(R, sc){
     var el = document.getElementById('database-page-content'); if(!el) return;
+    if(R.porz) sc = 1; // gli ingredienti sono quelli di tutta la ricetta
     var steps = tkRecipeSteps(R, sc);
     window._tkCurRecipe = { R: R, sc: sc, steps: steps };
     // passaggi scritti per esteso, con timer dove c'è un tempo
@@ -25684,7 +25678,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     secs.forEach(function(s){ var t = s.textContent.trim(); if(t === 'Preparazione') prepSec = s; if(t === 'Guida passo passo') videoSec = s; if(t === 'Ingredienti') ingSec = s; });
     // ingredienti con quantità leggibili (mezze unità, mai "0,6")
     if(ingSec && ingSec.nextElementSibling && (R.ing || []).length) {
-      ingSec.textContent = Math.abs(sc - 1) > 0.01 ? 'Ingredienti per la tua porzione' : 'Ingredienti per 1 porzione';
+      ingSec.textContent = R.porz ? 'Ingredienti per ' + R.porz + ' porzioni' : Math.abs(sc - 1) > 0.01 ? 'Ingredienti per la tua porzione' : 'Ingredienti per 1 porzione';
       ingSec.nextElementSibling.innerHTML = R.ing.map(function(x){ var p = ingParts(x); return '<div class="rc-ing"><span>' + esc(p.nm) + '</span><span class="q">' + esc(scaleQ(p.q, sc)) + '</span></div>'; }).join('');
     }
     if(prepSec && prepSec.nextElementSibling) {
@@ -25804,7 +25798,13 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
 (function(){
   'use strict';
   function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-  function stem(w){ return w.length >= 4 ? w.replace(/[aeiou]$/, '') : w; }
+  function stem(w){ return w.length < 4 ? w : /[cg]i[aeo]$/.test(w) ? w.slice(0, -2) : w.replace(/[aeiou]$/, ''); }
+  // singolare e plurale: mela/mele, arancia/arance, pesca/pesche (e non pesce), fico/fichi
+  function forme(w){
+    if(w.length < 4) return [w];
+    var b, m = /^(.*[cg])(ia|ie|io|he|hi|a|e|i|o)$/.exec(w); if(!m) { b = w.replace(/[aeiou]$/, ''); return b === w ? [w] : ['a','e','i','o'].map(function(v){ return b + v; }); }
+    b = m[1]; return ({a:['a','he'], he:['he','a'], o:['o','hi','i'], hi:['hi','o'], ia:['ia','ie','e'], ie:['ie','ia','e'], io:['io','i'], e:['e','i','ia'], i:['i','e','o','io']})[m[2]].map(function(v){ return b + v; });
+  }
   function lev(a, b){ if(Math.abs(a.length - b.length) > 2) return 9; var d = []; for(var i = 0; i <= a.length; i++) { d[i] = [i]; } for(var j = 1; j <= b.length; j++) d[0][j] = j; for(i = 1; i <= a.length; i++) for(j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return Math.min(d[a.length][b.length], a.length > b.length ? d[a.length - 1][b.length] : 9); }
   var SIMPLE = { 'Frutta':0, 'Verdure':0, 'Carne':0, 'Pesce':0, 'Uova':0, 'Latticini':0, 'Legumi':0, 'Cereali':0, 'Pasta':0.2, 'Riso':0, 'Pane':0, 'Frutta secca':0, 'Condimenti':0.2, 'Vegetale':0.2, 'Bevande':0.8, 'Dolci':0.8, 'Pizze':0.6, 'Salumi':0.3 };
   function score(name, cat, words){
@@ -25812,7 +25812,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     for(var i = 0; i < words.length; i++) {
       var w = words[i], st = stem(w);
       // parola intera (anche al plurale: mela/mele, uovo/uova)
-      var vars = st === w ? [w] : ['a','e','i','o'].map(function(v){ return st + v; });
+      var vars = forme(w);
       if(ws.some(function(x){ return vars.indexOf(x) >= 0; })) sc -= (ws[0] && vars.indexOf(ws[0]) >= 0) ? 2 : 1.2;
       if(n.indexOf(st) === 0) sc += 0;
       else if(ws.some(function(x){ return x.indexOf(st) === 0; })) sc += 1;
@@ -26026,7 +26026,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!String(q).trim()) { box.innerHTML = '<div class="ios-foot" style="text-align:center;padding:18px 24px;">Scrivi il nome, per esempio “mela”, “pollo” o “pasta”.</div>'; return; }
     var r = tkFindFoods(q); A.list = r.foods; A.recs = r.rec;
     var h = '';
-    if(r.foods.length) h += '<div class="af-hd2">Alimenti</div><div class="ios-list">' + r.foods.slice(0, 15).map(function(f, i){
+    if(r.foods.length) h += '<div class="af-hd2">Alimenti</div><div class="ios-list noicon">' + r.foods.slice(0, 15).map(function(f, i){
       return '<button class="ios-li" onclick="tkAfPick(\'f\',' + i + ')"><span class="tt">' + esc(clean(f.n)) + (f._custom ? ' <span class="ios-tag">tuo</span>' : '') + '<small>' + fmt(f.kcal) + ' kcal per 100 g' + warnTx(f) + '</small></span>' + CV + '</button>';
     }).join('') + '</div>';
     if(r.rec.length) h += '<div class="af-hd2">Ricette</div><div class="ios-list">' + r.rec.map(function(f, i){
@@ -26053,7 +26053,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     A.food = f; A.isRec = t === 'r'; A.qty = A.isRec ? 1 : (f.portion && f.portion !== 100 ? f.portion : 100);
     A.u = 'g';
     if(!A.isRec) {
-      if(window.tkPieceOf && tkPieceOf(f)) { A.u = 'pz'; A.qty = 1; }
+      if(window.tkPieceOf && tkPieceOf(f)) { A.u = 'pz'; var pz0 = tkPieceOf(f).g; A.qty = pz0 < 3 ? 10 : pz0 < 5 ? 5 : 1; }
       else if(window.tkIsLiquid && tkIsLiquid(f)) { A.u = 'ml'; A.qty = cupOf(f).ml; }
       else if(f.cat === 'Integratori') A.qty = 5;
     }
@@ -26069,7 +26069,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(A.u === 'cup') { var c = cupOf(f); return many ? c.many : c.one; }
     return A.u === 'ml' ? 'ml' : 'g';
   }
-  function eqLine(){ if(A.u === 'pz' && A.food.cat === 'Integratori') return '= circa ' + Math.round(grams()) + ' g. Il peso cambia da marca a marca: guarda la confezione.'; return (A.u === 'pz' || A.u === 'cup') ? '= ' + Math.round(grams()) + (A.u === 'cup' ? ' ml' : ' g') : ''; }
+  function eqLine(){ if(A.u === 'pz' && A.food.cat === 'Integratori') return '= circa ' + Math.round(grams()) + ' g. Il peso cambia da marca a marca: guarda la confezione.'; return (A.u === 'pz' || A.u === 'cup') ? '= circa ' + (grams() < 10 ? String(Math.round(grams() * 10) / 10).replace('.', ',') : Math.round(grams())) + (A.u === 'cup' ? ' ml' : ' g') : ''; }
   function unitBtns(){
     var f = A.food, o = [];
     if(A.isRec) return '';
@@ -26082,7 +26082,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   window.tkAfUnit = function(u){
     if(!A || !A.food || A.u === u) return;
     var g = grams(), f = A.food; A.u = u;
-    if(u === 'pz') A.qty = Math.max(0.5, Math.round(g / tkPieceOf(f).g * 2) / 2);
+    if(u === 'pz') { var ps = tkPasso(tkPieceOf(f)); A.qty = Math.max(ps, Math.round(g / tkPieceOf(f).g / ps) * ps); }
     else if(u === 'cup') A.qty = Math.max(0.5, Math.round(g / cupOf(f).ml * 2) / 2);
     else A.qty = Math.max(1, Math.round(g));
     drawDetail();
@@ -26123,10 +26123,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   }
   function refreshPrev(){ var v = vals(), p = document.getElementById('af-prev'); if(p) p.innerHTML = '<div><b>' + fmt(v.kcal) + '</b><small>kcal</small></div><div><b>' + r1(v.pro) + '</b><small>Proteine g</small></div><div><b>' + r1(v.cho) + '</b><small>Carboidrati g</small></div><div><b>' + r1(v.fat) + '</b><small>Grassi g</small></div>'; }
   window.tkAfQty = function(d){
-    var half = A.isRec || A.u === 'pz' || A.u === 'cup';
-    var st = half ? 0.5 : A.u === 'ml' ? (A.qty >= 100 ? 50 : 10) : (A.qty >= 100 ? 10 : 5);
-    var nq = half ? Math.round((A.qty + d * st) * 2) / 2 : Math.round(A.qty / st) * st + d * st;
-    A.qty = Math.max(half ? 0.5 : (A.u === 'ml' ? 10 : 5), Math.round(nq * 10) / 10);
+    var half = A.isRec || A.u === 'pz' || A.u === 'cup', uno = A.u === 'pz' && !A.isRec ? tkPasso(tkPieceOf(A.food)) : 0.5;
+    var st = half ? uno : A.u === 'ml' ? (A.qty >= 100 ? 50 : 10) : (A.qty >= 100 ? 10 : 5);
+    var nq = half ? Math.round((A.qty + d * st) / st) * st : Math.round(A.qty / st) * st + d * st;
+    A.qty = Math.max(half ? uno : (A.u === 'ml' ? 10 : 5), Math.round(nq * 10) / 10);
     var i = document.getElementById('af-n'); if(i) i.value = String(A.qty).replace('.', ',');
     var u = document.getElementById('af-u'); if(u) u.textContent = uLabel();
     var e = document.getElementById('af-eq'); if(e) e.textContent = eqLine();
@@ -26151,7 +26151,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(A.isRec) {
       item = { n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, unit: 'porzione', portion: 100, cat: 'Ricette', _isRecipe: true, _recipeDbDiet: f._recipeDbDiet, _recipeDbSec: f._recipeDbSec, grams: Math.round(A.qty * 100) };
     } else {
-      item = { id: f.id, n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, fiber: f.fiber || 0, cat: f.cat, unit: (A.u === 'ml' || A.u === 'cup') ? 'ml' : 'g', portion: 100, grams: Math.round(grams()) };
+      item = { id: f.id, n: f.n, kcal: f.kcal, cho: f.cho, pro: f.pro, fat: f.fat, fiber: f.fiber || 0, cat: f.cat, unit: (A.u === 'ml' || A.u === 'cup') ? 'ml' : 'g', portion: 100, grams: grams() < 20 ? Math.round(grams() * 10) / 10 : Math.round(grams()) };
       if(f._custom) item._custom = true;
       if(f.ean) { ['ean','_off','_al','_di'].forEach(function(k){ if(f[k] !== undefined) item[k] = f[k]; }); if(f.unit) item.unit = f.unit; tkScanSalva(f); }
     }
@@ -26366,15 +26366,15 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   // Per ogni allergia: cosa la contiene (re) e le diciture che la rendono sicura (ok, tolte prima del controllo)
   var RULES = {
     glutine: {
-      re: /pasta|spaghett|penne|fusill|rigaton|tagliatell|fettuccin|linguin|orecchiett|maccheron|paccher|bucatin|trofie|pastina(?!c)|strozzaprett|mezze maniche|farfall|conchigli|tortiglion|cannellon|pappardell|vermicell|capellini|ditalin|tagliolin|gnocc|raviol|tortell|cappellett|agnolott|lasagn|avena|farro|orzo|kamut|segale|spelt|\bgrano\b|frumento|malto d|birra|semol|farin|crusca|bulgur|couscous|cous cous|seitan|pane|panin|pancarr|tramezzin|sandwich|toast|crostin|bruschett|frisell|fette biscott|grissin|cracker|tarall|piadin|focacc|pizz|wrap|tortill|bagel|crepe|crêpe|pancake|waffle|biscott|frollin|cornett|brioch|croissant|merendin|torta|tortin|crostat|plum ?cake|ciambell|muffin|ciald|wafer|pan di spagna|panetton|pandoro|colomba|strudel|sfogliat|pasta sfoglia|pasta frolla|crumble|muesli|granola|cereali|corn ?flakes|barrett|pangrattat|impanat|cotolett|polpett|besciamell|salsa di soia|shoyu|ciabatt|schiacciat|\beliche\b|casarecc|reginell|\bpipe\b|macine|oro saiwa|buond[iì]|pan di stelle|gocciole|ringo\b|oreo|kinder (bueno|brioss|delice|cereali)|kitkat|twix|tegolin|girella|rocher|teriyaki|surimi|\bbar\b|smartbar|carb killa|\boat\b|\bpinsa\b|\bpici\b|trenett|ramen|udon|\bpita\b|bign[eè]|krapfen|porridge|calzon|baguette|stromboli|panzerott|profiterol|millefogli|\bcannol[io]\b|cantucc|nuggets|bastoncin|scotch|falafel|burger (veg|di (soia|ceci|lent|fagiol|pisell|quinoa|patat|verdur))|medaglion|affettat\w* vegetal|ostric|powerbar/,
+      re: /pasta|spaghett|penne|fusill|rigaton|tagliatell|fettuccin|linguin|orecchiett|maccheron|paccher|bucatin|trofie|pastina(?!c)|strozzaprett|mezze maniche|farfall|conchigli|tortiglion|cannellon|pappardell|vermicell|capellini|ditalin|tagliolin|gnocc|raviol|tortell|cappellett|agnolott|lasagn|avena|farro|orzo|kamut|segale|spelt|\bgrano\b|frumento|malto d|birra|semol|farin|crusca|bulgur|couscous|cous cous|seitan|pane|panin|pancarr|tramezzin|sandwich|toast|crostin|bruschett|frisell|fette biscott|grissin|cracker|tarall|piadin|focacc|pizz|wrap|tortill|bagel|crepe|crêpe|pancake|waffle|biscott|frollin|cornett|brioch|croissant|merendin|torta|tortin|crostat|plum ?cake|ciambell|muffin|ciald|wafer|pan di spagna|panetton|pandoro|colomba|strudel|sfogliat|pasta sfoglia|pasta frolla|crumble|muesli|granola|cereali|corn ?flakes|barrett|pangrattat|impanat|cotolett|polpett|besciamell|salsa di soia|shoyu|ciabatt|schiacciat|\beliche\b|casarecc|reginell|\bpipe\b|macine|oro saiwa|buond[iì]|pan di stelle|gocciole|ringo\b|oreo|kinder (bueno|brioss|delice|cereali)|kitkat|twix|tegolin|girella|rocher|teriyaki|surimi|\bbar\b|smartbar|carb killa|\boat\b|\bpinsa\b|\bpici\b|trenett|ramen|udon|\bpita\b|bign[eè]|krapfen|porridge|calzon|baguette|stromboli|panzerott|profiterol|millefogli|\bcannol[io]\b|cantucc|nuggets|bastoncin|scotch|falafel|burger (veg|di (soia|ceci|lent|fagiol|pisell|quinoa|patat|verdur))|medaglion|affettat\w* vegetal|ostric|powerbar|worcester/,
       ok: /senza glutine|gluten.?free|farin\w* di (riso|mais|ceci|mandorl\w*|cocco|grano saraceno|castagne|lenticchie|quinoa)|pasta di (riso|mais|legumi|lenticchie|ceci|piselli|mandorl\w*)|grano saraceno|granoturco|farinata|tortill\w* di (mais|patate)|gallett\w* di (riso|mais)|cracker\w* di (riso|mais)|tamari/g
     },
     lattosio: {
-      re: /whey|siero del latte|proteine del siero|caseina|risott|\bproteine\b(?! ?(vegetal|vegan|di (soia|pisell\w*|riso|canapa|zucca)))|latte|yogurt|ricott|feta|formagg|fiocchi di latte|burro|mozzarell|parmigian|\bgrana\b|pecorin|mascarpon|panna|stracchin|burrat|scamorz|provol|gorgonzol|kefir|besciamell|caciott|fontina|emmental|philadelphia|skyr|quark|cappuccin|caffellatte|macchiat|\bgelat(o|i)\b|crema pasticc|budin|cioccolato (al latte|bianco)|tiramis|cheesecake|frapp|sottilett|crescenza|taleggio|asiago|gruy|brie|camembert|cheddar|edamer|robiola|primo ?sale|casatella|squacquerone|caprino|tomino|latticin|cornett|brioch|croissant|pizz|lasagn|carbonara|cacio|whey|siero del latte|proteine del latte|casein|syntha|iso-fuji|nutella|rocher|kinder|\blassi\b|ghee|tzatziki|salsa ranch|raviol|tortell|cappellett|gnocchi alla romana|benedict|isolate|protein almond|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/,
+      re: /halloumi|bufala|pesto (alla genovese|rosso|al basilico)|sugo al pesto|whey|siero del latte|proteine del siero|caseina|risott|\bproteine\b(?! ?(vegetal|vegan|di (soia|pisell\w*|riso|canapa|zucca)))|latte|yogurt|ricott|feta|formagg|fiocchi di latte|burro|mozzarell|parmigian|\bgrana\b|pecorin|mascarpon|panna|stracchin|burrat|scamorz|provol|gorgonzol|kefir|besciamell|caciott|fontina|emmental|philadelphia|skyr|quark|cappuccin|caffellatte|macchiat|\bgelat(o|i)\b|crema pasticc|budin|cioccolato (al latte|bianco)|tiramis|cheesecake|frapp|sottilett|crescenza|taleggio|asiago|gruy|brie|camembert|cheddar|edamer|robiola|primo ?sale|casatella|squacquerone|caprino|tomino|latticin|cornett|brioch|croissant|pizz|lasagn|carbonara|cacio|whey|siero del latte|proteine del latte|casein|syntha|iso-fuji|nutella|rocher|kinder|\blassi\b|ghee|tzatziki|salsa ranch|raviol|tortell|cappellett|gnocchi alla romana|benedict|isolate|protein almond|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/,
       ok: /senza lattosio|senza latte\b|delattosat\w*|zero lattosio|lactose.?free|(latte|bevanda|yogurt|panna|gelato|formagg\w*|mozzarell\w*|ricott\w*|burro|crema) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|farro|miglio|canapa|pisell\w*|semi di girasole|nocciol\w*|anacard\w*|vegetal\w*|vegan\w*)|burro di (arachid\w*|mandorl\w*|cacao|anacard\w*|frutta secca)|latte di cocco|pizza marinara|burro d.arachid\w*|kefir d.acqua|cioccolato fondente/g
     },
     uova: {
-      re: /uov|albume|tuorl|maiones|frittat|omelett|carbonara|tiramis|pan di spagna|plum ?cake|muffin|crepe|crêpe|pancake|waffle|meringh|zabaion|tagliatell|fettuccin|pappardell|tagliolin|lasagn|cotolett|impanat|polpett|flan|quiche|torta|crostat|ciambell|biscott|frollin|savoiard|brioch|cornett|croissant|french toast|pane dorato|salsa (rosa|ranch|tartara)|tonnat|raviol|tortell|cappellett|agnolott|gnocc|nuggets|scotch|benedict|surimi|bastoncin|insalata russa/,
+      re: /uov|album[ei]|cantonese|pane di pasqua|tuorl|maiones|frittat|omelett|carbonara|tiramis|pan di spagna|plum ?cake|muffin|crepe|crêpe|pancake|waffle|meringh|zabaion|tagliatell|fettuccin|pappardell|tagliolin|lasagn|cotolett|impanat|polpett|flan|quiche|torta|crostat|ciambell|biscott|frollin|savoiard|brioch|cornett|croissant|french toast|pane dorato|salsa (rosa|ranch|tartara)|tonnat|raviol|tortell|cappellett|agnolott|gnocc|nuggets|scotch|benedict|surimi|bastoncin|insalata russa/,
       ok: /senza uov\w*|frittat\w* (di ceci|vegan\w*)|maiones\w* vegan\w*|uova vegan\w*|tofu strapazzato|pancake vegan\w*|polpett\w* vegan\w*/g
     },
     pesce: {
@@ -26386,7 +26386,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       ok: /pesc\w+ noc\w+|noce di cocco|noce moscata|pesto (di|senza) \w+ senza frutta secca/g
     },
     soia: {
-      re: /soia|\bsoya?\b|teriyaki|tofu|tempeh|edamam|\bmiso\b|shoyu|tamari\b|natto|yuba|lecitina|vegan protein|protein\w* (vegan|vegetal)|affettat\w* vegetal|vegan blend|plant.?based|surimi|worcester|ostric|margarin|nuggets|burger (veg|di (soia|ceci|lent|fagiol|pisell|quinoa|patat|verdur))|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/,
+      re: /soia|polpett\w* vegetal|cantonese|seitan|\bsoya?\b|teriyaki|tofu|tempeh|edamam|\bmiso\b|shoyu|tamari\b|natto|yuba|lecitina|vegan protein|protein\w* (vegan|vegetal)|affettat\w* vegetal|vegan blend|plant.?based|surimi|worcester|ostric|margarin|nuggets|burger (veg|di (soia|ceci|lent|fagiol|pisell|quinoa|patat|verdur))|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/,
       ok: /senza soia/g
     }
   };
@@ -26396,6 +26396,8 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   };
   var MEAT = /\bpollo|manzo|vitell|maial|tacchin|prosciutt|bresaol|speck|pancett|guancial|salam(?!oi)|salsicc|w[uü]rstel|mortadell|lard[oi]\b|agnell|capretto|conigli|anatr|faraon|cotechin|zampon|capocoll|nduja|carne|rag[uù]|hamburger|burger|polpett|cotolett|bistecc|fegat|trippa|brodo di (carne|pollo|manzo|gallina)|strutto|kebab|cervo|cinghial|struzz|roast ?beef|spezzatin|salumi|porchetta|fesa|lonza|bacon|chorizo|pastrami|gelatina animale|colla di pesce/;
   var MEAT_OK = /(hamburger|burger|polpett\w*|cotolett\w*|rag[uù]|salsicc\w*|w[uü]rstel|bistecc\w*|carne|affettat\w*|bacon|spezzatin\w*|straccett\w*|salame|fesa)( \w+)? (vegetal\w*|vegan\w*|(di|al|alla|con) (soia|tofu|seitan|legumi|ceci|lenticchie|fagioli|verdur\w*|melanzan\w*|zucchin\w*|spinaci|patat\w*|quinoa|miglio|piselli|funghi|cavolfiore|broccoli|tempeh|lupini|cioccolato|pesce|tonno|salmone|merluzzo|gamberi|seppi\w*|polpo|sgombro|alici|acciughe|sardine))/g;
+  // piatti che hanno carne o latte anche se il nome non lo dice. Non vale se c'è scritto vegano o vegetale
+  var MEAT2 = /bovin|bolognes|amatrician|carbonara|cantonese|(pizza|napoli)( \w+)? diavola|pepperoni|wagyu|capriccios|quattro stagioni|4 stagioni|boscaiol|pizza parma|cotto e funghi|dolomitic|pizza regina|stromboli|collagen|pancett/, ANIMAL2 = /albumi|taleggio|halloumi|brie\b|camembert|asiago|bufala|margherit|salsa rosa|salsa ranch|pesto|\((risotto)|risotto\)|collagen/, VEG2 = /vegan|vegetal/;
   var ANIMAL = /uov|albume|tuorl|yogurt|ricott|formagg|mozzarell|parmigian|\bgrana\b|pecorin|burro|latte|panna|miele|\bgelat|whey|siero del latte|proteine del latte|caseina|besciamell|maiones|cappuccin|caffellatte|macchiat|cornett|brioch|croissant|biscott|frollin|tiramis|pan di spagna|crema pasticc|budin|meringh|zabaion|sottilett|crescenza|stracchin|burrat|scamorz|provol|gorgonzol|kefir|caciott|fontina|emmental|philadelphia|skyr|quark|feta|fiocchi di latte|ghee|frittat|omelett|carbonara|cheesecake|pizz|lasagn|tagliatell|fettuccin|cacio|cioccolato (al latte|bianco)|\blassi\b|tzatziki|mascarpon|lardo|casein|syntha|iso-fuji|nutella|rocher|kinder|gnocchi alla romana|benedict|isolate|protein almond|barrett|\bbar\b|powerbar|smartbar|barebells|carb killa|gainer/;
   var VEGAN_SEG = /vegan|vegetal|plant.?based|(latte|bevanda|yogurt|panna|gelato|burro|formagg\w*|mozzarell\w*|ricott\w*|maiones\w*) (di |alla |al )?(soia|mandorl\w*|riso|avena|cocco|farro|miglio|canapa|pisell\w*|semi di girasole|nocciol\w*|anacard\w*|arachid\w*|cacao)|latte di cocco|burro d.arachid|kefir d.acqua|cioccolato fondente|tofu strapazzato/;
 
@@ -26410,7 +26412,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
         Object.keys(d).forEach(function(sec){
           (d[sec] || []).forEach(function(r){
             if(!r || !r.n) return;
-            var list = (r.ing || []).map(function(x){ var s = Array.isArray(x) ? (String(x[0] || '') + ' ' + String(x[1] || '')) : x; return String(s || '').split(':')[0].toLowerCase().trim(); }).filter(Boolean);
+            var list = (r.ing || []).map(function(x){ var s = Array.isArray(x) ? (String(x[0] || '') + ' ' + String(x[1] || '')) : x; return String(s || '').replace(/:\s*kcal.*$/i, '').toLowerCase().trim(); }).filter(Boolean);
             var k = String(r.n).toLowerCase().trim();
             ING[k] = (ING[k] || []).concat(list);
           });
@@ -26419,6 +26421,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     } catch(e) {}
     return ING;
   }
+  window.tkProblemReset = function(){ ING = null; _cache = {}; };
   function segmentsOf(name){
     var n = String(name || '').replace(/^📖\s*/, '').toLowerCase().trim();
     var segs = [n], ing = ingIndex()[n];
@@ -26436,10 +26439,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(dieta === 'onnivoro' || !dieta) return false;
     var s = seg.replace(/vegetal\w* tipo \w+/, 'vegetale').replace(MEAT_OK, ' $3 ');
     var fish = RULES.pesce.re.test(s.replace(RULES.pesce.ok, ' '));
-    var meat = MEAT.test(s);
+    var meat = MEAT.test(s) || (MEAT2.test(s) && !VEG2.test(seg) && !(dieta !== 'pescetariano' && dieta !== 'vegano' && /vegetarian/.test(seg)));
     if(dieta === 'pescetariano') return meat;
     if(dieta === 'vegetariano') return meat || fish;
-    if(dieta === 'vegano') return meat || fish || (!VEGAN_SEG.test(seg) && ANIMAL.test(seg));
+    if(dieta === 'vegano') return meat || fish || (!VEGAN_SEG.test(seg) && (ANIMAL.test(seg) || ANIMAL2.test(seg)));
     return false;
   }
   // Categorie del database che non vanno mai bene
@@ -26473,9 +26476,9 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   // Risponde { all: frase sulle allergie, dieta: frase sulla dieta }
   var SURE = {
     glutine:/grano (tenero|duro)|semola(?! di (riso|mais))|semolin|\bfarro|kamut|\borzo\b|segale|spelt|frumento|seitan|cous ?cous|bulgur/,
-    lattosio:/\blatte\b|yogurt|ricott|mozzarell|\bpanna\b|mascarpon|stracchin|crescenza|burrat|kefir/,
-    latte:/\blatte\b|yogurt|ricott|mozzarell|\bpanna\b|mascarpon|stracchin|crescenza|burrat|kefir|\bburro\b|formagg|parmigian|\bgrana\b|pecorin|scamorz|provol|gorgonzol|\bfeta\b|whey|casein/,
-    uova:/\buov|frittat|omelett|albume|tuorl|maiones|meringh|zabaion/,
+    lattosio:/halloumi|\blatte\b|yogurt|ricott|mozzarell|\bpanna\b|mascarpon|stracchin|crescenza|burrat|kefir/,
+    latte:/halloumi|\blatte\b|yogurt|ricott|mozzarell|\bpanna\b|mascarpon|stracchin|crescenza|burrat|kefir|\bburro\b|formagg|parmigian|\bgrana\b|pecorin|scamorz|provol|gorgonzol|\bfeta\b|whey|casein/,
+    uova:/\buov|frittat|omelett|album[ei]|cantonese|tuorl|maiones|meringh|zabaion/,
     pesce:/tonn|salmon|merluzz|gamber|\bpesce\b|acciug|alici|vongol|cozz|calamar|polpo|sgombr|sardin|\bsard[ae]\b|ostric|\borat[ae]\b|branzin|spigol|seppi|baccal|scampi/,
     frutta_secca:/mandorl|nocciol|\bnoci\b(?! di cocco)|pistacch|arachid|anacard|pinol|nutella|rocher|peanut|hazelnut|almond|cashew|walnut|pecan|macadamia|torron|marzapan|gianduia/,
     soia:/\bsoia|\bsoya?\b|tofu|tempeh|edamam|\bmiso\b|shoyu|tamari\b|natto|yuba|teriyaki/
@@ -26825,7 +26828,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     ['input-peso-oggi','input-temp-oggi','input-vita-oggi','input-fianchi-oggi'].forEach(function(id){
       var el = document.getElementById(id); if(!el || el.type === 'text') return;
       el.type = 'text'; el.inputMode = 'decimal'; el.autocomplete = 'off';
-      if(el.placeholder) el.placeholder = el.placeholder.replace('.', ',');
+      if(el.placeholder) el.placeholder = el.placeholder.replace(/(\d)\.(\d)/, '$1,$2');
     });
   }
   var _odg = window.openDatiGiornalieri;
@@ -27228,7 +27231,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       var nT2 = trainingCount(p), kt = m.kcalTarget;
       if(p.obiettivo === 'massa') kt = Math.round(Math.max(m.tdee * 1.05, m.tdee * 1.10 - 120 * nT2 / 7));
       kt = Math.max(kt, p.sesso === 'F' ? 1200 : 1500);
-      if(p.obiettivo === 'mantenimento' && kt > m.tdee) kt = Math.round(m.tdee);
+      if((p.obiettivo === 'mantenimento' || p.obiettivo === 'reset') && kt > m.tdee) kt = Math.round(m.tdee);
       var pro = m.pro;
       if(Number(p.eta) >= 65) pro = Math.min(Math.round(adjW * 2), Math.max(pro, Math.round(1.2 * Math.min(w, adjW * 1.2))));
       if(w > ideal * 1.2) pro = Math.min(pro, Math.round(adjW * 2.2));
@@ -27259,7 +27262,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!ok) return ok;
     var p = APP.profile, bmi = (p.peso && p.altezza) ? p.peso / Math.pow(p.altezza / 100, 2) : 22;
     if(bmi < 18.5 && !p._bmiOk) {
-      if(!confirm('Il tuo peso risulta sotto la norma (BMI ' + bmi.toFixed(1).replace('.', ',') + '). Il piano può aiutarti a mangiare in modo regolare, ma ti consigliamo di parlarne anche con un medico. Vuoi continuare?')) return false;
+      if(!confirm('Il tuo peso risulta sotto la norma (indice ' + bmi.toFixed(1).replace('.', ',') + '). Il piano può aiutarti a mangiare in modo regolare, ma ti consigliamo di parlarne anche con un medico. Vuoi continuare?')) return false;
       p._bmiOk = true;
     }
     if(p.obiettivo === 'massa' && p.bf_attuale >= (p.sesso === 'F' ? 32 : 22) && !p._massaOk) {
@@ -27921,7 +27924,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       try { day = (APP.weekPlan || {})[dk]; if(day && window.tkCapDay && APP.profile && APP.profile.macros) window.tkCapDay(day, APP.profile.macros, idx, !!(APP.trainingDays || [])[idx]); } catch(e) {}
     }
     saveState(); rerender();
-    if(same > fixed) notify('Alcuni pasti seguono le tue abitudini e restano simili. Per cambiarli tocca «Cambia» sul pasto.');
+    if(same > fixed) notify('Alcuni pasti seguono le tue abitudini e restano simili. Per cambiarli apri il pasto, tocca «Modifica» e poi «Cambia pasto».');
     return r;
   }
   var _gcd = window.generateCurrentDay;
@@ -28008,7 +28011,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function recentAvg(){
     var keys = Object.keys(APP.dailyData || {}).filter(function(k){ var d = APP.dailyData[k]; return d && d.peso > 0 && (Date.now() - new Date(k + 'T12:00:00')) < 10 * DAY; }).sort();
     var v = keys.slice(-7).map(function(k){ return Number(APP.dailyData[k].peso); });
-    return v.length ? v.reduce(function(a, b){ return a + b; }, 0) / v.length : null;
+    // una pesata sola (o sbagliata) non cambia il piano: con 3 pesate vale quella di mezzo; chi si pesa di rado ne serve due che dicono la stessa cosa
+    if(v.length >= 3) { var o = v.slice().sort(function(a, b){ return a - b; }), h = o.length >> 1; return o.length % 2 ? o[h] : (o[h - 1] + o[h]) / 2; }
+    var rari = Object.keys(APP.dailyData || {}).filter(function(k){ var d = APP.dailyData[k]; return d && d.peso > 0 && (Date.now() - new Date(k + 'T12:00:00')) < 35 * DAY; }).sort().slice(-2).map(function(k){ return Number(APP.dailyData[k].peso); }), pw = Number(APP.profile.peso);
+    return rari.length === 2 && (rari[0] - pw) * (rari[1] - pw) > 0 && Math.min(Math.abs(rari[0] - pw), Math.abs(rari[1] - pw)) >= 0.5 ? rari[1] : null;
   }
   function recalc(newW, why){
     var p = APP.profile; if(!p || !p.macros) return false;
@@ -28323,11 +28329,16 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function bmiOf(w){ var p = APP.profile || {}, h = (Number(p.altezza) || 170) / 100; return w / (h * h); }
   function stopLossIfUnder(w){
     var p = APP.profile; if(!p) return false;
+    var spento = false;
+    if(bmiOf(w) < 18.5 && APP.fasting && APP.fasting.enabled) {
+      var _cf = window.confirm; try { window.confirm = function(){ return true; }; fastToggleEnabled(); spento = !APP.fasting.enabled; } catch(e) {} finally { window.confirm = _cf; }
+      if(spento && ['dimagrimento','peaking','recomposizione'].indexOf(p.obiettivo) < 0) setTimeout(function(){ notify('Il tuo peso è sotto la norma: ho spento il digiuno. Ti consigliamo di parlarne con un medico.'); }, 900);
+    }
     if(bmiOf(w) < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(p.obiettivo) >= 0) {
       p.obiettivo = 'mantenimento'; p._goalV = 0; p.macros = calcMacros(p);
       for(var i = 0; i < 7; i++) { try { window.tkRebalanceDay && window.tkRebalanceDay(i); } catch(e) {} }
       saveState();
-      setTimeout(function(){ notify('Il tuo peso è sotto la norma: l’obiettivo è passato a “Mantenermi”. Ti consigliamo di parlarne con un medico.'); }, 900);
+      setTimeout(function(){ notify('Il tuo peso è sotto la norma: l’obiettivo è passato a “Mantenermi”' + (spento ? ' e il digiuno è spento' : '') + '. Ti consigliamo di parlarne con un medico.'); }, 900);
       return true;
     }
     return false;
@@ -28491,7 +28502,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(window.tkScanClose && tkScanClose()) return true;
     if(window.tkCasaClose && tkCasaClose()) return true;
     if(window.tkFilmClose && tkFilmClose()) return true;
-    var ids = ['tk-sheet', 'ricetta-overlay'];
+    var ids = ['tkAllenaBox', 'tk-sheet', 'modal-obiettivo', 'ricetta-overlay'];
     for(var i = 0; i < ids.length; i++) { var e = document.getElementById(ids[i]); if(e) { e.remove(); return true; } }
     var l = document.getElementById('legal-modal-overlay');
     if(l && l.classList.contains('open') && typeof closeLegal === 'function') { closeLegal(); return true; }
@@ -28620,7 +28631,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var mine = day && Object.keys(day).some(function(k){ return Array.isArray(day[k]) && day[k].some(tkMio); });
     if(day && hasMeals({ lun: day }) && !confirm((APP.menuLocked ? 'Hai fissato questo menù.\n\n' : '') + 'Vuoi un menù nuovo per ' + DAYN[i] + '?'
       + (mine ? ' Gli alimenti che hai aggiunto tu restano.' : '')
-      + '\n\nQuello di adesso non si perde: se cambi idea tocca «Torna al menù di prima».')) return;
+      + '\n\nQuello di adesso non si perde: se cambi idea tocca «Torna indietro», in alto nel Piano.')) return;
     var s = snap(i, 'crea');
     // una domanda sola: quella qui sopra vale anche per i passaggi interni
     var r, _cf = window.confirm; window._tkInCrea = true; window.confirm = function(){ return true; };
@@ -28637,7 +28648,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(!Array.isArray(APP.menuHist)) APP.menuHist = APP.menuPrev ? [APP.menuPrev] : [];
     var s = APP.menuHist[APP.menuHist.length - 1]; if(!s) return;
     var label = s.day == null ? 'la settimana' : DAYN[s.day];
-    if(noAsk !== true && !confirm('Annullare l’ultimo cambio (' + window.tkHistLabel(s) + ') e rimettere il menù di prima per ' + label + '?')) return;
+    if(noAsk !== true && !confirm('Annullare l’ultimo cambio: ' + window.tkHistLabel(s) + '? Vuoi rimettere il menù di prima per ' + label + '?')) return;
     APP.menuHist.pop();
     var back = APP.menuHist[APP.menuHist.length - 1] || null;
     if(s.day != null) APP.currentWeekDay = s.day; // si vede subito il giorno rimesso
@@ -28675,7 +28686,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   });
   window.tkMenuLock = function(){
     if(APP.menuLocked) {
-      if(!confirm('Sbloccare il menù?\n\nDal prossimo lunedì TATANKA preparerà di nuovo un menù nuovo ogni settimana.')) return;
+      if(!confirm('Sbloccare il menù?\n\nDal prossimo lunedì TATANKA preparerà un menù nuovo ogni settimana.')) return;
       APP.menuLocked = false; saveState();
       notify('Menù sbloccato: ogni lunedì ne arriva uno nuovo');
     } else {
@@ -28693,7 +28704,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       var box = document.getElementById('af-res'); if(!box) return r;
       var old = box.querySelector('.tk-acts'); if(old) old.remove();
       var d = document.createElement('div'); d.className = 'tk-acts tk-af-mine';
-      d.innerHTML = '<button onclick="tkAfCustom()">➕ Non c’è? Aggiungi un alimento tuo</button>';
+      d.innerHTML = '<button onclick="tkAfCustom()">Non c’è? Aggiungi un alimento tuo</button>';
       box.insertBefore(d, box.firstChild);
     } catch(e) {}
     return r;
@@ -28809,7 +28820,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   };
   window.tkMenuReuse = function(i){
     var e = (APP.menuArchive || [])[i]; if(!e) return;
-    if(!confirm('Usare di nuovo il menù «' + rangeLabel(e).toLowerCase() + '» per questa settimana?\n\nQuello di adesso non si perde: se cambi idea tocca «Torna al menù di prima».')) return;
+    if(!confirm('Usare di nuovo il menù «' + rangeLabel(e).toLowerCase() + '» per questa settimana?\n\nQuello di adesso non si perde: se cambi idea tocca «Torna indietro», in alto nel Piano.')) return;
     var s = snap(null, 'riusa');
     var plan = copy(e.plan);
     DAYS.forEach(function(dk){ if(plan[dk]) APP.weekPlan[dk] = plan[dk]; });
@@ -28836,7 +28847,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       var s = APP.menuPrev, i = curIdx();
       var showUndo = s && (s.day == null || s.day === i);
       var row = document.createElement('div'); row.id = 'tk-mh-row'; row.className = 'tk-mh-row';
-      row.innerHTML = (showUndo ? '<button class="btn btn-outline btn-sm tk-undo" onclick="tkMenuUndo()">↩️ Torna al menù di prima</button>' : '')
+      row.innerHTML = (showUndo ? '<button class="btn btn-outline btn-sm tk-undo" onclick="tkMenuUndo()">Torna indietro</button>' : '')
         + '<button class="btn btn-outline btn-sm tk-lock' + (APP.menuLocked ? ' on' : '') + '" onclick="tkMenuLock()">' + (APP.menuLocked ? '📌 Menù fissato' : '📌 Fissa questo menù') + '</button>'
         + '<button class="btn btn-outline btn-sm" onclick="tkMenuHistory()">🗂️ Settimane passate' + ((APP.menuArchive || []).length ? ' (' + APP.menuArchive.length + ')' : '') + '</button>';
       if(APP.menuLocked) row.insertAdjacentHTML('beforeend', '<div class="tk-mh-lockinfo">Il menù resta uguale anche le prossime settimane. Ogni modifica è già salvata sul telefono.</div>');
@@ -28932,7 +28943,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     for(var i = 0; i < 7; i++) {
       var d = new Date(mon); d.setDate(mon.getDate() + i);
       var k = keyOf(d), dd = (APP.dailyData || {})[k] || {}, log = dd.mangiato || null;
-      var future = d > new Date();
+      var future = d > new Date() && d.toDateString() !== new Date().toDateString(); // oggi, anche la mattina, non è «deve ancora arrivare»
       var row = { i: i, date: d, key: k, future: future, log: log, t: dd.obiettivo || null };
       if(log) {
         var s = { kcal: 0, pro: 0 }; Object.keys(log).forEach(function(mk){ s.kcal += log[mk].kcal || 0; s.pro += log[mk].pro || 0; });
@@ -28951,7 +28962,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function verdict(kcal, target){
     if(!(target > 0)) return { c: GREY, t: '' };
     var r = kcal / target, diff = Math.round(kcal - target);
-    if(Math.abs(r - 1) <= 0.05) return { c: GREEN, t: 'In linea ✅', d: diff };
+    if(Math.abs(r - 1) <= 0.05) return { c: GREEN, t: 'In linea', d: diff };
     if(Math.abs(r - 1) <= 0.10) return { c: YELLOW, t: (diff > 0 ? 'Un po’ sopra' : 'Un po’ sotto'), d: diff };
     return { c: RED, t: (diff > 0 ? 'Sopra' : 'Sotto'), d: diff };
   }
@@ -29006,7 +29017,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       h += '<div class="tk-wk-card tk-wk-sum" style="cursor:default"><div class="top"><b>' + fmt(T.kcal) + ' su ' + fmt(T.target) + ' kcal</b><span class="st" style="color:' + v.c + '">' + esc(v.t) + '</span></div>'
         + '<small>' + diffText(v.d) + ' rispetto al piano · proteine ' + fmt(T.pro) + ' su ' + fmt(T.proT) + ' g</small>'
         + '<div class="tk-wk-bar"><i style="width:' + pct + '%;background:' + v.c + '"></i></div>'
-        + '<small>Contano i ' + T.full + (T.full === 1 ? ' giorno' : ' giorni') + ' con tutti i pasti segnati come mangiati.</small></div>';
+        + '<small>' + (T.full === 1 ? 'Conta il giorno' : 'Contano i ' + T.full + ' giorni') + ' con tutti i pasti segnati come mangiati.</small></div>';
     } else {
       h += '<div class="ios-foot" style="padding-top:0">' + (T.withData ? 'Ancora nessun giorno con tutti i pasti segnati.' : 'Nessun pasto segnato come mangiato in questa settimana.') + '</div>';
     }
@@ -29015,7 +29026,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       if(!d.log) return '<div class="tk-wk-day" style="cursor:default"><span class="dot" style="background:' + GREY + '"></span><span class="nm">' + name + '<small>' + (d.future ? 'Deve ancora arrivare' : 'Nessun pasto segnato') + '</small></span><span class="vl">—</span></div>';
       var v = d.full ? verdict(d.kcal, d.t && d.t.kcal) : { c: GREY }, open = _open[d.key];
       var miss = d.t && d.t.meals ? d.t.meals - d.n : 0;
-      var sub = d.full ? d.n + ' pasti segnati' : (d.today ? 'Oggi, in corso · ' : '') + d.n + ' di ' + d.t.meals + ' pasti segnati';
+      var sub = d.full ? d.n + (d.n === 1 ? ' pasto segnato' : ' pasti segnati') : (d.today ? 'Oggi, in corso · ' : '') + d.n + ' di ' + d.t.meals + (d.t.meals === 1 ? ' pasto segnato' : ' pasti segnati');
       var right = d.full ? '<small style="color:' + v.c + '">' + diffText(v.d) + '</small>' : '<small style="color:var(--ios-label2)">' + (miss === 1 ? 'manca 1 pasto' : 'mancano ' + miss + ' pasti') + '</small>';
       var row = '<div class="tk-wk-day" onclick="tkWeekToggle(\'' + d.key + '\',' + back + ')"><span class="dot" style="background:' + v.c + '"></span>'
         + '<span class="nm">' + name + '<small>' + sub + '</small></span>'
@@ -29028,7 +29039,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       }
       return row;
     }).join('') + '</div>'
-      + '<div class="ios-foot">Verde: entro il 5% del piano. Giallo: entro il 10%. Rosso: oltre. Grigio: non tutti i pasti sono segnati, il giorno non entra nel conto. Tocca un giorno per vedere cosa hai mangiato.</div>';
+      + '<div class="ios-foot">Verde: entro il 5% del piano. Arancio: entro il 10%. Rosso: oltre. Grigio: non tutti i pasti sono segnati, il giorno non entra nel conto. Tocca un giorno per vedere cosa hai mangiato.</div>';
     var o = document.getElementById('tk-sheet');
     if(o && o.getAttribute('data-wk')) { o.firstChild.innerHTML = h; return; }
     if(o) o.remove();
@@ -29069,7 +29080,17 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
 .tko-peso button { background: var(--ios-accent, #d32f2f); color: #fff; margin-left: auto; }
 .tko-water { display: flex; gap: 6px; align-items: center; flex: none; }
 .tko-water button { background: rgba(118,118,128,.14); color: var(--ios-label, #1c1c1e); padding: 7px 12px; font-size: 18px; line-height: 1; }
-.tko-water button.plus { background: #0a84ff; color: #fff; }
+.tko-water button.plus { background: #0071e3; color: #fff; font-size: 16px; font-weight: 700; padding: 13px 12px; white-space: nowrap; }
+.tko-water button { min-height: 44px; }
+.tko-bic { padding: 0 16px 14px 52px; }
+.tko-bic .apri { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; width: 100%; min-height: 44px; padding: 4px 0; background: none; border: 0; font-family: var(--font-body); font-size: 15px; color: var(--ios-label, #1c1c1e); text-align: left; cursor: pointer; }
+.tko-bic .apri .c { color: #0071e3; font-weight: 700; }
+html[data-theme="dark"] .tko-bic .apri .c { color: #4ca6ff; }
+.tko-bic .sc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 10px; }
+.tko-bic .sc button { min-height: 54px; border: 2px solid transparent; border-radius: 12px; background: rgba(118,118,128,.14); color: var(--ios-label, #1c1c1e); font-family: var(--font-body); font-size: 17px; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+.tko-bic .sc button.si { border-color: #0071e3; background: rgba(0,113,227,.12); }
+.tko-bic .sc small { display: block; font-size: 13px; font-weight: 400; color: var(--ios-label2, #6e6e73); }
+.tko-bic p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ios-label2, #6e6e73); }
 .tko-step .tko-lnk { background: none; color: var(--ios-accent, #d32f2f); padding: 4px 0; font-size: 14px; }
 .tko-done { padding: 14px; display: flex; gap: 10px; align-items: center; font-size: 16px; font-weight: 600; color: var(--ios-label, #1c1c1e); }
 .tko-day { display: flex; gap: 16px; align-items: center; }
@@ -29164,11 +29185,15 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   }
 
   // ───────── 1. Da fare oggi ─────────
-  function glassesGoal(c){ return Math.max(4, Math.round(c.water * 4)); } // un bicchiere = 250 ml
+  // Acqua: si conta in ml. Fino alla 5.17 td.acqua erano bicchieri da 250 ml: i giorni già segnati restano giusti
+  var BICC = [150, 200, 250, 330, 500], _bicc = false;
+  function acquaMl(td){ var v = Number(td.acqua_ml); return td.acqua_ml != null && v >= 0 ? v : (Number(td.acqua) || 0) * 250; }
+  function mioBicc(p){ var v = Number(p && p.bicchiere); return BICC.indexOf(v) !== -1 ? v : 200; }
+  function litri(ml){ return String(Math.round(ml / 10) / 100).replace('.', ','); }
   function todoHtml(c){
     var pesoOk = !!c.td.peso;
     var nE = c.keys.filter(function(k){ return c.eaten[k]; }).length, pastiOk = c.keys.length && nE >= c.keys.length;
-    var g = Number(c.td.acqua) || 0, gG = glassesGoal(c), acquaOk = g >= gG;
+    var g = acquaMl(c.td), gB = mioBicc(c.p), acquaOk = g >= Math.round(c.water * 1000);
     var tempOk = !!c.td.temp, misOk = pesoOk && tempOk;
     var n = (misOk ? 1 : 0) + (pastiOk ? 1 : 0) + (acquaOk ? 1 : 0);
     var h = '<div class="ios-sec">Da fare oggi<small>' + n + ' di 3</small></div><div class="ios-card tko-todo" id="tko-todo">';
@@ -29178,7 +29203,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     // 1 · misure del mattino: peso e temperatura (v5.1)
     h += '<div class="tko-step' + (misOk ? ' ok' : ' tko-hot') + '" id="tko-misure"><span class="tko-num">' + (misOk ? CHECK : '1') + '</span><div class="tko-tx">';
     if(misOk) h += '<b>Misure del mattino: ' + String(c.td.peso).replace('.', ',') + NB + 'kg · ' + String(c.td.temp).replace('.', ',') + NB + '°C</b><button class="tko-lnk" onclick="openDatiGiornalieri()">Modifica o aggiungi misure</button>';
-    else h += '<b>' + (pesoOk ? 'Manca la temperatura' : 'Misure del mattino') + '</b><small>Appena sveglio, prima di mangiare, sempre allo stesso modo. Peso e temperatura insieme dicono al piano se deve cambiare.</small>'
+    else h += '<b>' + (pesoOk ? 'Manca la temperatura' : 'Misure del mattino') + '</b><small>Appena in piedi, prima di mangiare, sempre allo stesso modo. Peso e temperatura insieme dicono al piano se deve cambiare.</small>'
       + '<div class="tko-peso tko-mis">'
       + (pesoOk ? '' : '<label><input id="tko-peso-in" inputmode="decimal" placeholder="es. ' + esc(String(c.p.peso || '').replace('.', ',')) + '" aria-label="Peso di oggi in kg" onkeydown="if(event.key===\'Enter\')tkSavePeso()"><span>kg</span></label>')
       + '<label><input id="tko-temp-in" inputmode="decimal" placeholder="es. 36,5" aria-label="Temperatura di oggi in gradi" onkeydown="if(event.key===\'Enter\')tkSavePeso()"><span>°C</span></label>'
@@ -29186,18 +29211,24 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     h += '</div></div>';
     // 2 · pasti
     h += '<div class="tko-step' + (pastiOk ? ' ok' : '') + '"><span class="tko-num">' + (pastiOk ? CHECK : '2') + '</span><div class="tko-tx">'
-      + '<b>Segna i pasti quando li mangi</b><small>' + nE + ' di ' + c.keys.length + ' pasti · tocca «Mangiato» qui sotto</small></div></div>';
+      + '<b>Segna i pasti quando li mangi</b><small>' + nE + ' di ' + c.keys.length + (c.keys.length === 1 ? ' pasto' : ' pasti') + ' · tocca «Mangiato» qui sotto</small></div></div>';
     // 3 · acqua
     h += '<div class="tko-step' + (acquaOk ? ' ok' : '') + '"><span class="tko-num">' + (acquaOk ? CHECK : '3') + '</span><div class="tko-tx">'
-      + '<b>Bevi ' + String(c.water).replace('.', ',') + ' litri d’acqua</b><small>' + g + ' di ' + gG + ' bicchieri</small></div>'
-      + '<div class="tko-water">' + (g > 0 ? '<button aria-label="Togli un bicchiere" onclick="tkWater(-1)">−</button>' : '') + '<button class="plus" aria-label="Aggiungi un bicchiere" onclick="tkWater(1)">+</button></div></div>';
+      + '<b>Acqua: ' + String(c.water).replace('.', ',') + NB + 'litri</b><small id="tko-acqua">' + litri(g) + ' di ' + String(c.water).replace('.', ',') + NB + 'litri</small></div>'
+      + '<div class="tko-water">' + (g > 0 ? '<button aria-label="Togli ' + Math.min(gB, g) + ' ml" onclick="tkWater(-1)">−</button>' : '') + '<button class="plus" aria-label="Aggiungi ' + gB + ' ml" onclick="tkWater(1)">+' + NB + gB + NB + 'ml</button></div></div>'
+      + '<div class="tko-bic"><button type="button" class="apri" aria-expanded="' + _bicc + '" onclick="tkBiccApri()"><span>Il mio bicchiere: <b>' + (gB === 500 ? 'bottiglietta, 500' : gB) + NB + 'ml</b></span><span class="c">' + (_bicc ? 'Chiudi' : 'Cambia') + '</span></button>'
+      + (_bicc ? '<div class="sc" role="group" aria-label="Quanto tiene il tuo bicchiere">' + BICC.map(function(v){ return '<button type="button" aria-pressed="' + (v === gB) + '" class="' + (v === gB ? 'si' : '') + '" onclick="tkBicc(' + v + ')">' + v + '<small>' + ({150:'piccolo', 200:'normale', 250:'grande', 330:'lattina', 500:'bottiglietta'})[v] + '</small></button>'; }).join('') + '</div>' : '')
+      + '<p>È un’indicazione: anche frutta, verdura e minestre contengono acqua.</p></div>';
     return h + '</div>';
   }
   window.tkWater = function(d){
     if(window.tkFresco) tkFresco();
-    var td = today(); td.acqua = Math.max(0, Math.min(30, (Number(td.acqua) || 0) + d));
+    var td = today(), ml = Math.max(0, Math.min(8000, acquaMl(td) + d * mioBicc(APP.profile)));
+    td.acqua_ml = ml; td.acqua = Math.round(ml / 250);
     saveState(); renderDashboard();
   };
+  window.tkBiccApri = function(){ _bicc = !_bicc; renderDashboard(); };
+  window.tkBicc = function(v){ if(!APP.profile || BICC.indexOf(v) === -1) return; APP.profile.bicchiere = v; _bicc = false; saveState(); renderDashboard(); };
   // Salva il peso passando dai controlli di sempre (numero sensato, avvisi, ricalcolo del piano)
   window.tkSavePeso = function(){
     var inp = document.getElementById('tko-peso-in'), ti = document.getElementById('tko-temp-in');
@@ -29495,7 +29526,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       + '</div></div>';
 
     // Allenamento
-    h += '<div class="ios-card" id="tkp-train" style="margin-top:10px"><div class="tkp-row"><div class="tx"><b>Ti alleni ' + (i === todayIdx() ? 'oggi' : DAYN[i].toLowerCase()) + '?</b><small>' + (isT ? 'Sì: il menù ha un po’ di energia in più e i pasti prima e dopo l’allenamento.' : 'No: giorno di riposo.') + '</small></div>'
+    h += '<div class="ios-card" id="tkp-train" style="margin-top:10px"><div class="tkp-row"><div class="tx"><b>Ti alleni ' + (i === todayIdx() ? 'oggi' : DAYN[i].toLowerCase()) + '?</b><small>' + (isT ? 'Sì: il menù ha un po’ di energia in più.' : 'No: giorno di riposo.') + '</small></div>'
       + '<label class="tkp-sw"><input type="checkbox"' + (isT ? ' checked' : '') + ' onchange="toggleTrainingDay(' + i + ',this.checked)" aria-label="Giorno di allenamento"><span></span></label></div></div>';
 
     // 5:2
@@ -29638,7 +29669,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var o = document.getElementById('tk-sheet'); if(o) o.remove();
     var bg = document.createElement('div'); bg.className = 'tk-sheet-bg'; bg.id = 'tk-sheet';
     bg.innerHTML = '<div class="tk-sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="hd"><b>Aggiungi un pasto</b><button onclick="document.getElementById(\'tk-sheet\').remove()">Chiudi</button></div>'
-      + '<div class="ios-foot" style="padding-top:0">Lo aggiungo a tutti i giorni. Le calorie del giorno restano le stesse: si dividono anche su questo pasto.</div>'
+      + '<div class="ios-foot" style="padding-top:0">' + (miss.length ? 'Lo aggiungo a tutti i giorni. Le calorie del giorno restano le stesse: si dividono anche su questo pasto.' : 'Hai già tutti i pasti: non c’è altro da aggiungere.') + '</div>'
       + '<div class="ios-card">' + miss.map(function(x){ return '<button class="tkp-li" onclick="tkPastoOn(\'' + x[0] + '\')"><span class="tx">' + x[1] + '</span><span class="chev">+</span></button>'; }).join('') + '</div></div>';
     bg.addEventListener('click', function(e){ if(e.target === bg) bg.remove(); });
     document.body.appendChild(bg);
@@ -29748,6 +29779,61 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     [/^miele\b/, 7, 'cucchiaino', 'cucchiaini'],
     [/^zucchero\b/, 5, 'cucchiaino', 'cucchiaini']
   ];
+  // v5.18 · Misure di casa per tutti: quanto pesa una mandorla, una noce, un cucchiaio, una fetta. Pesi medi, parte che si mangia.
+  // [nome, grammi, singolare, plurale]. Si guarda prima questa lista, in ordine; null = restano i grammi
+  var CU = 'cucchiaio', CUI = 'cucchiai', CN = 'cucchiaino', CNI = 'cucchiaini', FE = 'fetta', FEE = 'fette', MA = 'manciata', MAE = 'manciate';
+  var CASA = [
+    // frutta secca e semi
+    [/^mandorle? (a lamelle|affettat)/, 7, CU, CUI], [/^mandorl[ae]\b/, 1.2, 'mandorla', 'mandorle'],
+    [/^noc[ei] del brasile/, 5, 'noce', 'noci'], [/^noc[ei] pecan/, 3, 'noce', 'noci'], [/^noc[ei] di macadamia/, 2.5, 'noce', 'noci'], [/^noc[ei] di cocco|^cocco fresco/, 45, 'pezzo', 'pezzi'], [/^noc[ei]\b/, 4, 'noce', 'noci'],
+    [/^nocciol[ae]\b/, 1.3, 'nocciola', 'nocciole'], [/^anacard[oi]\b/, 1.6, 'anacardio', 'anacardi'], [/^pistacch[io]+\b/, 0.6, 'pistacchio', 'pistacchi'], [/^arachid[ei]\b/, 0.8, 'arachide', 'arachidi'],
+    [/^pinoli\b/, 9, CU, CUI], [/^semi di lino macinat/, 7, CU, CUI], [/^semi di\b/, 10, CU, CUI], [/^uvetta\b/, 10, CU, CUI],
+    [/^datter[oi] medj/, 20, 'dattero', 'datteri'], [/^datter[oi]\b/, 8, 'dattero', 'datteri'], [/^prugn[ae] secc/, 8, 'prugna', 'prugne'], [/^albicocc(a|he) secc/, 7, 'albicocca', 'albicocche'], [/^fic(o|hi) secc/, 18, 'fico', 'fichi'],
+    [/^castagn[ae] secc/, 4, 'castagna', 'castagne'], [/^castagn[ae]\b/, 9, 'castagna', 'castagne'],
+    [/^(mirtilli|ciliegie|lamponi|more|fragole)\b.*(essiccat|disidratat)/, 10, CU, CUI], [/^(mela|pera|banana|mango|ananas|kiwi|papaya|melone)\b.*essiccat/, 30, MA, MAE], [/^(mix|misto) di |^misto frutta/, 30, MA, MAE],
+    [/^cocco (rap|in scaglie)/, 6, CU, CUI], [/^cocco a cubett/, 30, MA, MAE], [/^farina di (mandorl|nocciol|cocco)/, 7, CU, CUI],
+    [/^barrett.*protei|^barrett.*proteica/, 45, 'barretta', 'barrette'], [/^barrett[ae]\b/, 30, 'barretta', 'barrette'],
+    // creme, miele, marmellate, salse
+    [/^(tahina|nutella|nocciolata)\b|^crema (di (pistacch|cocco|mandorl|nocciol|anacard|arachid)|novi \(spalm)/, 15, CU, CUI], [/^(marmellat|confettur)/, 20, CU, CUI], [/^sciroppo d/, 15, CU, CUI], [/^sale (fino|grosso)/, 5, CN, CNI],
+    [/^senape/, 5, CN, CNI], [/^salsa tabasco/, null], [/^aceto\b|^condimento (balsamic|a base)/, 10, CU, CUI], [/^(sugo|ragù|salsa di pomodoro pronto|passata)\b/, 80, 'mestolo', 'mestoli'], [/^concentrato di pomodoro/, 15, CU, CUI],
+    [/^(maionese|ketchup|pesto|salsa|glassa|panna|crema di (oliv|peperon|cocco))\b/, 15, CU, CUI], [/^(burro|strutto|margarin)(?!.*(arachid|mandorl|nocciol|di cacao))/, 10, 'noce', 'noci'],
+    // formaggi
+    [/^(parmigiano|grana|pecorino romano|formaggio (grattugiat|grana|vegetale grattugiat)|ricotta salata)/, 10, CU, CUI], [/^ricotta\b|^formaggio vegetale tipo ricotta|^mascarpone|^quark/, 25, CU, CUI],
+    [/^(philadelphia|formaggio spalmabile|formaggio vegetale (spalmabile|tipo philad)|robiola|stracchino|caprino fresco)/, 20, CU, CUI], [/^sottilett/, 22, 'sottiletta', 'sottilette'], [/^formaggio (fuso a fette|vegetale a fette)/, 20, FE, FEE], [/^bocconcini di mozz/, 45, 'bocconcino', 'bocconcini'], [/^burrata\b/, 125, 'burrata', 'burrate'], [/^petit suisse/, 60, 'vasetto', 'vasetti'], [/^mozzarella per pizza/, null], [/^latte condensato/, 20, CU, CUI],
+    [/^(gorgonzola|taleggio|brie|camembert|pecorino|asiago|fontina|emmental|caciocavallo|provolone|provola|montasio|ragusano|fiore sardo|caprino stag|formaggio (a pasta|di)|scamorza|caciotta|raschera|pannerone|toma|giuncata|primo sale|cacioricotta|feta|sbrinz|castelmagno|galbanino|formaggio vegetale tipo mozz)/, 30, FE, FEE],
+    [/^salamelle/, 100, 'salsiccia', 'salsicce'], [/^coppa del nonno/, 80, 'coppetta', 'coppette'],
+    // salumi e affettati
+    [/^(salame di (cioccolato|soia|tonno)|salsiccia di fegato|(zampone|cotechino)|pancetta affumicata a cubetti|salame tipo|salamelle)/, null], [/^prosciutto cotto|^spalla cotta|^arrosto di (tacchino|pollo) affett|^arrosto di tacchino \(|^pastrami/, 20, FE, FEE], [/^(roastbeef|arrosto di vitello \(cott|lonza di maiale \(cott|porchetta)/, 25, FE, FEE],
+    [/^(prosciutto|mortadella|culatello|fiocco|spalla cruda)\b/, 15, FE, FEE], [/^(bresaola|speck|coppa|capocollo(?! di maiale)|lardo|pancetta (tesa|coppata|arrotolata|stagion)|guanciale|finocchiona|lonza (di maiale cruda|stagion)|filetto di maiale stagion|bondiola)/, 10, FE, FEE], [/^(salame|soppress|sopress|salsiccia (secca|calabr))/, 6, FE, FEE], [/^affettato vegetale|^seitan affettat/, 13, FE, FEE],
+    // carne e pesce già a pezzi
+    [/^hamburger|^burger\b/, 90, 'hamburger', 'hamburger'], [/^wurstel/, 40, 'würstel', 'würstel'], [/^nuggets/, 20, 'pezzo', 'pezzi'], [/^bastoncini di merluzzo/, 28, 'bastoncino', 'bastoncini'], [/^surimi/, 16, 'bastoncino', 'bastoncini'], [/^polpett[ae]\b/, 25, 'polpetta', 'polpette'], [/^falafel/, 20, 'falafel', 'falafel'], [/^cotolett/, 110, 'cotoletta', 'cotolette'], [/^salsicci[ae] di puro|^salamell/, 100, 'salsiccia', 'salsicce'],
+    [/^(tonno|sgombro|filetti di sgombro) in (scatola|salsa)/, 56, 'scatoletta', 'scatolette'], [/^(alici|acciughe) sott/, 4, 'filetto', 'filetti'], [/^salmone affumicato|^pesce spada affum/, 20, FE, FEE],
+    [/^tofu\b/, 125, 'panetto', 'panetti'], [/^hummus/, 20, CU, CUI], [/^lievito alimentare/, 5, CU, CUI], [/^edamame in bacc/, null],
+    // uova: il peso cambia con la misura
+    [/^uovo di cioccolato/, 20, 'ovetto', 'ovetti'], [/^uovo di struzzo/, null], [/^uovo di oca/, 145, 'uovo', 'uova'], [/^uovo di (anatra|tacchino)/, 75, 'uovo', 'uova'], [/^uovo di faraona/, 40, 'uovo', 'uova'], [/^uovo di piccione/, 15, 'uovo', 'uova'], [/^uovo (piccolo|sodo \(piccolo)/, 45, 'uovo', 'uova'], [/^uovo (grande|sodo \(grande)/, 63, 'uovo', 'uova'], [/^uovo grandissimo/, 73, 'uovo', 'uova'],
+    // pane e cereali
+    [/^pane (multicereal|ai cereali|di segale con miele|proteico)/, 30, FE, FEE], [/^(pane )?carasau|^pane carasau/, 35, 'foglio', 'fogli'], [/^pane (arabo|naan|chapati|armeno)/, 60, 'pezzo', 'pezzi'], [/^ciabatta/, 100, 'ciabatta', 'ciabatte'], [/^(focaccia|pizza bianca|schiacciata)/, 80, 'pezzo', 'pezzi'], [/^bagel/, 90, 'bagel', 'bagel'], [/^crostini/, 10, 'crostino', 'crostini'], [/^grissini/, 6, 'grissino', 'grissini'], [/^taralli/, 6, 'tarallo', 'taralli'], [/^friselle/, 35, 'frisella', 'friselle'], [/^waffel/, 8, 'waffel', 'waffel'], [/^panino da hamburger/, 55, 'panino', 'panini'],
+    [/^crusca/, 4, CU, CUI], [/^(fiocchi d.avena|fiocchi di (farro|segale|quinoa)|fiocchi d.orzo|cereali da prima)/, 10, CU, CUI], [/^(fiocchi di mais|corn flakes)/, 30, 'tazza', 'tazze'], [/^(riso|farro|grano saraceno|miglio) soffiat|^quinoa soffiat/, 15, 'tazza', 'tazze'], [/^(farina|semola|semolino)\b/, 10, CU, CUI],
+    [/^(cous cous|bulgur|quinoa|amaranto|miglio|farro|orzo|grano saraceno|sorgo|teff|avena decort|segale \(ch|kamut)/, 15, CU, CUI],
+    [/^riso\b.*\bcrudo/, 15, CU, CUI], [/^riso\b.*\bcotto/, 25, CU, CUI],
+    // legumi
+    [/^(fagiolini|piselli freschi)/, null], [/^(ceci|fagioli|lenticchie|piselli|fave|cicerchia|lupini|soia edamame|edamame)\b.*(cott|scatola|vetro|salamoia|surgelat|sgusciat|fresch)/, 25, CU, CUI], [/^(ceci|fagioli|lenticchie|piselli|fave|cicerchia|lupini|soia gialla)\b/, 15, CU, CUI],
+    // dolci
+    [/^pan di stelle \(merend|^(kinder (brioss|colazione)|fiesta|girella|tartina|buond|camille|merendina|pinguino|kinder d.lice)/, 35, 'merendina', 'merendine'], [/^crostatina/, 40, 'crostatina', 'crostatine'], [/^(muffin)/, 50, 'muffin', 'muffin'], [/^plumcake/, 35, 'plumcake', 'plumcake'], [/^tre marie cornetto/, 55, 'cornetto', 'cornetti'], [/^cornetto classico \(algida/, 75, 'cornetto gelato', 'cornetti gelato'],
+    [/^(oro saiwa|osvego|savoiardi|lingue di gatto|tarallucci|pampam|amaretti di)/, 7, 'biscotto', 'biscotti'], [/^(cantucc|amaretti morb|settembrini|cuor di mela|nascondini|gocciole \(|macine)/, 12, 'biscotto', 'biscotti'], [/^(pan di stelle|abbracci|frollini|crumiri|gran cereale|fibrattiva|plus integrali|cruscoro|paste di meliga|campagnole|sfoglie|chocolate chip)/, 9, 'biscotto', 'biscotti'],
+    [/^(cioccolato|nocciolato|tavoletta)\b/, 10, 'quadretto', 'quadretti'], [/^(bacio perugina|rocher|pocket coffee|mon ch|gianduiotto|torroncini)/, 12, 'pezzo', 'pezzi'], [/^(rossana|galatine|golia)/, 5, 'caramella', 'caramelle'], [/^kinder cereali/, 24, 'barretta', 'barrette'], [/^(pandoro|panettone|colomba)/, 80, FE, FEE], [/^(sacher|crostata|strudel|torta|millefoglie)/, 100, FE, FEE], [/^(magnum|cucciolone)/, 80, 'gelato', 'gelati'], [/^(ghiacciolo|calippo)/, 75, 'ghiacciolo', 'ghiaccioli'], [/^(tiramis|coppa del nonno)/, 80, 'coppetta', 'coppette'],
+    [/^loacker|^gocciole wafer/, 9, 'wafer', 'wafer'], [/^(cannolo|pasticciotto)/, 90, 'pezzo', 'pezzi'], [/^bab[aà]\b/, 50, 'babà', 'babà'], [/^(carte d.or|gelato|barattolino)/, 50, 'pallina', 'palline'], [/^(torrone|mandorlato)/, 20, 'pezzo', 'pezzi'],
+    // pizze
+    [/^(pizza|italpizza)\b.*al taglio/, 150, 'trancio', 'tranci'], [/^(buitoni|cameo|esselunga|italiamo|coop|pam|roncadin|findus|pizza)\b/, 330, 'pizza intera', 'pizze intere'],
+    // verdure
+    [/^patat[ae] dolc/, 180, 'patata dolce', 'patate dolci'], [/^patate novelle/, 45, 'patata', 'patate'], [/^patat[ae]\b/, 150, 'patata', 'patate'], [/^carot[ae]\b/, 80, 'carota', 'carote'], [/^pomodorini/, 15, 'pomodorino', 'pomodorini'], [/^pomodori da insalata/, 120, 'pomodoro', 'pomodori'], [/^pomodori pelati/, 80, 'pomodoro', 'pomodori'], [/^pomodori secchi/, 7, 'pomodoro', 'pomodori'], [/^peperon[ei]\b/, 180, 'peperone', 'peperoni'], [/^melanzane$/, 300, 'melanzana', 'melanzane'], [/^melanzane grigl/, 15, FE, FEE], [/^zucchin[ae]\b/, 200, 'zucchina', 'zucchine'], [/^cetriolin/, 8, 'cetriolino', 'cetriolini'], [/^cetriol[oi]\b/, 200, 'cetriolo', 'cetrioli'], [/^fiori di zucca/, 10, 'fiore', 'fiori'], [/^ravanelli/, 10, 'ravanello', 'ravanelli'], [/^sedano \(/, 40, 'costa', 'coste'], [/^finocchi\b/, 200, 'finocchio', 'finocchi'], [/^asparagi/, 20, 'asparago', 'asparagi'], [/^cipollott/, 25, 'cipollotto', 'cipollotti'], [/^cipolle\b/, 120, 'cipolla', 'cipolle'], [/^aglio/, 4, 'spicchio', 'spicchi'], [/^porri/, 130, 'porro', 'porri'], [/^scalogno/, 25, 'scalogno', 'scalogni'], [/^funghi champ/, 18, 'fungo', 'funghi'], [/^funghi portob/, 85, 'fungo', 'funghi'], [/^cavoletti/, 20, 'cavoletto', 'cavoletti'], [/^cuori di carciof/, 30, 'cuore', 'cuori'], [/^barbabietola/, 100, 'barbabietola', 'barbabietole'], [/^alga nori/, 3, 'foglio', 'fogli'], [/^capperi|^spirulina/, 5, CN, CNI], [/^pannocchie di mais baby/, 10, 'pannocchietta', 'pannocchiette'],
+    [/^(lattuga|lattughino|rucola|misticanza|radicchio|indivia|scarola)/, 50, 'ciotola', 'ciotole'],
+    // frutta fresca che prima aveva solo i grammi
+    [/^fragol[ae]\b/, 15, 'fragola', 'fragole'], [/^cilieg(ia|ie)\b/, 7, 'ciliegia', 'ciliegie'], [/^uva\b/, 100, 'grappolino', 'grappolini'], [/^(mirtill|lampon|more\b)/, 40, MA, MAE], [/^limon[ei]\b/, 80, 'limone', 'limoni'], [/^(melone|cocomero|anguria)\b/, 200, FE, FEE], [/^ananas\b/, 80, FE, FEE], [/^litchi/, 10, 'litchi', 'litchi'], [/^maracuja/, 20, 'maracuja', 'maracuja'], [/^papaya/, 300, 'papaya', 'papaye'], [/^oliv[ae]\b/, 4, 'oliva', 'olive']
+  ];
+  function diCasa(n){ for(var i = 0; i < CASA.length; i++) if(CASA[i][0].test(n)) return CASA[i][1] ? { g: CASA[i][1], one: CASA[i][2], many: CASA[i][3], casa: true } : null; return undefined; }
+  // piccoli (mandorle, biscotti, datteri): si contano interi. Cucchiai, fette grandi e frutta: anche a mezzi
+  function passoDi(p){ return p.g <= 25 && !/cucchia|manciat|tazz|noce\b.*burro/.test(p.one) ? 1 : 0.5; }
   var NO_PZ = /essicc|disidrat|succo|spremut|sciropp|in scatola|frullat|pur[eè]|purea|cott[ae]\b|compost|confettur|marmellat|polvere|liofilizz|candit|surgel|centrifug|estratt|torta|crostat|gelato|\bcon\b|frittat|strapazz|liquid|pastorizz|da bere|carasau|grattugiat|pangrattato|ripien/;
   var LIQ = /^(latte|succo|spremut|acqua|t[eè](?:\s|$)|tisan|infus|camomill|caff[eè]|cappuccin|brodo|kefir|bevanda|bibita|frullato|centrifugat|estratto|birra|vino|aranciata|cola\b|yogurt da bere|latticello|karkad|cioccolata calda)/;
   var NO_LIQ = /polvere|condensat|liofilizz|crema di latte|in grani|macinat/;
@@ -29768,15 +29854,17 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
       if(/whey|casein|protein|isolate|iso-fuji|syntha|vegapro|vegan blend|warrior blend|platinum vegan|collagene/.test(ni)) return { g: 30, one: 'misurino', many: 'misurini' };
       return null;
     }
-    var n = nm(f); if(NO_PZ.test(n)) return null;
+    var n = nm(f), k = diCasa(n); if(k !== undefined) return k;
+    if(NO_PZ.test(n)) return null;
     for(var i = 0; i < PZ.length; i++) if(PZ[i][0].test(n)) return { g: PZ[i][1], one: PZ[i][2], many: PZ[i][3] };
     return null;
   }
   function cntTxt(c){ var w = Math.floor(c), h = (c - w) >= 0.5; return (w ? String(w) : '') + (h ? '½' : '') || '½'; }
   function pieceText(p, grams){
-    var c = Math.max(0.5, Math.round(grams / p.g * 2) / 2), nm2 = c > 1 ? p.many : p.one;
+    var u = passoDi(p), c = Math.max(u, Math.round(grams / p.g / u) * u), nm2 = c > 1 ? p.many : p.one;
     // se il numero di pezzi è solo approssimato, prima i grammi
-    if(Math.abs(grams - c * p.g) / Math.max(1, grams) > 0.15) return Math.round(grams) + ' g (circa ' + cntTxt(c) + ' ' + nm2 + ')';
+    if(Math.abs(grams - c * p.g) / Math.max(1, grams) > 0.15 && p.g > 3) return Math.round(grams) + ' g (circa ' + cntTxt(c) + ' ' + nm2 + ')';
+    if(c > 4 && /^(cucchia|mestol|manciat)/.test(p.one)) return Math.round(grams) + ' g (' + cntTxt(c) + ' ' + nm2 + ')';
     return cntTxt(c) + ' ' + nm2 + ' (' + Math.round(grams) + ' g)';
   }
   function cupOf(f){ return /^caff[eè]/.test(nm(f)) ? { ml: 30, one: 'tazzina', many: 'tazzine' } : { ml: 200, one: 'bicchiere', many: 'bicchieri' }; }
@@ -29785,7 +29873,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     if(isLiquid(f)) return Math.round(grams) + ' ml';
     return Math.round(grams) + ' g';
   }
-  window.tkPieceOf = pieceOf; window.tkIsLiquid = isLiquid; window.tkQtyText = qtyText;
+  window.tkPieceOf = pieceOf; window.tkPasso = passoDi; window.tkIsLiquid = isLiquid; window.tkQtyText = qtyText;
 
   // Come si legge la quantità ovunque (Oggi, Piano, Modifica, lista)
   var _qd = window.getFoodQtyDisplay, _ul = window.getFoodUnitLabel, _gs = window.getFoodGramsSub;
@@ -29797,7 +29885,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   window.tkEdQty = function(dk, mk, i, dir){
     var f = (((APP.weekPlan || {})[dk] || {})[mk] || [])[i]; if(!f) return;
     var g0 = f.grams || 0, g, p = pieceOf(f);
-    if(p) { var half = p.g / 2; g = Math.max(half, (Math.round(g0 / half) + dir) * half); }
+    if(p) { var half = p.g * passoDi(p); g = Math.round(Math.max(half, (Math.round(g0 / half) + dir) * half) * 10) / 10; }
     else if(isLiquid(f)) { var st = g0 >= 100 ? 50 : 10; g = Math.max(10, Math.round(g0 / st) * st + dir * st); }
     else { var s2 = f._isRecipe ? 10 : (g0 >= 100 ? 10 : 5); g = Math.max(f._isRecipe ? 20 : 5, g0 + dir * s2); }
     updateFoodGrams(dk, mk, i, g); window.tkEditMeal(dk, mk);
@@ -29806,7 +29894,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   // Le unità che si possono scegliere per un alimento
   function unitsFor(f){
     var p = pieceOf(f);
-    if(p) return { def: 'pz', qty: 1, list: [['pz', p.many + ' (1 ' + p.one + ' = ' + p.g + ' g)'], ['g', 'grammi']] };
+    if(p) return { def: 'pz', qty: p.g < 3 ? 10 : p.g < 5 ? 5 : 1, list: [['pz', p.many], ['g', 'grammi']] };
     if(isLiquid(f)) { var c = cupOf(f); return { def: 'ml', qty: c.ml, list: [['ml', 'ml'], ['cup', c.many + ' (1 = ' + c.ml + ' ml)']] }; }
     return { def: 'g', qty: f.cat === 'Integratori' ? 5 : (f.portion || 100), list: [['g', 'grammi']] };
   }
@@ -29875,9 +29963,9 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var grams = Math.round(gramsFrom(f, parseFloat(q.value) || 0, u ? u.value : 'g')) || 0;
     var m = calcFoodMacros(f, grams), s = function(id){ return document.getElementById(id); };
     if(s('db-det-kcal')) s('db-det-kcal').textContent = m.kcal;
-    if(s('db-det-pro')) s('db-det-pro').textContent = m.pro;
-    if(s('db-det-cho')) s('db-det-cho').textContent = m.cho;
-    if(s('db-det-fat')) s('db-det-fat').textContent = m.fat;
+    if(s('db-det-pro')) s('db-det-pro').textContent = String(m.pro).replace('.', ',');
+    if(s('db-det-cho')) s('db-det-cho').textContent = String(m.cho).replace('.', ',');
+    if(s('db-det-fat')) s('db-det-fat').textContent = String(m.fat).replace('.', ',');
     if(s('db-det-lbl')) s('db-det-lbl').textContent = qtyText(f, grams);
     f._grams = grams; f._total = m; f._unit = isLiquid(f) ? 'ml' : 'g'; f._qty = grams;
   };
@@ -29887,9 +29975,12 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var q = document.getElementById('db-det-qty'), u = document.getElementById('db-det-unit');
     if(f && q && u && (u.value === 'pz' || u.value === 'cup')) {
       // la vecchia funzione conosce solo grammi e ml: le passo i grammi
-      var g = Math.round(gramsFrom(f, parseFloat(q.value) || 0, u.value));
+      var g = Math.round(gramsFrom(f, parseFloat(q.value) || 0, u.value) * 10) / 10, uu = u.value;
       u.insertAdjacentHTML('beforeend', '<option value="g">g</option>');
       q.value = g; u.value = 'g';
+      var rr = _afd.apply(this, arguments);
+      try { if(window.tkAfUnit && document.getElementById('af-n')) tkAfUnit(uu); } catch(e) {}
+      return rr;
     }
     return _afd.apply(this, arguments);
   };
@@ -29904,7 +29995,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     fol: { c: '#30b85a', t: 'Dopo il ciclo',
       cosa: 'L’energia sale e il corpo usa bene i carboidrati. Sono i giorni migliori per spingere in allenamento.',
       mangia: ['Carboidrati intorno all’allenamento (prima e dopo): li usi bene', 'Proteine a ogni pasto, per costruire muscolo', 'Continua con verdura e frutta di stagione'],
-      peso: 'In questi giorni il peso è il più affidabile: è il momento giusto per pesarti e per il controllo.',
+      peso: 'In questi giorni il peso è il più affidabile: è il momento giusto per pesarti e prendere le misure.',
       all: 'Buon momento per gli allenamenti più duri e per provare a salire con i carichi.' },
     ovu: { c: '#ff9f0a', t: 'Ovulazione',
       cosa: 'L’energia è al massimo. Qualcuna sente un leggero gonfiore o un piccolo dolore al basso ventre.',
@@ -29922,10 +30013,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
   function cycleNow(when){
     var p = APP.profile; if(!p || p.sesso !== 'F') return null;
     var c = p.ciclo;
-    if(!c) return { ask: true };
+    if(!c) return Number(p.eta) > 58 ? { off: true } : { ask: true };
     if(!c.on || !c.start) return { off: true };
     var len = Math.min(45, Math.max(21, +c.len || 28)), dur = Math.min(10, Math.max(2, +c.dur || 5));
-    var diff = Math.floor(((when || today0()) - new Date(c.start + 'T12:00:00')) / 864e5);
+    var diff = Math.round(((when || today0()) - new Date(c.start + 'T12:00:00')) / 864e5); // round: con l'ora legale un giorno ha 23 ore
     if(isNaN(diff) || diff < 0) return { off: true };
     var day = diff % len + 1, ovu = len - 14, ph;
     if(day <= dur) ph = 'mes'; else if(day < ovu - 1) ph = 'fol'; else if(day <= ovu + 1) ph = 'ovu'; else ph = 'lut';
@@ -30005,7 +30096,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     saveState(); notify('Annullato: torna la data di prima'); rr();
   };
   window.tkCycleMore = function(b){ var m = document.getElementById('tkc-more'); if(!m) return; var on = m.classList.toggle('on'); b.textContent = on ? 'Chiudi' : 'Cosa mangiare'; };
-  window.tkCycleNo = function(){ APP.profile.ciclo = { on: false }; saveState(); notify('Va bene. Puoi attivarlo quando vuoi da Io → I tuoi dati'); rr(); };
+  window.tkCycleNo = function(){ APP.profile.ciclo = { on: false }; saveState(); notify('Va bene. Puoi accenderlo quando vuoi: tocca Io, poi Modifica i tuoi dati'); rr(); };
   window.tkCycleToday = function(){
     var c = APP.profile.ciclo || {}, t = iso(today0());
     if(c.start !== t) c.prev = c.on ? (c.start || '') : '';
@@ -30070,7 +30161,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var c = p.ciclo || {}, show = (p.sesso || 'M') === 'F';
     foot.insertAdjacentHTML('afterend', '<div id="tkc-io" style="display:' + (show ? 'block' : 'none') + '"><div class="ios-sec">Ciclo mestruale</div><div class="tk-form">'
       + '<div class="tk-fr"><label for="tci-on">Tieni conto del ciclo</label><label class="tk-sw"><input type="checkbox" id="tci-on"' + (c.on ? ' checked' : '') + '><span></span></label></div>'
-      + formRows(c, 'tci') + '</div><div class="ios-foot">Oggi ti dice in che fase sei, cosa cambia e cosa mangiare. Nei giorni prima del ciclo il piano ha da solo circa 150 kcal in più. Con la pillola senza pause, in gravidanza o in menopausa lascialo spento.</div></div>');
+      + formRows(c, 'tci') + '</div><div class="ios-foot">Oggi ti dice in che fase sei, cosa cambia e cosa mangiare. Nei giorni prima del ciclo il piano ha da solo circa 150 kcal in più. Con la pillola senza pause o in menopausa lascialo spento. In gravidanza non usare l’app.</div></div>');
     return r;
   };
   var _fs = window.tkFormSeg;
@@ -30179,7 +30270,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var calo = dT <= -0.15, fermo = rate > -0.1, veloce = rate < -0.01 * w;
     if(fermo && calo) return { tipo: 'pausa', dT: dT, rate: rate };
     if(fermo) return { tipo: 'taglio', dT: dT, rate: rate };
-    if(veloce && calo) return { tipo: 'alza', dT: dT, rate: rate };
+    if(veloce) return { tipo: 'alza', calo: calo, forte: rate < -0.015 * w, dT: dT, rate: rate };
     return { tipo: 'ok', dT: dT, rate: rate };
   }
 
@@ -30248,11 +30339,11 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
           s.adj = prev; s.at = Date.now(); s.obj = p.obiettivo;
           s.last = { date: today, tipo: 'minimo', testo: 'Peso fermo, ma sei già alle calorie minime sicure: non scendo oltre. Aggiungi movimento ogni giorno (una camminata di 30 minuti)' };
           saveState(); rerender();
-        } else apply(p, s, 'taglio', 'Peso fermo da ' + (gapDays(p) / 7) + ' settimane con temperatura stabile: calorie un po’ più basse');
+        } else apply(p, s, 'taglio', (d.rate > 0.25 ? 'Peso in salita da ' : 'Peso fermo da ') + (gapDays(p) / 7) + ' settimane con temperatura stabile: calorie un po’ più basse');
       } else if(d.tipo === 'alza') {
         if(s.adj >= MAXADJ) return;
         s.adj = Math.min(MAXADJ, s.adj + STEP);
-        apply(p, s, 'alza', 'Stai perdendo peso troppo in fretta e la temperatura scende: calorie un po’ più alte, per perdere grasso e non muscolo');
+        apply(p, s, 'alza', 'Stai perdendo peso troppo in fretta' + (d.calo ? ' e la temperatura scende' : '') + ': calorie un po’ più alte, per perdere grasso e non muscolo' + (d.forte ? '. Se continua così, parlane con il medico' : ''));
       }
     } catch(e) {}
   }
@@ -30275,11 +30366,12 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var s = p.tkTemp || {}, today = getTodayKey();
     if(s.pausaFino && today <= s.pausaFino) return '<b>Pausa dalla dieta fino al ' + dateTxt(s.pausaFino) + '.</b> Mangi a calorie di mantenimento: il corpo si riprende, poi il piano riparte da solo.';
     if(s.last && s.last.date && (Date.now() - new Date(s.last.date + 'T12:00:00')) < 21 * DAY) return '<b>' + dateTxt(s.last.date) + ' · Piano adattato.</b> ' + String(s.last.testo).replace(/</g, '&lt;') + '.';
-    if(DEFICIT.indexOf(p.obiettivo) < 0) return 'Misura peso e temperatura ogni mattina, appena sveglio, sempre allo stesso modo: conta la media di più giorni.';
+    if(DEFICIT.indexOf(p.obiettivo) < 0) return 'Misura peso e temperatura ogni mattina, appena in piedi, sempre allo stesso modo: conta la media di più giorni.';
     var d = decide(p);
     if(d.tipo === 'febbre') return '<b>Temperatura alta negli ultimi giorni.</b> Il piano non cambia finché non torna normale. Se non stai bene, senti il medico.';
-    if(d.tipo === 'pochi') return 'Misura peso e temperatura ogni mattina, appena sveglio. Con 2–3 settimane di misure il piano si adatta da solo a come risponde il tuo corpo.';
+    if(d.tipo === 'pochi') return 'Misura peso e temperatura ogni mattina, appena in piedi. Con 2–3 settimane di misure il piano si adatta da solo a come risponde il tuo corpo.';
     if(d.tipo === 'ok') return 'Peso e temperatura vanno bene: il piano resta così. Lo ricontrollo da solo ogni due settimane.';
+    if(d.tipo === 'alza') return '<b>Stai perdendo peso troppo in fretta.</b> ' + (d.forte ? 'Mangia tutto quello che c’è nel piano e, se continua così, parlane con il medico.' : 'Mangia tutto quello che c’è nel piano: serve a perdere grasso e non muscolo.');
     return 'Controllo peso e temperatura da solo ogni due settimane e, se serve, adatto il piano. Tu continua a misurarti ogni mattina.';
   }
   var _pv = window.renderProfiloView;
@@ -30437,7 +30529,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
     ['Ogni giorno', [
       { t:'Segnare quello che ho mangiato', da:43.9, a:51.5, tab:'dashboard', el:function(){ return txt('#tk-now button', /Mangiato/); }, m:'Quando hai finito, tocca Mangiato', no:'Oggi hai già segnato tutti i pasti',
         s:['Tocca Oggi, in basso.', 'Scendi fino a I tuoi pasti.', 'Quando hai finito di mangiare, tocca Mangiato.'],
-        p:[['Ho segnato un pasto per sbaglio', 'Tocca il cerchio verde accanto al pasto. Torna da segnare.'], ['Ho mangiato un’altra cosa', 'Tocca Modifica. Con la × togli quello che non hai mangiato, con Aggiungi metti quello che hai mangiato. Poi tocca Fatto e Mangiato.'], ['Mi sono dimenticato di segnarlo', 'Puoi farlo più tardi, nello stesso giorno: tocca il cerchio accanto al pasto.']] },
+        p:[['Ho segnato un pasto per sbaglio', 'Tocca il cerchio verde accanto al pasto. Torna da segnare.'], ['Ho mangiato un’altra cosa', 'Tocca Modifica. Con la × togli quello che non hai mangiato, con Aggiungi metti quello che hai mangiato. Poi tocca Fatto e Mangiato.'], ['Non l’ho segnato subito', 'Puoi farlo più tardi, nello stesso giorno: tocca il cerchio accanto al pasto.']] },
       { t:'Scrivere peso e temperatura', da:32.9, a:43.4, tab:'dashboard', el:function(){ return el('tko-misure') || el('tko-todo'); }, m:'Scrivi qui i numeri, poi tocca Salva', fatto:function(){ var e = el('tko-misure'); return !e || e.classList.contains('ok'); }, mf:'Per oggi hai già scritto tutto',
         s:['Tocca Oggi, in basso.', 'In alto trovi Misure del mattino.', 'Scrivi il peso e la temperatura.', 'Tocca Salva.'],
         p:[['Ho sbagliato a scrivere', 'Quando ci sono tutti e due i numeri, tocca Modifica o aggiungi misure, scrivi quello giusto e salva.'], ['Non ho il termometro', 'Scrivi solo il peso e tocca Salva. La temperatura puoi aggiungerla quando vuoi.'], ['Il peso va su e giù', 'È normale: cambia da un giorno all’altro. L’app guarda più giorni insieme.']] },
@@ -30446,7 +30538,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
         p:[['L’anello è vuoto', 'Oggi non hai ancora segnato pasti. Dopo aver mangiato, tocca Mangiato.'], ['Vedo un pallino rosso', 'Quel pasto ha più o meno cibo del previsto. Guarda il totale della giornata: è quello che conta.']] },
       { t:'Segnare l’acqua', da:56.7, a:59.9, tab:'dashboard', el:function(){ return q('#tko-todo .plus'); }, m:'Tocca il più a ogni bicchiere', no:'Per oggi hai già fatto tutto',
         s:['Tocca Oggi, in basso.', 'Cerca la riga dell’acqua.', 'Tocca il più ogni volta che bevi un bicchiere.'],
-        p:[['Ho toccato una volta di troppo', 'Tocca il meno, accanto al più.']] }
+        p:[['Il mio bicchiere è più grande o più piccolo', 'Sotto la riga dell’acqua tocca Cambia e scegli quanto tiene.'], ['Ho toccato una volta di troppo', 'Tocca il meno, accanto al più.']] }
     ]],
     ['Il menù', [
       { t:'Cambiare un pasto che non mi va', da:60.35, a:66.2, tab:'dashboard', el:MOD, m:'Tocca Modifica, poi Cambia pasto', no:'Oggi hai già segnato tutti i pasti',
@@ -30466,7 +30558,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
         p:[['Non mi piace, rivoglio quello di prima', 'Torna in cima a Piano e tocca Torna indietro.'], ['Il menù è cambiato da solo', 'Ogni lunedì ne arriva uno nuovo. Se vuoi tenere il tuo, tocca Fissa questo menù.']] },
       { t:'Dire in quali giorni mi alleno', da:93.54, a:98.14, tab:'settimana', el:function(){ return el('tkp-train'); }, m:'Accendi il tasto se ti alleni',
         s:['Tocca Piano, in basso.', 'Tocca il giorno in cui ti alleni.', 'Accendi il tasto Ti alleni.'],
-        p:[['Poi non mi sono allenato', 'Torna su quel giorno e spegni il tasto.']] },
+        p:[['Poi quel giorno non mi alleno', 'Torna su quel giorno e spegni il tasto.']] },
       { t:'Cucinare una ricetta', da:107.64, a:117.24, tab:'database', el:function(){ return txt('#database-page-content .ios-li', /^\s*Ricette/); }, m:'Tocca Ricette',
         s:['Tocca Cibi, in basso.', 'Tocca Ricette e scegline una.', 'Tocca Cucina passo passo.'],
         p:[['Voglio che l’app legga la ricetta', 'In Cucina passo passo tocca Leggi ad alta voce, in alto.'], ['Non sento la voce', 'Alza il volume e controlla che il telefono non sia in silenzioso.'], ['Cerco la ricetta di un mio pasto', 'Se il pasto è una ricetta, tocca il suo nome dentro il pasto.']] }
@@ -30474,7 +30566,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
     ['I miei dati', [
       { t:'Cambiare allergie, dieta o numero di pasti', da:126.84, a:131.74, tab:'profilo-view', el:function(){ return el('io-edit'); }, m:'Tocca qui per cambiare i tuoi dati',
         s:['Tocca Io, in basso.', 'Tocca Modifica i tuoi dati.', 'Cambia quello che serve.', 'Scendi e tocca Salva.'],
-        p:[['Vedo un cibo a cui sono allergico', 'Non mangiarlo. Controlla che la tua allergia sia indicata qui, e leggi sempre l’etichetta.'], ['Ho una malattia o aspetto un bambino', 'Non usare l’app. Parla con il tuo medico.']] },
+        p:[['Vedo un cibo che mi fa allergia', 'Non mangiarlo. Controlla che la tua allergia sia indicata qui, e leggi sempre l’etichetta.'], ['Ho una malattia o aspetto un bambino', 'Non usare l’app. Parla con il tuo medico.']] },
       { t:'Segnare il ciclo', donna:1, da:117.74, a:126.34, tab:'dashboard', el:function(){ return el('tkc-card'); }, m:'Il tuo ciclo è qui', no:'Lo accendi in Io, Modifica i tuoi dati',
         s:['Tocca Oggi e scendi fino a Il tuo ciclo.', 'Tocca Imposta.', 'Scrivi quando è iniziato l’ultimo e tocca Salva.'],
         p:[['Ho sbagliato la data', 'Tocca Data sbagliata? Correggi, nello stesso riquadro.'], ['È arrivato in un giorno diverso', 'Tocca È iniziato oggi. I giorni sono solo una stima.']] },
@@ -30491,7 +30583,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
     var h = '<div class="gu-t"><button class="gu-q" id="gu-q' + i + '" aria-expanded="' + on + '" onclick="tkGuidaApri(' + i + ')"><span>' + x.t + '</span>' + GIU + '</button>';
     if(on) h += '<div class="gu-a"><ol>' + x.s.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>'
       + '<button class="b" onclick="tkGuidaVai(' + i + ')">Portami lì</button><button class="b g" onclick="tkGuidaVideo(' + i + ')">Guarda il video, ' + Math.round(x.a - x.da) + ' secondi</button>'
-      + '<div class="gu-p"><b>Ti sei bloccato?</b>' + x.p.map(function(p){ return '<div><b>' + p[0] + '</b>' + p[1] + '</div>'; }).join('') + '</div></div>';
+      + '<div class="gu-p"><b>Qualcosa non va?</b>' + x.p.map(function(p){ return '<div><b>' + p[0] + '</b>' + p[1] + '</div>'; }).join('') + '</div></div>';
     return h + '</div>';
   }
   window.tkGuidaApri = function(i){
@@ -30511,7 +30603,7 @@ html[data-theme="dark"] .tk-aiuto { border-color: #ff6961; }
     g.innerHTML = '<div class="gu"><button class="gu-video" id="gd-film" onclick="tkFilm()"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#fff"/><path d="M19 14.5v19l15-9.500z" fill="#d32f2f"/></svg><span><b>Guarda il video</b><small>Tutta l’app in 2 minuti</small></span></button>'
       + '<h2>Cosa vuoi fare?</h2><p class="sub">Tocca la frase che ti serve: trovi i passi e cosa fare se ti blocchi.</p>'
       + A.map(function(s){ return '<h3>' + s[0] + '</h3><div class="gu-l">' + s[1].filter(function(x){ return !x.donna || donna; }).map(voce).join('') + '</div>'; }).join('')
-      + '<h2>Consigli</h2><div class="gu-l" style="margin-top:10px"><ul class="gu-c"><li>Pesati al mattino, appena sveglio, prima di mangiare.</li><li>Segna i pasti subito dopo aver mangiato: vedi a che punto sei.</li><li>Ogni tanto salva una copia dei tuoi dati.</li></ul></div></div>';
+      + '<h2>Consigli</h2><div class="gu-l" style="margin-top:10px"><ul class="gu-c"><li>Pesati al mattino, appena in piedi, prima di mangiare.</li><li>Segna i pasti subito dopo aver mangiato: vedi a che punto sei.</li><li>Ogni tanto salva una copia dei tuoi dati.</li></ul></div></div>';
   };
   try { if(typeof currentTab !== 'undefined' && currentTab === 'guida') renderGuida(); } catch(e) {}
 })();
@@ -31195,6 +31287,210 @@ html[data-theme="dark"] .vai-all { background: #2c2c2e; }
       var ti = document.querySelector('#tk-coach-oggi [data-sec="Allenamento"] span, #tk-coach-oggi .ios-sec'); if(ti) ti.textContent = 'Video e schede';
       if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
     } catch(e) {}
+    return r;
+  };
+})();
+</script>
+<style>
+.ios-profile .ph { font-size: 15px; min-height: 40px; padding: 8px 14px; margin-top: 0; }
+.tkp-h2 button, .tkp-h2 small a, .tko-h2 small a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; margin: -10px -10px -10px 0; }
+#legal-modal-box { background: var(--ios-card, #fff) !important; border-color: transparent !important; }
+#legal-modal-box h2 { color: var(--ios-label, #1c1c1e); font-size: 22px; }
+#legal-modal-box h3 { color: var(--ios-label, #1c1c1e); font-size: 16px; margin-top: 16px; }
+#legal-modal-box p, #legal-modal-box ul { color: var(--ios-label2, #6e6e73); font-size: 15px; line-height: 1.5; }
+#legal-modal-box strong, #legal-modal-box b { color: var(--ios-label, #1c1c1e); }
+#legal-modal-close { background: #1c1c1e; color: #fff; font-size: 17px; font-weight: 700; min-height: 50px; }
+html[data-theme="dark"] #legal-modal-close { background: #fff; color: #1c1c1e; }
+.tko-fl .q, .ios-food .q { white-space: normal !important; text-align: right; min-width: 0; }
+.tko-fl > :first-child { min-width: 40%; }
+.tko-mrow .tkp-mt small { white-space: normal !important; flex-wrap: wrap; }
+/* niente scritte minuscole: 9-11 px diventano 13, 12 px diventano 14 */
+#gdpr-banner .gdpr-text { font-size: 14px !important; line-height: 1.5; color: rgba(255,255,255,.82) !important; }
+/* il tasto per accettare si vede sempre, anche sui telefoni piccoli */
+#gdpr-inner { max-height: calc(100vh - 32px); overflow-y: auto; }
+#gdpr-banner .gdpr-accept { position: sticky; bottom: 0; z-index: 1; min-height: 50px; font-size: 17px !important; box-shadow: 0 -10px 18px 6px #1c1c1e; }
+.ios-li .tt small { white-space: normal !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#gdpr-banner .gdpr-link { font-size: 14px !important; min-height: 40px; }
+#gdpr-banner .gdpr-refuse { font-size: 15px !important; color: rgba(255,255,255,.8) !important; min-height: 46px; }
+.medical-disclaimer { font-size: 13px !important; line-height: 1.45 !important; }
+#page-profilo [style*="font-size:9px"], #page-profilo [style*="font-size:10px"], #page-profilo [style*="font-size:11px"], .modal [style*="font-size:10px"], .modal [style*="font-size:11px"] { font-size: 13px !important; }
+#page-profilo [style*="font-size:12px"], .modal [style*="font-size:12px"] { font-size: 14px !important; }
+#page-splash [style*="font-size:11px"] { font-size: 13px !important; color: rgba(255,255,255,.65) !important; }
+.legal-footer-btn { font-size: 14px !important; color: rgba(255,255,255,.75) !important; min-height: 44px; }
+</style>
+<script>
+/* v5.18 · Regole di salute chiuse dopo il controllo completo */
+(function(){
+  'use strict';
+  var PERDERE = ['dimagrimento','peaking'], GIU = ['dimagrimento','peaking','recomposizione'], GG = ['lun','mar','mer','gio','ven','sab','dom'];
+  function bmi(w, p){ return w / Math.pow((Number(p.altezza) || 170) / 100, 2); }
+  // il più basso tra il peso del piano e l'ultimo scritto nelle ultime 2 settimane
+  function pesoOra(p){
+    var k = Object.keys(APP.dailyData || {}).filter(function(x){ var d = APP.dailyData[x]; return d && d.peso > 0 && Date.now() - new Date(x + 'T12:00:00') < 14 * 864e5; }).sort().pop();
+    return Math.min(Number(p.peso) || 999, k ? Number(APP.dailyData[k].peso) : 999);
+  }
+  // 1 · arrivati al peso: niente più taglio, il piano mantiene
+  var _cm = window.calcMacros;
+  window.calcMacros = function(p){
+    var m = _cm.apply(this, arguments);
+    try {
+      if(!m || !p || !(m.tdee > 0)) return m;
+      var w = Number(p.peso), arrivato = (PERDERE.indexOf(p.obiettivo) >= 0 && !p._tappa && !m.avvisoDeficit && p._goalFor === p.obiettivo && p.peso_obiettivo > 0 && w <= p.peso_obiettivo + 0.2) || (p.obiettivo === 'recomposizione' && bmi(w, p) < 18.8);
+      if(!arrivato) { delete m.arrivato; return m; }
+      m.arrivato = 1; var d = Math.round(m.tdee) - m.kcalActual;
+      if(d > 20) {
+        m.cho = Math.round(m.cho + d / 4); m.choPlusTraining = m.cho + 30;
+        m.kcalActual = Math.round(m.pro * 4 + m.fat * 9 + m.cho * 4); m.kcalTraining = Math.round(m.pro * 4 + m.fat * 9 + m.choPlusTraining * 4); m.kcalTarget = m.kcalActual; m.kgPerWeek = 0;
+      }
+    } catch(e) {}
+    return m;
+  };
+  // 2 · peso sotto la norma: niente obiettivi per perdere peso e niente digiuno, guardando anche il peso scritto oggi
+  var _so = window.selectNewObiettivo;
+  if(typeof _so === 'function') window.selectNewObiettivo = function(obj){
+    var p = APP.profile; if(!p) return;
+    if(GIU.indexOf(obj) >= 0 && bmi(pesoOra(p), p) < 18.5) { notify('Il tuo peso è già sotto la norma: questo obiettivo non è disponibile. Parlane con un medico.'); return; }
+    // i pasti già mangiati oggi restano come sono
+    var ti = (new Date().getDay() + 6) % 7, dk = GG[ti], prima = APP.weekPlan && APP.weekPlan[dk] ? JSON.parse(JSON.stringify(APP.weekPlan[dk])) : null, eaten = ((APP.dailyData || {})[getTodayKey()] || {}).eaten || {};
+    var r = _so.apply(this, arguments);
+    try { var nd = APP.weekPlan[dk], si = false; if(prima && nd) Object.keys(eaten).forEach(function(k){ if(eaten[k] && prima[k]) { nd[k] = prima[k]; si = true; } }); if(si) { window.tkRebalanceDay && tkRebalanceDay(ti); saveState(); } } catch(e) {}
+    return r;
+  };
+  var _ft = window.fastToggleEnabled;
+  if(typeof _ft === 'function') window.fastToggleEnabled = function(){
+    var f = APP.fasting, p = APP.profile || {};
+    if(f && !f.enabled && bmi(pesoOra(p), p) < 18.5) { notify('Con il tuo peso il digiuno è sconsigliato: prima parlane con il medico.'); return; }
+    return _ft.apply(this, arguments);
+  };
+  // 3 · «Un pasto al giorno»: il pasto segue le calorie nuove
+  var _rb = window.tkRebalanceDay;
+  window.tkRebalanceDay = function(i){
+    if(!(typeof isOmadActive === 'function' && isOmadActive())) return _rb.apply(this, arguments);
+    try {
+      var p = APP.profile, m = p.macros, tr = !!(APP.trainingDays || [])[i], T = tr ? m.kcalTraining || m.kcalActual : m.kcalActual, day = APP.weekPlan[GG[i]], ti = (new Date().getDay() + 6) % 7, eaten = i === ti ? ((APP.dailyData || {})[getTodayKey()] || {}).eaten || {} : {};
+      var k = Object.keys(day).filter(function(x){ return Array.isArray(day[x]) && day[x].length; })[0]; if(!k || eaten[k] || !(T > 0)) return false;
+      var fermi = 0, mob = 0; day[k].forEach(function(f){ var c = getFoodTotal(f).kcal || 0; if(f._autoGen === false) fermi += c; else mob += c; });
+      var r = (T - fermi) / mob; if(!(mob > 0) || Math.abs(r - 1) < .05) return false; r = Math.max(.6, Math.min(1.7, r));
+      day[k].forEach(function(f){ if(f._autoGen === false) return; f.grams = Math.max(3, Math.round((f.grams || 100) * r)); f.total = calcFoodMacros(f, f.grams); });
+      return true;
+    } catch(e) { return false; }
+  };
+  // 4 · «I tuoi dati»: altezza e peso impossibili insieme
+  var _sd = window.tkSaveDati;
+  if(typeof _sd === 'function') window.tkSaveDati = function(){
+    var e = document.getElementById('tf-alt'), a = e ? parseFloat(String(e.value).replace(',', '.')) : 0, p = APP.profile || {};
+    if(a >= 130 && a <= 230 && p.peso > 0) { var b = p.peso / Math.pow(a / 100, 2); if(b < 15 || b > 70) { notify('Controlla l’altezza: con il tuo peso dà un valore impossibile.'); return; } }
+    return _sd.apply(this, arguments);
+  };
+})();
+</script>
+<script>
+/* v5.18 · Tastiera, lettori di schermo e finestre (controllo completo) */
+(function(){
+  'use strict';
+  var FIN = '#tk-sheet, #ricetta-overlay, #modal-obiettivo, #tkAllenaBox, #tk-casa, #tk-cook, #tk-print, #legal-modal-overlay.open, .modal-overlay.open, #tk-scan, #tk-film';
+  function vede(e){ return !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); }
+  function cima(){ var t = [].filter.call(document.querySelectorAll(FIN), vede); return t[t.length - 1] || null; }
+  function fuochi(d){ return [].filter.call(d.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]'), function(e){ return !e.disabled && vede(e); }); }
+  // Tab resta dentro la finestra aperta; Invio e Spazio funzionano anche sui riquadri che si toccano
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Tab') {
+      var d = cima(); if(!d) return; var f = fuochi(d); if(!f.length) return;
+      var a = document.activeElement, dentro = d.contains(a);
+      if(!dentro || (e.shiftKey && a === f[0]) || (!e.shiftKey && a === f[f.length - 1])) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
+    } else if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-tk') === 'tasto') { e.preventDefault(); e.target.click(); }
+  }, true);
+  var att = 0, ultima = null;
+  function rifinisci(){
+    att = 0;
+    document.querySelectorAll('.page.active [onclick], #modal-obiettivo [onclick], #tk-sheet [onclick]').forEach(function(e){
+      if(/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY)$/.test(e.tagName) || e.hasAttribute('role')) return;
+      e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); e.setAttribute('data-tk', 'tasto');
+      if(!(e.textContent || '').trim() && !e.getAttribute('aria-label') && e.classList.contains('ios-avatar')) e.setAttribute('aria-label', 'Foto del profilo');
+    });
+    document.querySelectorAll('input[type=search]:not([aria-label]), #tk-sheet input:not([aria-label]):not([id^="cf2"])').forEach(function(i){ if(i.placeholder && !(i.labels && i.labels.length)) i.setAttribute('aria-label', i.placeholder); });
+    var d = cima();
+    if(d && d !== ultima) { d.setAttribute('role', d.getAttribute('role') || 'dialog'); d.setAttribute('aria-modal', 'true'); if(!d.contains(document.activeElement)) { if(!d.hasAttribute('tabindex')) d.setAttribute('tabindex', '-1'); d.style.outline = 'none'; try { d.focus({ preventScroll: true }); } catch(x) {} } }
+    ultima = d;
+  }
+  function presto(){ if(!att) att = setTimeout(rifinisci, 180); }
+  new MutationObserver(presto).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  presto();
+  // due tocchi veloci su «Continua» non saltano una domanda
+  var _n = window.nextStep, quando = 0;
+  if(typeof _n === 'function') window.nextStep = function(){ var t = Date.now(); if(t - quando < 350) return; var q = (document.getElementById('onb-count') || {}).textContent; var r = _n.apply(this, arguments); if((document.getElementById('onb-count') || {}).textContent !== q) quando = t; return r; };
+  // finché non si accetta, dietro il consenso non si entra nemmeno con la tastiera
+  var g = document.getElementById('gdpr-banner'), sp = document.getElementById('page-splash');
+  function blocca(){ if(g && sp) sp.inert = vede(g); } blocca();
+  if(g) new MutationObserver(blocca).observe(g, { attributes: true, attributeFilter: ['style', 'class'] });
+})();
+</script>
+<style>
+/* testi leggibili: contrasto almeno 4,5 */
+html:not([data-theme="dark"]) .nav-item:not(.active), html:not([data-theme="dark"]) .bottom-nav button:not(.active) { color: #6e6e73 !important; }
+html:not([data-theme="dark"]) .tkp-st { filter: brightness(.78) saturate(1.2); }
+html[data-theme="dark"] .tko-peso button, html[data-theme="dark"] .tkc-btns button.pri { background: #d32f2f !important; }
+html[data-theme="dark"] .tkp-st { filter: brightness(1.35); }
+</style>
+<script>
+/* v5.18 · Cibi e ricette corretti dopo il controllo completo: nomi puliti, valori sbagliati, cotture sicure, ricette intere divise in porzioni */
+(function(){
+  'use strict';
+  try {
+    var C = {"cibi":{"Piselli freschi (da sgranare, crudi) – vedi verdura #63, ma qui come legume confermiamo.":{"n":"Piselli freschi (da sgranare, crudi)"},"Farina di soia (già presente in cereali, ma è legume)":{"n":"Farina di soia"},"Semi di quinoa (Probios) – non frutta secca, ma semi oleosi, ok":{"n":"Semi di quinoa (Probios)"},"Uvetta di Corinto (già vista #26, ma va bene ripetere tipo diverso)":{"n":"Uvetta di Corinto"},"Polvere di proteine di canapa (sì, lo accetto come alimento, spesso usata in cucina)":{"n":"Proteine di canapa in polvere"},"Kefir di latte (Yakult, ma meglio: kefir fresco)":{"n":"Kefir di latte"},"Piselli spezzati (grammo split) secchi":{"n":"Piselli spezzati secchi"},"Sflacci di carne secca (tipo jerky italiano)":{"n":"Sfilacci di carne secca"},"Cloud eggs (uova a nuvola, albumi montati e tuorlo)":{"n":"Uova a nuvola (albumi montati e tuorlo)"},"Uova di lompo (surrogato caviale, pastorizzato)":{"cat":"Pesce"},"Scitec Nutrition Crea-Bomb":{"kcal":24},"Polase Classic (Wyeth)":{"kcal":320},"Sustenium Plus (Recordati)":{"kcal":20}},"ricette":{"Yogurt Ciotola con Pesche e Granola":[{"d":"onnivori","s":"colazione","c":"n","o":"Yogurt Ciotola con Pesche e Granola","v":"Ciotola di Yogurt con Pesche e Granola"},{"d":"pescetariani","s":"colazione","c":"n","o":"Yogurt Ciotola con Pesche e Granola","v":"Ciotola di Yogurt con Pesche e Granola"},{"d":"vegetariani","s":"colazione","c":"n","o":"Yogurt Ciotola con Pesche e Granola","v":"Ciotola di Yogurt con Pesche e Granola"}],"Piadina Arrotolata con Tacchino e Avocado":[{"d":"onnivori","s":"colazione","c":"steps[0]","o":"Disporre tacchino, avocado e verdure sul piadina","v":"Disporre tacchino, avocado e verdure sulla piadina"},{"d":"onnivori","s":"colazione","c":"ing[1][1]","o":"fesa di tacchino","v":"fesa di tacchino arrosto (già cotta)"}],"Piadina Arrotolata con Frittata e Verdure":[{"d":"onnivori","s":"spuntini","c":"steps[1]","o":"Spalmare il formaggio sul piadina, aggiungere gli spinaci e la frittata","v":"Spalmare il formaggio sulla piadina, aggiungere gli spinaci e la frittata"},{"d":"pescetariani","s":"spuntini","c":"steps[1]","o":"Spalmare il formaggio sul piadina, aggiungere gli spinaci e la frittata","v":"Spalmare il formaggio sulla piadina, aggiungere gli spinaci e la frittata"},{"d":"vegetariani","s":"spuntini","c":"steps[1]","o":"Spalmare il formaggio sul piadina, aggiungere gli spinaci e la frittata","v":"Spalmare il formaggio sulla piadina, aggiungere gli spinaci e la frittata"},{"d":"vegetariani","s":"pranzo_cena","c":"steps[1]","o":"Disporre sul piadina con verdure e salsa","v":"Disporre sulla piadina con verdure e salsa"}],"Piadina Arrotolata al Tonno e Insalata":[{"d":"onnivori","s":"spuntini","c":"steps[1]","o":"Spalmare sul piadina, aggiungere l'insalata e i pomodorini","v":"Spalmare sulla piadina, aggiungere l'insalata e i pomodorini"},{"d":"pescetariani","s":"spuntini","c":"steps[1]","o":"Spalmare sul piadina, aggiungere l'insalata e i pomodorini","v":"Spalmare sulla piadina, aggiungere l'insalata e i pomodorini"}],"Yogurt Ciotola con Mango, Zenzero e Semi di Canapa":[{"d":"onnivori","s":"spuntini","c":"n","o":"Yogurt Ciotola con Mango, Zenzero e Semi di Canapa","v":"Ciotola di Yogurt con Mango, Zenzero e Semi di Canapa"},{"d":"pescetariani","s":"spuntini","c":"n","o":"Yogurt Ciotola con Mango, Zenzero e Semi di Canapa","v":"Ciotola di Yogurt con Mango, Zenzero e Semi di Canapa"},{"d":"vegetariani","s":"spuntini","c":"n","o":"Yogurt Ciotola con Mango, Zenzero e Semi di Canapa","v":"Ciotola di Yogurt con Mango, Zenzero e Semi di Canapa"}],"Gamberi Lessi con Salsa Cocktail":[{"d":"onnivori","s":"spuntini","c":"ing[1]","o":"Salsa: 50g yogurt greco magro","v":["50g","yogurt greco magro (per la salsa)"]},{"d":"pescetariani","s":"spuntini","c":"ing[1]","o":"Salsa: 50g yogurt greco magro","v":["50g","yogurt greco magro (per la salsa)"]}],"Peperoni Ripieni di Insalata di Riso e Tonno":[{"d":"onnivori","s":"spuntini","c":"ing[1][1]","o":"riso integrale cotto","v":"riso integrale (peso da crudo)"},{"d":"pescetariani","s":"spuntini","c":"ing[1][1]","o":"riso integrale cotto","v":"riso integrale (peso da crudo)"}],"Piadina Integrale con Tacchino e Miele":[{"d":"onnivori","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con tacchino e miele","v":"Farcisci la piadina con tacchino e miele"},{"d":"onnivori","s":"pre_workout","c":"ing[1][1]","o":"fesa di tacchino","v":"fesa di tacchino arrosto (già cotta)"}],"Piadina Integrale con Pollo e Miele":[{"d":"onnivori","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con pollo e miele","v":"Farcisci la piadina con pollo e miele"}],"Piadina Arrotolata con Uova Strapazzate e Miele":[{"d":"onnivori","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con le uova e il miele","v":"Farcisci la piadina con le uova e il miele"},{"d":"pescetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con le uova e il miele","v":"Farcisci la piadina con le uova e il miele"},{"d":"vegetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con le uova e il miele","v":"Farcisci la piadina con le uova e il miele"}],"Piadina Integrale con Ricotta e Miele":[{"d":"onnivori","s":"pre_workout","c":"steps[0]","o":"Spalma ricotta e miele sul piadina","v":"Spalma ricotta e miele sulla piadina"},{"d":"pescetariani","s":"pre_workout","c":"steps[0]","o":"Spalma ricotta e miele sul piadina","v":"Spalma ricotta e miele sulla piadina"},{"d":"vegetariani","s":"pre_workout","c":"steps[0]","o":"Spalma ricotta e miele sul piadina","v":"Spalma ricotta e miele sulla piadina"}],"Piadina Integrale con Uova e Avocado":[{"d":"onnivori","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con uovo e avocado","v":"Farcisci la piadina con uovo e avocado"},{"d":"vegetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con uovo e avocado","v":"Farcisci la piadina con uovo e avocado"}],"Piadina Integrale con Pollo e Hummus":[{"d":"onnivori","s":"post_workout","c":"steps[0]","o":"Spalma l'hummus sul piadina, aggiungi pollo e verdure","v":"Spalma l'hummus sulla piadina, aggiungi pollo e verdure"}],"Piadina Arrotolata con Uova Strapazzate e Salmone":[{"d":"onnivori","s":"post_workout","c":"steps[0]","o":"Spalma il formaggio sul piadina, aggiungi uova e salmone","v":"Spalma il formaggio sulla piadina, aggiungi uova e salmone"},{"d":"pescetariani","s":"post_workout","c":"steps[0]","o":"Spalma il formaggio sul piadina, aggiungi uova e salmone","v":"Spalma il formaggio sulla piadina, aggiungi uova e salmone"}],"Crema di Piselli con Uovo Poche":[{"d":"onnivori","s":"pasti_generici","c":"n","o":"Crema di Piselli con Uovo Poche","v":"Crema di Piselli con Uovo in Camicia"}],"Crema di Bietole con Uovo Poche e Crostini Integrali":[{"d":"onnivori","s":"pasti_generici","c":"n","o":"Crema di Bietole con Uovo Poche e Crostini Integrali","v":"Crema di Bietole con Uovo in Camicia e Crostini Integrali"}],"Crema di Asparagi con Uovo Poche":[{"d":"onnivori","s":"pasti_generici","c":"n","o":"Crema di Asparagi con Uovo Poche","v":"Crema di Asparagi con Uovo in Camicia"}],"Piadina Arrotolata con Salmone Affumicato e Philadelphia":[{"d":"pescetariani","s":"colazione","c":"steps[0]","o":"Spalmare il formaggio sul piadina, aggiungere salmone e rucola","v":"Spalmare il formaggio sulla piadina, aggiungere salmone e rucola"}],"Piadina Arrotolata con Gamberetti e Avocado":[{"d":"pescetariani","s":"colazione","c":"steps[0]","o":"Disporre gamberetti, avocado e verdure sul piadina","v":"Disporre gamberetti, avocado e verdure sulla piadina"}],"Filetto di Salmone con Salsa allo Yogurt":[{"d":"pescetariani","s":"pranzo_cena","c":"ing[1]","o":"Salsa: 50g yogurt greco","v":["50g","yogurt greco (per la salsa)"]}],"Piadina Integrale con Gamberetti e Avocado":[{"d":"pescetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con gamberetti e avocado","v":"Farcisci la piadina con gamberetti e avocado"}],"Piadina Integrale con Tonno e Miele":[{"d":"pescetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con tonno e miele","v":"Farcisci la piadina con tonno e miele"}],"Piadina Integrale con Uova e Salmone":[{"d":"pescetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con uovo e salmone","v":"Farcisci la piadina con uovo e salmone"}],"Piadina Integrale con Gamberi e Hummus":[{"d":"pescetariani","s":"post_workout","c":"steps[0]","o":"Spalma l'hummus sul piadina, aggiungi i gamberetti e le verdure","v":"Spalma l'hummus sulla piadina, aggiungi i gamberetti e le verdure"}],"Piadina Arrotolata con Hummus e Verdure Grigliate":[{"d":"vegetariani","s":"colazione","c":"steps[0]","o":"Spalmare hummus sul piadina, aggiungere verdure e rucola","v":"Spalmare hummus sulla piadina, aggiungere verdure e rucola"},{"d":"vegetariani","s":"pranzo_cena","c":"steps[0]","o":"Spalmare hummus sul piadina","v":"Spalmare hummus sulla piadina"},{"d":"vegani","s":"spuntini","c":"steps[0]","o":"Spalmare l'hummus sul piadina, aggiungere le verdure e la rucola","v":"Spalmare l'hummus sulla piadina, aggiungere le verdure e la rucola"},{"d":"vegani","s":"pranzo_cena","c":"steps[0]","o":"Spalmare hummus sul piadina","v":"Spalmare hummus sulla piadina"},{"d":"vegani","s":"post_workout","c":"steps[0]","o":"Spalma l'hummus sul piadina, aggiungi verdure e rucola","v":"Spalma l'hummus sulla piadina, aggiungi verdure e rucola"}],"Piadina Arrotolata con Uova Strapazzate e Verdure":[{"d":"vegetariani","s":"spuntini","c":"steps[0]","o":"Spalmare il formaggio sul piadina, aggiungere le uova e l'insalata","v":"Spalmare il formaggio sulla piadina, aggiungere le uova e l'insalata"}],"Uova Sode con Salsa Cocktail (Vegetariana)":[{"d":"vegetariani","s":"spuntini","c":"ing[1]","o":"Salsa: 50g yogurt greco magro","v":["50g","yogurt greco magro (per la salsa)"]}],"Polpette di Lenticchie con Salsa Yogurt":[{"d":"vegetariani","s":"pranzo_cena","c":"ing[5]","o":"Salsa: 100g yogurt greco","v":["100g","yogurt greco (per la salsa)"]}],"Frittata di Pasta con Verdure":[{"d":"vegetariani","s":"pranzo_cena","c":"ing[0][1]","o":"pasta integrale cotta","v":"pasta integrale (peso da crudo)"}],"Peperoni Ripieni di Quinoa e Verdure":[{"d":"vegetariani","s":"pranzo_cena","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Piadina Arrotolata con Feta, Pomodoro e Olive":[{"d":"vegetariani","s":"pranzo_cena","c":"steps[0]","o":"Disporre feta, pomodoro e olive sul piadina","v":"Disporre feta, pomodoro e olive sulla piadina"}],"Piadina Integrale con Uova e Miele":[{"d":"vegetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con uova e miele","v":"Farcisci la piadina con uova e miele"}],"Piadina Integrale con Uova e Verdure":[{"d":"vegetariani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con uova e spinaci","v":"Farcisci la piadina con uova e spinaci"}],"Piadina Integrale con Frittata e Verdure":[{"d":"vegetariani","s":"post_workout","c":"steps[1]","o":"Spalma il formaggio sul piadina, aggiungi frittata e verdure","v":"Spalma il formaggio sulla piadina, aggiungi frittata e verdure"}],"Piadina Arrotolata con Uova Strapazzate e Formaggio":[{"d":"vegetariani","s":"post_workout","c":"steps[0]","o":"Spalma il formaggio sul piadina, aggiungi uova e spinaci","v":"Spalma il formaggio sulla piadina, aggiungi uova e spinaci"}],"Hamburger di Fagioli e Quinoa con Insalata":[{"d":"vegetariani","s":"post_workout","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Peperoni Ripieni di Quinoa e Ricotta":[{"d":"vegetariani","s":"post_workout","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Piadina Arrotolata con Frittata di Albumi e Verdure":[{"d":"vegetariani","s":"post_workout","c":"steps[1]","o":"Spalma l'hummus sul piadina, aggiungi frittata e verdure","v":"Spalma l'hummus sulla piadina, aggiungi frittata e verdure"}],"Avena Preparata la Sera Vegani":[{"d":"vegani","s":"colazione","c":"n","o":"Avena Preparata la Sera Vegani","v":"Avena Preparata la Sera Vegana"}],"Piadina Vegana con Hummus e Verdure":[{"d":"vegani","s":"colazione","c":"steps[0]","o":"Spalmare hummus sul piadina, aggiungere verdure e rucola","v":"Spalmare hummus sulla piadina, aggiungere verdure e rucola"}],"Avena Preparata la Sera Vegani con Caffè e Cacao":[{"d":"vegani","s":"colazione","c":"n","o":"Avena Preparata la Sera Vegani con Caffè e Cacao","v":"Avena Preparata la Sera Vegana con Caffè e Cacao"}],"Piadina Vegana con Falafel e Verdure":[{"d":"vegani","s":"colazione","c":"steps[1]","o":"Spalmare hummus sul piadina, aggiungere falafel, verdure e salsa tahini","v":"Spalmare hummus sulla piadina, aggiungere falafel, verdure e salsa tahini"}],"Piadina Vegana con Tofu Grigliato e Verdure":[{"d":"vegani","s":"colazione","c":"steps[1]","o":"Disporre sul piadina con peperoni e rucola","v":"Disporre sulla piadina con peperoni e rucola"}],"Ciotola Vegana con Hummus, Verdure e Quinoa":[{"d":"vegani","s":"colazione","c":"ing[0][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Avena Preparata la Sera Vegani con Mango e Cocco":[{"d":"vegani","s":"colazione","c":"n","o":"Avena Preparata la Sera Vegani con Mango e Cocco","v":"Avena Preparata la Sera Vegana con Mango e Cocco"}],"Ciotola Completa Vegana per Colazione":[{"d":"vegani","s":"colazione","c":"ing[0][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Ciotola Vegana con Riso Integrale e Verdure":[{"d":"vegani","s":"colazione","c":"ing[0][1]","o":"riso integrale cotto","v":"riso integrale (peso da crudo)"}],"Ciotola Vegana con Tofu Affumicato e Verdure":[{"d":"vegani","s":"colazione","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Melanzane Ripiene di Quinoa e Verdure":[{"d":"vegani","s":"pranzo_cena","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"},{"d":"vegani","s":"post_workout","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Hamburger di Fagioli Neri e Quinoa":[{"d":"vegani","s":"pranzo_cena","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"},{"d":"vegani","s":"post_workout","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Peperoni Ripieni di Quinoa e Verdure (Vegani)":[{"d":"vegani","s":"pranzo_cena","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Ciotola Frullata Pre-Allenamento Vegano ai Frutti Rossi":[{"d":"vegani","s":"pre_workout","c":"n","o":"Ciotola Frullata Pre-Allenamento Vegano ai Frutti Rossi","v":"Ciotola Frullata Pre-Allenamento Vegana ai Frutti Rossi"}],"Avena Preparata la Sera Vegani con Banana e Cacao":[{"d":"vegani","s":"pre_workout","c":"n","o":"Avena Preparata la Sera Vegani con Banana e Cacao","v":"Avena Preparata la Sera Vegana con Banana e Cacao"}],"Piadina Integrale con Tofu e Verdure":[{"d":"vegani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con tofu e insalata","v":"Farcisci la piadina con tofu e insalata"}],"Piadina Integrale con Falafel e Verdure":[{"d":"vegani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con falafel e verdure","v":"Farcisci la piadina con falafel e verdure"}],"Piadina Arrotolata con Tofu e Mango":[{"d":"vegani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con tofu, mango e rucola.","v":"Farcisci la piadina con tofu, mango e rucola."}],"Piadina Integrale con Hummus e Verdure Grigliate":[{"d":"vegani","s":"pre_workout","c":"steps[0]","o":"Spalma l'hummus sul piadina, aggiungi le verdure e arrotola.","v":"Spalma l'hummus sulla piadina, aggiungi le verdure e arrotola."}],"Piadina Integrale con Tofu e Avocado":[{"d":"vegani","s":"pre_workout","c":"steps[0]","o":"Farcisci il piadina con tofu e avocado","v":"Farcisci la piadina con tofu e avocado"}],"Ciotola Frullata Proteica Vegano con Yogurt di Soia e Granola":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Yogurt di Soia e Granola","v":"Ciotola Frullata Proteica Vegana con Yogurt di Soia e Granola"}],"Ciotola Frullata Proteica Vegano ai Frutti Rossi":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano ai Frutti Rossi","v":"Ciotola Frullata Proteica Vegana ai Frutti Rossi"}],"Piadina Integrale con Tofu e Hummus":[{"d":"vegani","s":"post_workout","c":"steps[0]","o":"Spalma l'hummus sul piadina, aggiungi tofu e verdure","v":"Spalma l'hummus sulla piadina, aggiungi tofu e verdure"}],"Polpette di Ceci e Quinoa":[{"d":"vegani","s":"post_workout","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Ciotola Frullata Proteica Vegano con Mango e Curcuma":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Mango e Curcuma","v":"Ciotola Frullata Proteica Vegana con Mango e Curcuma"}],"Ciotola Frullata Proteica Vegano al Caffè":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano al Caffè","v":"Ciotola Frullata Proteica Vegana al Caffè"}],"Piadina Arrotolata con Tofu Strapazzato e Verdure":[{"d":"vegani","s":"post_workout","c":"steps[1]","o":"Spalma sul piadina con spinaci e salsa di soia","v":"Spalma sulla piadina con spinaci e salsa di soia"}],"Ciotola Frullata Proteica Vegano con Pesca e Mandorle":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Pesca e Mandorle","v":"Ciotola Frullata Proteica Vegana con Pesca e Mandorle"}],"Ciotola Frullata Proteica Vegano al Cacao e Banana":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano al Cacao e Banana","v":"Ciotola Frullata Proteica Vegana al Cacao e Banana"}],"Ciotola Frullata Proteica Vegano con Mirtilli e Avena":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Mirtilli e Avena","v":"Ciotola Frullata Proteica Vegana con Mirtilli e Avena"}],"Ciotola Frullata Proteica Vegano con Ananas e Cocco":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Ananas e Cocco","v":"Ciotola Frullata Proteica Vegana con Ananas e Cocco"}],"Ciotola Frullata Proteica Vegano al Melone e Menta":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano al Melone e Menta","v":"Ciotola Frullata Proteica Vegana al Melone e Menta"}],"Ciotola Frullata Proteica Vegano con Fragole e Cocco":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Fragole e Cocco","v":"Ciotola Frullata Proteica Vegana con Fragole e Cocco"}],"Peperoni Ripieni di Quinoa e Ceci":[{"d":"vegani","s":"post_workout","c":"ing[1][1]","o":"quinoa cotta","v":"quinoa (peso da crudo)"}],"Ciotola Frullata Proteica Vegano con Ciliegie e Cacao":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Ciliegie e Cacao","v":"Ciotola Frullata Proteica Vegana con Ciliegie e Cacao"}],"Ciotola Frullata Proteica Vegano con Albicocche e Avena":[{"d":"vegani","s":"post_workout","c":"n","o":"Ciotola Frullata Proteica Vegano con Albicocche e Avena","v":"Ciotola Frullata Proteica Vegana con Albicocche e Avena"}],"Mousse di Frutta e Albume":[{"d":"onnivori","s":"pasti_generici","c":"ing[0]","o":"2 albumi","v":"2 albumi pastorizzati (da brik)"}],"Alici Marinate con Finocchi e Arancia":[{"d":"onnivori","s":"pasti_generici","c":"steps[0]","o":"Marina le alici nel succo di agrumi per 30 minuti","v":"Usa solo alici già congelate almeno 96 ore a -18 °C (il limone non uccide l’anisakis). Poi marinale nel succo di agrumi per 30 minuti in frigo"}],"Insalata di Pollo e Asparagi con Salsa al Limone":[{"d":"onnivori","s":"pasti_generici","c":"steps[0]","o":"Taglia il pollo a strisce, unisci gli asparagi e condisci con olio e limone","v":"Griglia il pollo 5-6 minuti per lato, finché è bianco anche al centro. Taglialo a strisce, unisci gli asparagi e condisci con olio e limone"}],"Frittata Proteica con Prosciutto Cotto e Formaggio":[{"d":"onnivori","s":"pranzo_cena","c":"n","o":"Frittata Proteica con Prosciutto Cotto e Formaggio","v":"Frittata Proteica con Tacchino e Formaggio"}],"Ciotola di Quinoa con Uova e Composta di Mirtilli (Salato/Dolce)":[{"d":"onnivori","s":"pranzo_cena","c":"n","o":"Ciotola di Quinoa con Uova e Composta di Mirtilli (Salato/Dolce)","v":"Ciotola di Quinoa con Uova e Spinaci"}],"Zuppa di Quinoa e Broccoli con Uova":[{"d":"onnivori","s":"pasti_generici","c":"fat","o":7,"v":12.5}],"Mousse di Anacardi e Cacao (vegana)":[{"d":"onnivori","s":"pasti_generici","c":"ing[3]","o":"1 cucchiaino miele","v":"1 cucchiaino sciroppo d’acero"}],"Crema di Avocado e Lime (dolce al cucchiaio vegano)":[{"d":"onnivori","s":"pasti_generici","c":"ing[2]","o":"1 cucchiaino miele","v":"1 cucchiaino sciroppo d’acero"}],"Gelato di Cocco e Caffè (vegano)":[{"d":"onnivori","s":"pasti_generici","c":"ing[2]","o":"1 cucchiaino miele","v":"1 cucchiaino sciroppo d’acero"}],"Gelo di Melone (senza zucchero)":[{"d":"onnivori","s":"pasti_generici","c":"n","o":"Gelo di Melone (senza zucchero)","v":"Gelo di Melone (con poco miele)"}],"Torta di Carote e Mandorle (senza zucchero)":[{"d":"onnivori","s":"pasti_generici","c":"n","o":"Torta di Carote e Mandorle (senza zucchero)","v":"Torta di Carote e Mandorle (con poco miele)"}],"Sorbetto al Limone e Basilico (senza zucchero)":[{"d":"onnivori","s":"pasti_generici","c":"n","o":"Sorbetto al Limone e Basilico (senza zucchero)","v":"Sorbetto al Limone e Basilico (con poco miele)"}],"Budino di Avena e Cacao (senza zucchero)":[{"d":"onnivori","s":"pasti_generici","c":"n","o":"Budino di Avena e Cacao (senza zucchero)","v":"Budino di Avena e Cacao (con poco miele)"}],"Granola di Noci e Semi (per topping)":[{"d":"onnivori","s":"colazione","c":"n","o":"Granola di Noci e Semi (per topping)","v":"Granola di Semi e Mandorle"}],"Granola di Noci e Semi":[{"d":"pescetariani","s":"colazione","c":"n","o":"Granola di Noci e Semi","v":"Granola di Semi e Mandorle"},{"d":"vegetariani","s":"colazione","c":"n","o":"Granola di Noci e Semi","v":"Granola di Semi e Mandorle"}]}}, VIA = {"cibi":["Pesce palla (Lago Trasimeno, crudo, filetto)","Salame di soia (no, non salume)","Salame di cioccolato (no, è dolce, escluso)"],"ricette":["Torta di Ricotta e Cacao con base di Avena","Cestini di Frolla di Mandorle con Crema di Ricotta e Frutta"]}, PORZ = {"Frittelle Soffici all'Avena":4,"Barrette Energetiche Naturali all'Avena e Miele":9,"Palline Energetiche":4,"Tortine Proteiche alla Carota":6,"Biscotti al Grano Saraceno con Nocciole e Cioccolato":6,"Biscotti Integrali ai Cereali":7,"Barrette Energetiche Raw al Cacao e Datteri":7,"Frittelle Soffici all'Avena al Cocco":3,"Torta al Cioccolato e Banane":5,"Granola di Noci e Semi (per topping)":7,"Cialde con Farina e Lievito":4,"Barrette Energetiche con Avena e Frutta Secca":8,"Barrette di Riso Soffiato con Cioccolato Fondente e Mandorle":5,"Barrette Raw al Cacao e Mandorle":6,"Barrette di Avena e Banana (Solo 2 Ingredienti)":5,"Biscotti Integrali con Avena e Uvetta":5,"Barrette Proteiche con Albume e Avena (Cotte)":6,"Biscotti Morbidi alla Ricotta e Limone":5,"Polpettone di Tacchino e Pollo":2,"Barrette Energetiche con Avena, Banana e Albumi":5,"Barrette di Avena e Albicocche (Cotte)":7,"Barrette di Fiocchi d'Avena e Uvetta (Cotte)":7,"Barrette Proteiche con Avena e Albumi (Cotte)":6,"Polpettone di Tacchino e Pollo al Forno con Verdure":2,"Granola di Noci e Semi":9,"Barrette Energetiche con Avena e Frutta Secca (Vegetariane)":8,"Barrette Proteiche con Uova e Avena (Cotte)":6,"Hamburger Vegetariani di Patate Dolci e Borlotti":2,"Gateau di Patate":2,"Barrette Energetiche Vegane Raw":7,"Palline Energetiche Vegane":4,"Granola Vegana Fatta in Casa":9,"Tortine Vegane alla Banana e Avena":5,"Barrette Vegane con Avena e Frutta Secca":8,"Torta Vegana alle Mele e Mandorle":6,"Barrette Vegane con Datteri e Noci":8,"Tortine Vegane alle Carote e Noci":5,"Barrette Vegane con Ceci e Cacao":5,"Barrette Energetiche Vegane con Avena e Frutta Secca":7,"Barrette di Riso Soffiato con Cioccolato Fondente e Mandorle (Vegane)":5,"Tortine Vegane con Banana e Avena (Cottura anticipata)":5,"Barrette Raw Vegane al Cacao e Mandorle":6,"Barrette di Avena e Banana (Vegane)":5,"Biscotti Vegani con Avena e Uvetta":5,"Barrette Proteiche Vegane al Forno":6,"Falafel al Forno con Insalata":2,"Barrette Energetiche Vegane con Avena e Banana":5,"Barrette Vegane di Avena e Albicocche (Cotte)":8,"Barrette di Fiocchi d'Avena e Uvetta (Vegane)":7,"Barrette Proteiche Vegane con Avena e Banana (Cotte)":7}, nomi = {};
+    function cibi(f){
+      for(var i = f.length - 1; i >= 0; i--) {
+        var arr = Array.isArray(f[i]), n = arr ? f[i][0] : f[i].n;
+        if(VIA.cibi.indexOf(n) >= 0) { f.splice(i, 1); continue; }
+        var c = C.cibi[n]; if(!c) continue;
+        if(c.cat) { if(arr) f[i][6] = c.cat; else f[i].cat = c.cat; }
+        if(c.kcal != null) { if(arr) f[i][4] = c.kcal; else f[i].kcal = c.kcal; }
+        if(c.n) { nomi[n] = c.n; if(arr) f[i][0] = c.n; else f[i].n = c.n; }
+      }
+      // doppione identico nella stessa categoria
+      var visti = {}; for(i = 0; i < f.length; i++) { var k = Array.isArray(f[i]) ? f[i][0] + '|' + f[i][6] : f[i].n + '|' + f[i].cat; if(visti[k]) { f.splice(i, 1); i--; } else visti[k] = 1; }
+    }
+    cibi(LOCAL_FOODS); cibi(DB_BASES);
+    Object.keys(RICETTE_PER_DIETA).forEach(function(d){ var D = RICETTE_PER_DIETA[d]; Object.keys(D).forEach(function(s){
+      D[s] = D[s].filter(function(r){ return VIA.ricette.indexOf(r.n) < 0; });
+      D[s].forEach(function(r){
+        var p = PORZ[r.n]; if(p && r.kcal > 850) { ['kcal','cho','pro','fat'].forEach(function(k){ r[k] = k === 'kcal' ? Math.round(r[k] / p) : Math.round(r[k] / p * 10) / 10; }); r.porz = p; }
+        (C.ricette[r.n] || []).forEach(function(x){
+          if(x.d !== d || x.s !== s) return;
+          if(x.c === 'n') { nomi[r.n] = x.v; r._n2 = x.v; }
+          else if(x.c === 'fat') r.fat = x.v;
+          else { var m = /^(ing|steps)\[(\d+)\](?:\[(\d)\])?$/.exec(x.c), L = r[m[1]], i = +m[2];
+            // si cambia solo se c'è ancora il testo di prima
+            var ora = m[3] != null ? (L[i] || [])[+m[3]] : Array.isArray(L[i]) ? L[i].filter(Boolean).join(' ') : L[i];
+            if(!L[i] || String(ora).replace(/\s+/g, ' ').trim().indexOf(String(x.o).replace(/\s+/g, ' ').trim()) < 0) { (window._tkCorrNo = window._tkCorrNo || []).push(r.n + ' ' + x.c + ' «' + ora + '»'); return; }
+            if(m[3] != null) { var u = L[i].slice(); u[+m[3]] = String(ora).replace(x.o, x.v); L[i] = u; } else L[i] = Array.isArray(x.v) ? x.v : Array.isArray(L[i]) ? [x.v, ''] : String(ora).replace(x.o, x.v);
+          }
+        });
+        if(/vegan/i.test(r.n) && /sciroppo d.acero/.test(JSON.stringify(r.ing))) r.steps = (r.steps || []).map(function(t){ return String(t).replace(/\bil miele\b/gi, 'lo sciroppo d’acero').replace(/\bmiele\b/gi, 'sciroppo d’acero'); });
+        if(r._n2) { r.n = r._n2; delete r._n2; }
+      });
+    }); });
+    if(window.tkProblemReset) tkProblemReset();
+    // i nomi cambiano anche nei menù già salvati
+    var rinomina = function(){ try { var w = APP && APP.weekPlan; if(w) Object.keys(w).forEach(function(g){ if(w[g] && typeof w[g] === 'object') Object.keys(w[g]).forEach(function(m){ if(Array.isArray(w[g][m])) w[g][m].forEach(function(f){ if(!f || !f.n) return; var e = /^📖\s*/.exec(f.n), n = e ? f.n.slice(e[0].length) : f.n; if(nomi[n]) f.n = (e ? e[0] : '') + nomi[n]; }); }); }); } catch(e) {} };
+    rinomina(); document.addEventListener('DOMContentLoaded', rinomina); window.addEventListener('load', rinomina);
+  } catch(e) { if(window.console) console.error('dati', e); }
+
+  // avviso di allergia o dieta anche in cima alla scheda della ricetta e negli elenchi
+  function avviso(nome){ try { return tkFoodWarnLong({n: nome, cat: 'Ricette'}); } catch(e) { return ''; } }
+  function e2(t){ return String(t || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  ['_renderRicettaDbDetail', '_renderRicettaDbDetailWithPlanMacros'].forEach(function(k){
+    var o = window[k]; if(typeof o !== 'function') return;
+    window[k] = function(a){
+      var r = o.apply(this, arguments), nome = typeof a === 'string' ? a : (a || {}).n, el = document.getElementById('database-page-content'), t = avviso(nome);
+      if(el && t && !document.getElementById('rc-avviso')) { var tit = el.querySelector('.ios-h2') || el.firstElementChild; if(tit) tit.insertAdjacentHTML('afterend', '<div id="rc-avviso" role="alert" style="margin:12px 16px 0;padding:12px 14px;border-radius:12px;background:rgba(211,47,47,.1);color:var(--ios-accent,#d32f2f);font-size:15px;line-height:1.4;font-weight:600;">' + e2(t) + '</div>'); }
+      return r;
+    };
+  });
+  var ol = window._renderRicetteSectionList;
+  if(typeof ol === 'function') window._renderRicetteSectionList = function(){
+    var r = ol.apply(this, arguments), p = (APP && APP.profile) || {};
+    if(tkAllgList(p.allergie).length || (p.dieta && p.dieta !== 'onnivoro')) document.querySelectorAll('#ric-sec-list .ric-row').forEach(function(b){ var m = /_renderRicettaDbDetail\('((?:\\.|[^'\\])*)'/.exec(b.getAttribute('onclick') || ''), n = m && m[1].replace(/\\'/g, "'").replace(/\\\\/g, '\\'), w = n && tkFoodWarn({n: n, cat: 'Ricette'}); if(w) b.querySelector('.tt').insertAdjacentHTML('beforeend', '<span class="mac" style="color:var(--ios-accent,#d32f2f);font-weight:600">' + e2(w.charAt(0).toUpperCase() + w.slice(1)) + '</span>'); });
     return r;
   };
 })();
