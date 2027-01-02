@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.11 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.12 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -23237,11 +23237,6 @@ function _mapdConfirm() {
        + (showTarget ? '<div style="font-size:13px;color:var(--ios-label2);margin-top:4px;">' + ((p.obiettivo === 'dimagrimento' || p.obiettivo === 'peaking') && !(tPeso < p.peso - 0.2) ? (m.avvisoDeficit ? 'Con le calorie minime di sicurezza il piano mantiene il peso: per perdere grasso aiuta muoversi di più.' : 'Sei già vicino al tuo peso ideale: il piano punta a migliorare la forma senza farti scendere troppo.') : 'Da ' + String(p.peso).replace('.', ',') + ' kg verso circa ' + String(tPeso).replace('.', ',') + ' kg' + (p._tappa ? ' · prima tappa' : '')) + '</div>' : '')
        + '<div class="ios-bar" style="margin-top:12px;"><i style="width:' + pct + '%;background:var(--ios-accent)"></i></div></div>';
 
-    // Il tuo allenamento: a chi l'ha già collegata. Gli altri trovano il tasto in "Allenati con me"
-    if (window.tkAllena && tkAllena.dove()) h += '<div class="ios-sec">Il tuo allenamento</div><div class="ios-card ios-pad"><div style="font-size:17px;font-weight:600;">' + (tkAllena.dove() ? 'Collegata a TATANKA Allenamento' : 'TATANKA Allenamento') + '</div>'
-       + '<div style="font-size:15px;color:var(--ios-label2);margin-top:4px;">' + (tkAllena.dove() ? 'Se cambi obiettivo, tocca qui: l’allenamento si adegua.' : 'L’app per allenarti: sa già il tuo obiettivo e ti consiglia la scheda giusta. Si installa da qui.') + '</div>'
-       + '<div class="ios-btns"><button class="ios-btn primary" type="button" onclick="tkAllena.vai()">Apri l’allenamento</button></div></div>';
-
     el.innerHTML = h;
   };
 
@@ -24873,7 +24868,8 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
     var rows = row(TATANKA_LINKS.youtube, '#ff0000', YT, 'Video degli esercizi', 'Tecnica spiegata passo passo su YouTube')
              + row(TATANKA_LINKS.whatsapp, '#25d366', WA, 'Schede gratis su WhatsApp', 'Segui il canale: gli altri non vedono il tuo numero');
     // L'app per allenarsi: il tasto compare da solo quando è online
-    var app = window.tkAllena && tkAllena.online && !tkAllena.dove() ? '<div style="padding:4px 16px 16px"><button class="ios-btn primary" type="button" style="width:100%" onclick="tkAllena.vai()">Scarica l’app per allenarti</button><div style="font-size:14px;color:var(--ios-label2);text-align:center;margin-top:8px">Gratis: esercizi in 3D, la tua scheda e i tuoi pesi</div></div>' : '';
+    var coll = !!(window.tkAllena && tkAllena.dove());
+    var app = coll || (window.tkAllena && tkAllena.online) ? '<div style="padding:4px 16px 16px"><button class="ios-btn primary" type="button" style="width:100%" onclick="tkAllena.vai()">' + (coll ? 'Apri l’app Allenamento' : 'Scarica l’app per allenarti') + '</button><div style="font-size:14px;color:var(--ios-label2);text-align:center;margin-top:8px">' + (coll ? 'Se cambi obiettivo, tocca qui: l’allenamento si adegua' : 'Gratis: esercizi in 3D, la tua scheda e i tuoi pesi') + '</div></div>' : '';
     if(!rows) return '';
     return '<div class="tk-coach"><div class="hd"><img src="' + logoSrc() + '" alt="">'
       + '<div><b>Allenati con me</b><span>Sono Mario, personal trainer. Qui trovi i miei video e le schede di allenamento.</span></div></div>'
