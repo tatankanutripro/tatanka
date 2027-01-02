@@ -613,7 +613,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.15 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.16 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -1046,288 +1046,258 @@ function collectStep1() {
   return true;
 }
 
-// ---- STEP 2: Composizione corporea GUIDATA ----
+// ---- STEP 2: il corpo, con la figura che cambia (v5.16) ----
+// La figura serve a riconoscersi. Immagini pronte in /corpo: 18 gradi di grasso per 3 posti (davanti) e 6 per 3 (dietro)
+const CORPO_GEO = {"M":{"metro":{"collo":{"pancia":[[432,197,436,197,448,196,466,195,486,195,507,197,525,200,536,202,541,203],[431,201,435,200,448,197,466,195,488,195,509,197,527,201,540,204,544,205],[429,201,434,200,447,197,466,196,489,195,512,197,531,201,544,204,549,205],[427,200,432,199,445,198,466,196,489,196,513,198,534,201,547,203,552,204],[424,201,429,200,443,198,465,196,490,196,515,197,536,200,550,203,555,204],[422,201,427,200,442,198,465,196,492,196,518,198,541,201,556,204,561,205],[420,201,426,200,441,198,464,196,492,196,519,198,542,200,558,203,563,204]],"uniforme":[[432,197,437,197,448,196,466,195,486,195,507,197,525,200,536,203,540,204],[431,201,435,200,448,197,466,195,488,195,510,197,529,201,541,204,546,205],[428,200,433,199,446,198,466,196,489,196,513,198,533,201,546,204,551,205],[425,201,430,200,444,198,465,196,490,196,514,197,536,200,550,203,555,204],[421,201,427,200,442,198,465,196,492,196,519,198,542,201,557,204,562,205],[417,200,423,200,439,198,463,196,492,196,520,198,544,200,560,202,566,203],[415,200,421,200,438,198,464,196,494,196,524,197,550,200,567,203,573,204]],"fianchi":[[432,197,436,197,448,196,466,195,486,195,507,197,525,200,536,202,541,203],[431,201,436,200,448,197,466,195,488,195,509,197,527,201,540,204,544,205],[429,201,434,200,447,197,466,196,489,195,512,197,531,201,544,204,549,205],[427,200,432,199,446,198,466,196,490,196,513,198,533,201,547,204,552,205],[425,200,430,199,444,198,465,196,490,196,514,198,535,201,549,203,554,204],[423,201,428,200,443,198,465,196,492,196,518,198,541,201,555,204,561,205],[421,201,427,200,442,198,465,196,492,196,519,198,542,201,557,204,562,205]]},"vita":{"pancia":[[380,411,388,410,412,410,447,409,489,409,530,409,565,410,589,411,597,412],[359,410,368,410,395,409,436,408,483,408,531,409,571,410,598,411,607,411],[326,409,337,409,370,409,418,408,475,408,532,408,581,409,613,410,624,410],[286,408,300,408,339,407,397,407,466,407,534,408,593,409,632,410,645,411],[243,407,259,407,305,406,374,405,456,405,537,406,607,407,653,408,669,409],[199,408,218,407,272,406,352,405,447,405,541,405,621,406,675,408,694,408],[171,408,192,408,250,407,338,406,441,405,544,405,631,405,690,406,710,406]],"uniforme":[[379,411,387,410,411,410,446,409,488,409,530,409,565,410,589,411,597,412],[361,410,370,410,397,409,437,409,484,408,531,409,571,410,598,411,607,412],[336,410,347,409,378,409,425,408,480,408,535,408,581,409,612,410,623,410],[305,411,318,410,354,409,409,407,474,407,538,407,593,409,630,410,643,411],[272,410,286,409,329,408,393,406,468,406,543,407,607,409,650,411,665,412],[237,409,255,408,303,407,376,406,462,405,548,406,621,408,669,409,686,410],[216,408,235,408,287,406,366,405,458,405,551,406,629,408,682,410,700,411]],"fianchi":[[378,411,386,410,410,410,446,409,488,409,530,409,566,410,589,411,598,412],[363,411,372,410,398,409,438,409,485,408,531,409,571,410,597,411,606,412],[342,410,353,410,383,410,428,409,482,409,535,409,580,410,610,410,621,410],[318,409,330,409,365,409,417,409,478,409,539,409,591,409,626,409,638,409],[290,412,304,411,344,410,404,409,474,409,545,409,605,410,645,412,659,412],[262,411,278,411,323,410,391,410,471,410,550,410,618,410,663,410,679,411],[245,410,262,410,310,410,383,410,468,410,554,409,626,409,674,409,691,410]]},"fianchi":{"pancia":[[343,504,353,503,383,502,427,501,479,502,531,503,575,506,604,508,614,508],[332,503,343,503,375,503,422,503,479,504,535,505,583,506,615,506,626,506],[317,504,330,503,364,502,417,502,478,503,540,505,592,507,627,510,639,511],[303,502,317,501,355,499,412,497,479,497,546,500,603,505,641,509,655,511],[288,500,303,499,344,497,406,496,480,496,553,500,615,504,657,509,671,510],[272,499,288,498,333,496,401,494,480,495,560,499,628,503,673,508,689,509],[262,500,279,499,326,497,397,496,481,496,564,500,635,504,683,508,699,510]],"uniforme":[[344,504,354,503,383,502,427,502,479,502,530,503,574,506,603,508,613,508],[330,503,341,503,374,503,422,503,479,504,536,505,584,507,617,508,628,508],[311,503,323,503,360,502,415,502,480,502,544,504,599,507,636,510,649,511],[290,503,304,502,346,501,408,500,481,501,554,503,616,506,658,508,672,509],[267,502,283,500,330,497,400,494,483,495,565,498,635,504,682,510,698,512],[245,501,263,500,315,498,393,497,484,498,576,501,654,506,706,510,724,512],[231,500,250,499,305,497,388,496,486,497,583,500,666,506,721,510,740,512]],"fianchi":[[344,504,355,503,384,502,427,502,478,502,530,503,573,506,602,508,612,508],[330,503,341,503,373,503,422,503,480,504,537,505,586,507,618,508,630,508],[308,503,321,503,359,502,415,501,481,502,547,504,604,507,641,510,654,511],[284,503,300,502,343,501,408,500,484,501,560,503,625,506,668,509,684,510],[258,503,276,502,325,500,399,498,487,498,574,502,648,507,698,511,715,513],[233,500,253,499,308,497,392,495,490,496,589,500,672,506,728,510,747,512],[217,499,238,498,298,495,386,493,491,495,596,499,685,505,744,511,765,513]]},"braccio":{"pancia":[[692,320,694,318,700,315,709,310,719,308,729,307,738,308,744,309,746,310],[684,321,687,319,694,316,706,311,719,308,732,306,743,306,751,307,754,307],[682,321,685,319,693,316,706,311,721,307,736,305,749,305,757,305,760,305],[680,321,683,320,693,315,707,310,723,305,740,303,754,303,763,303,766,304],[678,321,682,320,692,315,707,310,725,304,743,301,758,299,768,299,771,299],[676,322,680,320,691,315,708,308,727,303,747,299,764,297,775,297,779,297],[675,322,679,320,691,314,708,308,729,301,750,297,767,296,779,295,783,296]],"uniforme":[[693,320,695,318,700,315,709,310,719,308,729,307,738,308,744,309,746,310],[684,321,687,319,695,316,706,311,720,308,733,306,744,306,752,306,755,307],[682,321,685,319,694,315,707,310,723,306,739,304,752,303,761,304,764,304],[681,321,684,319,694,314,709,308,727,303,744,301,759,301,769,302,773,302],[679,321,683,319,694,314,711,307,731,301,751,297,768,295,780,295,784,295],[677,322,682,319,695,313,714,304,736,297,759,293,778,291,790,291,795,291],[676,322,681,319,695,312,715,303,739,295,763,290,783,288,797,288,801,289]],"fianchi":[[692,320,694,318,700,315,709,310,719,308,729,307,738,308,744,309,746,310],[685,321,688,319,695,316,706,311,720,308,733,306,744,306,751,307,754,307],[685,321,688,319,696,315,709,310,723,306,738,304,750,304,759,304,762,305],[686,320,689,319,698,314,712,308,728,304,743,301,757,301,766,302,769,302],[687,320,690,318,700,313,714,306,731,301,748,299,763,299,772,300,776,300],[688,320,691,317,702,312,717,305,736,299,754,295,770,293,780,293,784,293],[688,319,692,317,703,311,719,304,738,297,758,293,774,291,785,291,789,291]]},"coscia":{"pancia":[[504,542,509,541,521,539,539,537,560,537,581,539,599,543,611,546,615,548],[493,540,498,540,512,539,534,538,559,538,584,540,606,543,620,545,625,546],[483,539,489,539,505,538,530,537,559,538,588,540,613,542,629,545,635,546],[472,540,479,539,498,537,526,536,560,536,593,538,621,541,640,545,647,546],[461,539,468,538,490,536,522,535,560,535,598,538,630,541,652,544,659,546],[449,539,457,538,481,536,518,534,560,535,603,537,639,541,663,544,672,546],[441,538,450,537,476,535,515,534,560,534,606,537,645,541,671,544,680,546]],"uniforme":[[505,542,510,541,521,539,539,537,560,537,581,539,598,543,610,546,614,547],[491,540,496,540,511,539,533,538,559,538,585,540,607,543,622,545,627,546],[476,539,482,539,500,538,528,537,560,537,592,539,619,542,637,545,643,546],[459,539,466,538,488,536,521,535,560,535,599,538,632,541,654,545,662,546],[440,538,449,538,475,536,515,534,561,534,607,537,647,541,673,544,682,546],[421,539,431,538,462,535,508,533,562,533,616,536,662,540,692,544,703,546],[409,539,420,538,454,534,503,531,562,531,621,534,671,539,704,544,716,546]],"fianchi":[[506,542,510,541,522,539,539,537,560,537,580,539,598,543,609,546,613,547],[490,540,495,540,510,539,533,538,559,538,586,540,608,543,623,545,629,546],[472,539,479,539,498,538,526,537,560,537,594,539,622,542,641,545,648,546],[451,539,460,538,484,536,519,535,561,535,603,538,639,541,663,545,671,546],[429,539,439,538,468,535,511,533,563,534,614,536,657,541,686,545,697,546],[406,539,418,538,452,535,504,533,564,532,625,535,676,540,710,544,723,546],[387,538,401,537,439,533,496,530,563,530,630,534,687,539,725,544,739,547]]},"polpaccio":{"pancia":[[557,747,559,747,566,748,577,749,589,750,601,749,611,748,618,746,620,746],[554,745,556,746,564,748,576,750,590,751,604,749,616,747,624,744,626,743],[551,745,554,746,563,748,575,750,590,751,605,749,618,747,626,744,629,743],[549,745,552,746,561,749,575,751,591,751,607,750,620,747,629,744,632,743],[546,746,549,747,559,749,574,751,591,752,608,750,623,747,632,744,636,743],[543,746,547,747,557,749,573,752,591,752,609,750,625,747,635,744,639,743],[541,746,545,747,556,750,572,752,591,752,610,751,627,747,637,744,641,743]],"uniforme":[[557,747,560,747,566,748,577,749,589,750,601,749,611,748,618,746,620,746],[553,745,556,746,564,748,576,750,590,751,604,749,616,747,624,744,627,743],[550,745,553,746,562,748,575,751,590,751,606,750,619,747,628,744,631,743],[546,746,549,747,559,749,573,751,591,752,608,750,623,747,633,744,636,743],[541,746,545,747,556,750,572,752,591,752,610,751,627,747,637,744,641,743],[537,746,541,747,553,750,571,753,592,753,613,751,630,748,642,744,647,743],[534,746,538,748,551,751,570,753,592,754,614,752,633,748,645,744,650,743]],"fianchi":[[557,747,560,747,566,748,577,749,589,750,601,749,611,748,618,746,620,746],[553,745,556,746,564,748,576,750,590,751,604,749,616,747,624,744,627,743],[550,745,553,746,562,748,575,750,590,751,606,750,619,747,628,744,631,743],[546,746,549,747,559,749,573,751,590,752,608,750,622,747,632,744,635,743],[541,746,545,747,556,749,572,752,591,752,609,751,625,747,636,744,640,743],[537,746,541,747,553,750,570,753,591,753,611,751,629,747,641,744,645,743],[534,746,538,748,551,750,569,753,591,754,613,752,631,748,643,744,648,743]]}},"piega":{"pettorale":{"pancia":[[572,286],[574,286],[574,287],[574,288],[573,289],[573,290],[573,291]],"uniforme":[[572,286],[574,286],[574,287],[574,288],[574,289],[574,290],[574,291]],"fianchi":[[572,286],[574,286],[574,287],[574,287],[575,288],[575,289],[575,290]]},"addome":{"pancia":[[481,409],[477,408],[469,408],[459,408],[449,408],[437,407],[430,407]],"uniforme":[[481,409],[478,408],[472,408],[466,408],[458,408],[451,408],[446,408]],"fianchi":[[480,409],[478,409],[475,408],[470,408],[465,408],[460,408],[457,408]]},"sovrailiaca":{"pancia":[[588,415],[600,415],[619,414],[643,412],[668,411],[694,409],[710,408]],"uniforme":[[588,415],[599,415],[616,414],[636,413],[658,411],[681,410],[695,409]],"fianchi":[[588,415],[599,415],[614,414],[632,413],[652,412],[672,410],[685,409]]},"coscia":{"pancia":[[550,596],[547,596],[546,596],[545,596],[544,596],[542,596],[541,596]],"uniforme":[[550,596],[547,596],[545,596],[543,596],[541,596],[539,597],[537,597]],"fianchi":[[550,596],[547,596],[545,596],[543,596],[540,596],[538,597],[536,597]]},"tricipite":{"pancia":[[272,307],[272,306],[270,305],[269,304],[267,303],[265,302]],"uniforme":[[272,307],[272,306],[269,304],[266,303],[263,301],[262,299]],"fianchi":[[272,307],[272,306],[269,305],[266,303],[263,301],[261,300]]},"sottoscapolare":{"pancia":[[436,317],[435,317],[434,318],[433,319],[432,320],[432,321]],"uniforme":[[437,317],[435,317],[434,318],[433,319],[432,321],[431,322]],"fianchi":[[436,317],[435,317],[434,318],[433,318],[433,319],[432,320]]}}},"F":{"metro":{"collo":{"pancia":[[446,215,450,214,463,211,481,208,502,207,523,209,542,212,554,216,558,217],[445,215,450,214,462,211,481,208,504,207,526,209,545,212,557,216,562,217],[442,215,447,214,460,211,480,208,503,207,526,209,546,212,559,215,564,216],[439,215,444,213,458,210,478,207,503,206,527,208,548,211,562,215,567,216],[433,215,438,214,454,210,477,207,505,206,532,208,555,212,571,215,576,217],[428,214,434,213,450,210,475,208,504,207,532,208,557,211,573,214,579,215],[424,215,430,214,447,212,473,209,503,208,533,209,558,211,575,213,581,214]],"uniforme":[[448,215,452,213,464,211,481,208,502,207,522,209,540,212,552,216,556,217],[445,215,450,214,462,211,481,208,504,207,526,209,545,212,558,216,562,217],[441,215,446,214,459,211,479,208,503,207,527,209,547,212,560,215,565,216],[436,214,441,213,456,210,479,206,505,205,532,208,555,212,570,216,575,217],[428,214,434,213,450,211,475,208,504,207,533,208,558,211,574,214,580,215],[419,216,426,215,444,212,472,209,505,208,538,209,565,212,584,215,591,216],[415,216,422,215,441,213,470,210,504,209,538,210,567,211,586,213,593,214]],"fianchi":[[446,215,450,214,463,211,481,208,502,207,523,209,542,212,554,216,558,217],[445,215,450,214,462,211,481,208,504,207,526,209,545,213,557,216,562,217],[443,215,447,214,461,211,480,208,503,207,526,209,546,212,559,215,564,217],[440,215,445,213,458,210,479,207,503,206,527,208,548,211,561,215,566,216],[436,214,441,213,456,210,479,206,505,205,532,208,555,212,570,216,575,217],[430,215,436,214,452,210,476,207,504,206,532,208,556,211,572,215,578,216],[427,215,433,214,449,211,474,208,503,207,533,208,557,211,574,214,580,215]]},"vita":{"pancia":[[394,399,402,399,423,397,455,396,492,396,530,397,562,398,583,400,590,401],[381,398,389,398,413,397,448,397,489,396,531,397,566,397,589,398,598,398],[357,399,367,398,394,397,436,396,485,396,533,397,575,398,602,400,612,400],[327,401,338,400,371,399,420,398,478,397,535,398,585,399,617,400,629,401],[292,399,305,399,344,398,402,397,471,397,539,397,597,398,636,399,650,400],[255,400,271,400,316,399,384,398,463,397,543,397,611,398,656,399,672,399],[230,399,248,399,297,399,372,399,459,398,547,398,622,399,671,399,689,399]],"uniforme":[[393,399,401,399,422,397,454,396,492,396,530,397,562,398,583,400,591,401],[383,398,391,398,414,397,449,397,490,397,531,397,566,397,589,398,597,398],[364,399,374,399,401,398,441,397,488,396,535,397,575,399,601,400,611,401],[343,399,353,399,384,399,430,398,484,398,538,398,584,399,615,399,625,399],[316,400,328,399,364,399,417,398,480,397,543,397,597,398,632,399,645,399],[289,399,303,398,344,398,405,397,477,397,549,397,610,398,651,399,665,399],[269,400,285,400,329,399,395,398,473,397,551,397,617,398,662,399,677,399]],"fianchi":[[392,399,399,398,421,397,453,396,492,396,530,397,562,398,584,400,591,401],[384,398,393,398,416,397,450,397,490,397,531,397,565,397,588,398,596,398],[371,400,380,399,406,398,444,396,489,396,534,397,572,399,598,401,607,401],[355,400,365,399,394,399,436,398,487,398,537,398,579,398,608,399,618,399],[336,401,348,400,380,399,428,398,485,398,542,398,590,399,622,401,633,401],[316,400,328,399,364,399,418,398,481,397,544,397,598,398,634,399,647,399],[302,400,316,399,355,399,412,398,481,398,549,398,607,399,645,400,659,400]]},"fianchi":{"pancia":[[342,508,353,508,384,507,429,507,483,507,537,508,582,509,613,511,624,511],[331,506,342,506,375,505,425,505,483,506,541,507,590,509,623,511,635,511],[321,505,333,505,368,505,421,505,483,506,545,508,597,510,632,511,645,512],[309,504,322,503,360,501,417,500,483,500,550,503,606,507,644,511,657,512],[296,503,310,502,351,500,412,499,484,500,555,503,616,507,657,511,671,512],[282,502,298,501,341,499,407,498,484,499,561,502,626,507,670,511,685,513],[273,502,289,501,335,499,403,498,484,498,565,502,633,507,679,511,695,513]],"uniforme":[[344,508,354,508,384,508,430,507,483,507,536,508,581,509,611,511,622,511],[329,506,341,506,374,505,424,505,483,506,542,507,591,509,625,511,636,511],[315,505,328,505,365,505,419,505,483,506,548,508,602,510,638,511,651,512],[299,504,313,504,353,503,413,504,484,505,555,507,615,509,655,511,669,512],[280,503,296,502,340,501,407,501,486,502,565,504,631,508,676,511,692,512],[261,502,278,502,327,500,400,499,486,500,573,503,646,508,695,512,712,514],[247,501,265,501,317,499,395,498,487,499,579,503,657,509,709,514,727,516]],"fianchi":[[344,508,355,508,385,508,430,507,483,507,536,508,581,509,611,511,621,511],[329,506,341,506,374,505,424,505,483,506,542,507,592,509,626,511,637,511],[314,505,327,505,364,505,419,505,484,506,550,508,605,510,642,511,655,512],[296,504,310,503,352,502,413,502,486,503,559,505,621,509,663,512,677,513],[275,504,291,503,337,502,407,501,489,502,570,505,640,509,686,513,703,514],[253,505,271,504,323,501,400,499,491,500,582,504,659,509,711,514,729,516],[238,505,257,503,312,500,395,498,492,499,590,504,673,511,728,517,747,519]]},"braccio":{"pancia":[[663,331,665,330,670,327,678,325,687,323,696,323,703,323,709,325,710,325],[659,331,662,330,668,328,677,324,688,322,699,322,708,323,714,324,717,325],[657,332,660,330,667,327,677,323,690,321,702,320,713,321,720,322,722,323],[656,332,659,330,667,327,678,323,692,320,705,319,716,320,724,321,727,322],[655,335,658,333,666,328,679,322,694,318,709,316,722,318,731,320,734,321],[649,333,653,332,663,327,677,322,695,318,712,316,727,316,737,317,740,318],[648,334,652,332,662,327,678,321,697,317,715,315,731,315,741,315,745,316]],"uniforme":[[664,330,665,330,670,327,678,325,687,323,696,323,703,324,708,325,710,325],[660,331,662,330,668,327,677,324,689,322,700,322,709,323,715,324,718,325],[658,331,660,330,668,327,678,323,691,320,704,319,715,320,722,322,725,322],[657,334,660,332,668,327,681,321,696,317,710,316,723,317,731,319,734,320],[653,332,657,331,667,326,681,321,699,317,716,315,731,315,741,316,744,316],[652,333,656,330,667,325,684,318,704,313,723,311,740,311,751,312,755,312],[652,333,656,330,668,324,686,317,707,311,728,308,745,308,757,309,762,310]],"fianchi":[[663,331,665,330,670,327,678,325,687,323,696,323,704,323,709,325,710,325],[660,331,662,330,668,327,678,324,689,322,699,322,709,323,715,324,717,325],[660,331,662,330,669,327,679,323,691,320,703,319,713,320,720,322,722,322],[661,331,664,329,671,326,682,321,695,318,709,317,720,318,727,320,730,321],[663,333,665,332,674,327,686,321,700,317,715,315,727,316,735,317,738,318],[661,331,664,329,673,325,687,319,703,315,720,313,733,313,742,314,746,315],[662,330,665,329,675,324,689,318,706,313,723,311,738,311,748,312,751,312]]},"coscia":{"pancia":[[514,547,518,546,529,545,545,543,565,542,584,544,601,546,612,548,615,549],[504,545,509,544,522,543,542,541,565,541,588,542,608,544,621,546,625,547],[496,545,501,544,516,542,539,540,565,540,592,541,614,543,629,545,634,546],[487,545,493,545,510,542,536,540,566,539,596,541,621,543,638,546,644,547],[477,545,484,544,503,541,532,539,566,539,600,540,629,543,648,546,655,547],[467,544,474,543,496,540,528,538,567,537,605,539,637,543,659,547,667,548],[460,544,468,543,491,540,526,537,567,537,608,539,643,543,666,547,675,549]],"uniforme":[[515,547,519,546,530,545,546,543,565,543,584,544,600,546,610,548,614,549],[503,545,508,544,521,543,541,541,565,541,589,542,609,544,622,546,627,547],[490,545,496,545,512,542,537,540,565,540,594,541,618,543,635,546,640,547],[476,546,483,545,503,542,532,540,566,539,600,540,630,543,649,546,656,547],[460,544,468,543,491,540,526,538,567,537,608,539,643,543,666,547,674,549],[443,544,452,542,480,539,520,537,568,536,616,539,656,543,683,548,693,549],[431,544,442,542,471,539,516,536,568,535,621,538,665,543,695,548,706,550]],"fianchi":[[516,547,519,546,530,545,546,543,565,543,583,544,599,546,610,548,614,549],[502,545,507,544,520,543,541,541,565,541,589,542,609,544,623,546,627,547],[487,546,493,545,510,543,535,540,565,540,595,541,620,543,637,546,643,547],[470,546,477,545,498,542,529,540,565,539,602,540,633,543,654,546,661,548],[449,544,458,543,484,540,521,538,566,537,610,540,648,544,673,547,682,549],[429,544,439,542,469,539,513,537,566,537,619,539,663,544,693,548,704,550],[412,543,424,542,457,538,507,535,565,535,624,538,674,544,707,548,719,550]]},"polpaccio":{"pancia":[[547,745,550,746,556,746,566,747,577,747,588,745,597,743,604,741,606,740],[544,745,546,745,553,747,563,748,575,748,587,746,598,744,605,741,607,740],[541,745,544,745,551,747,562,748,574,748,587,747,598,744,605,742,607,741],[539,745,542,746,550,747,561,748,575,748,589,747,601,745,609,743,612,742],[536,745,539,746,548,747,561,749,576,749,592,748,605,745,614,743,617,742],[534,745,537,746,547,748,561,750,578,750,595,748,609,746,618,743,622,742],[532,746,535,746,545,748,561,750,579,750,596,749,612,746,622,744,625,743]],"uniforme":[[548,745,550,746,556,746,566,747,577,747,588,745,597,743,603,741,605,740],[543,745,546,745,553,747,563,748,576,748,588,746,598,744,605,741,608,740],[540,745,543,745,550,747,561,748,575,748,588,747,599,745,607,742,610,742],[536,745,539,746,548,747,561,749,576,749,592,748,605,745,613,743,616,742],[532,746,536,746,545,748,560,750,578,750,595,749,610,746,620,744,624,743],[528,746,532,747,543,749,560,751,580,751,600,750,616,747,628,744,632,743],[525,747,529,748,541,750,559,752,581,752,602,750,621,748,633,745,637,744]],"fianchi":[[548,745,550,746,556,746,566,747,577,747,588,745,597,743,604,741,606,740],[544,745,546,745,553,747,563,748,575,748,588,746,598,744,605,741,607,740],[540,745,543,745,550,747,561,748,574,748,587,747,598,744,606,742,608,741],[536,745,539,746,548,747,560,749,575,749,590,748,602,745,610,743,613,742],[532,746,535,746,545,748,559,750,576,750,592,748,606,746,616,743,619,742],[528,746,532,747,542,749,558,751,577,751,595,749,611,746,622,744,625,743],[525,747,529,748,540,749,557,751,577,751,597,750,614,747,626,744,630,743]]}},"piega":{"pettorale":{"pancia":[[572,268],[570,268],[568,268],[567,267],[565,266],[563,266],[562,265]],"uniforme":[[572,268],[570,268],[568,268],[567,267],[566,267],[564,266],[564,266]],"fianchi":[[572,268],[570,268],[569,268],[568,268],[568,268],[567,267],[566,267]]},"addome":{"pancia":[[497,404],[494,403],[491,402],[486,401],[480,401],[474,400],[470,400]],"uniforme":[[497,404],[495,403],[492,402],[489,402],[485,401],[481,401],[478,401]],"fianchi":[[496,404],[495,403],[493,402],[491,402],[488,402],[486,401],[484,401]]},"sovrailiaca":{"pancia":[[567,433],[572,428],[581,425],[592,422],[606,418],[620,414],[629,411]],"uniforme":[[567,433],[572,429],[579,426],[587,423],[597,420],[608,417],[616,415]],"fianchi":[[567,432],[571,429],[577,426],[584,424],[592,422],[601,420],[607,418]]},"coscia":{"pancia":[[541,596],[538,595],[536,595],[534,595],[532,595],[530,595],[528,595]],"uniforme":[[541,596],[538,595],[535,595],[532,595],[529,595],[525,595],[522,595]],"fianchi":[[541,596],[538,595],[535,595],[531,595],[528,595],[524,595],[521,595]]},"tricipite":{"pancia":[[312,320],[312,319],[309,318],[307,316],[304,315],[301,313]],"uniforme":[[312,320],[311,319],[307,317],[303,314],[299,312],[295,309]],"fianchi":[[312,320],[311,319],[308,317],[304,315],[300,313],[296,310]]},"sottoscapolare":{"pancia":[[473,300],[474,296],[475,296],[477,296],[478,297],[480,297]],"uniforme":[[473,300],[474,296],[476,296],[478,297],[480,297],[483,298]],"fianchi":[[473,300],[474,296],[475,296],[476,296],[478,297],[479,297]]}}}};
+const CORPO = {
+  LIM: {M:[6,45], F:[14,48]},
+  NOMI: {M:[[9.5,'Molto magro','molto_magro'],[14.5,'Magro','magro'],[19.5,'Normale','normale'],[25,'Qualche chilo in più','leggermente_sovrappeso'],[31.5,'Sovrappeso','sovrappeso'],[39,'Molto sovrappeso','sovrappeso'],[99,'Obesità','obeso']],
+         F:[[18.5,'Molto magra','molto_magro'],[23.5,'Magra','magro'],[28.5,'Normale','normale'],[33.5,'Qualche chilo in più','leggermente_sovrappeso'],[39,'Sovrappeso','sovrappeso'],[45,'Molto sovrappeso','sovrappeso'],[99,'Obesità','obeso']]},
+  DOVE: ['pancia','uniforme','fianchi'],
+  DOVE_T: {pancia:'Sulla pancia', uniforme:'Dappertutto', fianchi:'Su fianchi e cosce'},
+  // dove si misura: [spiegazione per la figura]
+  SITI: {
+    'c-vita':['vita','Passa il metro all’altezza dell’ombelico, senza stringere.'],
+    'c-fianchi':['fianchi','Passa il metro nel punto più largo del sedere, a piedi uniti.'],
+    'c-collo':['collo','Passa il metro a metà collo, sotto il pomo d’Adamo.'],
+    'c-braccio':['braccio','A metà tra spalla e gomito, braccio rilassato.'],
+    'c-coscia':['coscia','Nel punto più largo, appena sotto il sedere.'],
+    'c-polpaccio':['polpaccio','Nel punto più largo del polpaccio.'],
+    'p-tricipite':['tricipite','Dietro il braccio, a metà tra spalla e gomito. Piega in verticale.'],
+    'p-sottoscapolare':['sottoscapolare','Sulla schiena, sotto la punta della scapola. Piega in diagonale. Fatti aiutare.'],
+    'p-addome':['addome','Accanto all’ombelico, a due dita. Piega in verticale.'],
+    'p-sovrailiaca':['sovrailiaca','Sul fianco, appena sopra l’osso. Piega in diagonale.'],
+    'p-coscia':['coscia','Davanti, a metà coscia. Piega in verticale.'],
+    'p-pettorale':['pettorale','Tra l’ascella e il capezzolo. Piega in diagonale.']
+  },
+  img: {}, ora: null, meta: null, dove: 'uniforme', sito: null, piega: false, toccato: false, doveToccato: false,
+  sForza: null,
+  sesso() { return (this.sForza || (APP.profile||{}).sesso) === 'F' ? 'F' : 'M'; },
+  nome(bf) { return this.NOMI[this.sesso()].find(x => bf < x[0]) || this.NOMI[this.sesso()][6]; },
+  dentro(bf) { const l = this.LIM[this.sesso()]; return Math.max(l[0], Math.min(l[1], bf)); },
+  foglio(q) {
+    const n = (this.sesso()==='F'?'donna':'uomo')+'-'+q;
+    if(!this.img[n]) { const i = this.img[n] = new Image(); i.onload = () => { i.ok = true; this.disegna(); }; i.onerror = () => { delete this.img[n]; }; i.src = 'corpo/'+n+'.webp'; }
+    return this.img[n];
+  },
+  // punto di partenza: il dato che c'è già, poi la vecchia scelta a occhio, poi una stima da peso, altezza ed età
+  partenza() {
+    const p = APP.profile||{}, M = this.sesso()==='M', v = {molto_magro:[7,16],magro:[12,21],normale:[17,26],leggermente_sovrappeso:[22,31],sovrappeso:[28,36],obeso:[43,48]}[p.visiva_corpo];
+    let b = Number(p.bf_attuale) || (v && v[M?0:1]) || 0;
+    if(!b) { const bmi = p.peso/((p.altezza/100)**2); b = 1.2*bmi + 0.23*p.eta - (M?16.2:5.4); }
+    return Math.round(this.dentro(isFinite(b) && b > 0 ? b : (M?17:26)));
+  },
+  posto() { const p = APP.profile||{}; return {addome:'pancia',fianchi:'fianchi'}[p.visiva_accumulo] || 'uniforme'; },
+  vai(bf, subito) {
+    this.meta = this.dentro(bf);
+    if(this.ora === null || subito || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.ora = this.meta; return this.disegna(); }
+    if(this.giro) return;
+    const passo = () => { const d = this.meta - this.ora; if(Math.abs(d) < .05 || !document.getElementById('corpo-tela')) { this.ora = this.meta; this.giro = 0; return this.disegna(); } this.ora += d*.16; this.disegna(); this.giro = requestAnimationFrame(passo); };
+    this.giro = requestAnimationFrame(passo);
+  },
+  disegna() {
+    const c = document.getElementById('corpo-tela'); if(!c || this.ora === null) return;
+    const s = this.sesso(), L = this.LIM[s], x = c.getContext('2d'), W = 384, H = 780, dietro = this.piega && /tricipite|sottoscapolare/.test(this.sito||'');
+    const SX = 10, SY = 44, SW = 364, SH = 706; // la parte utile dell'immagine
+    // da ferma usa un'immagine intera, in movimento sfuma tra due
+    let t = (this.ora - L[0])/(L[1]-L[0]), a, b, k; if(this.ora === this.meta) t = Math.round(t*17)/17;
+    if(dietro) { const f = this.foglio('dietro'), r = this.DOVE.indexOf(this.dove); if(f.ok) { x.globalAlpha = 1; x.drawImage(f, Math.round(t*5)*W+SX, r*H+SY, SW, SH, 0, 0, c.width, c.height); } else x.clearRect(0,0,c.width,c.height); }
+    else { const f = this.foglio(this.dove); if(!f.ok) x.clearRect(0,0,c.width,c.height); else { a = Math.min(17, Math.floor(t*17)); k = t*17 - a; b = Math.min(17, a+1); x.globalAlpha = 1; x.drawImage(f, a%6*W+SX, (a/6|0)*H+SY, SW, SH, 0, 0, c.width, c.height); if(k > .02) { x.globalAlpha = k; x.drawImage(f, b%6*W+SX, (b/6|0)*H+SY, SW, SH, 0, 0, c.width, c.height); x.globalAlpha = 1; } } }
+    const g = this.sito && CORPO_GEO[s][this.piega?'piega':'metro'][this.sito]; if(!g) return;
+    const P = g[this.dove], K = dietro ? [0,1,2,3,4,5] : [0,3,6,9,12,15,17], u = dietro ? Math.round(t*5) : t*17; let i = 0; while(i < K.length-2 && u > K[i+1]) i++;
+    const m = Math.max(0, Math.min(1, (u-K[i])/(K[i+1]-K[i]))), q = P[i].map((v,j) => { const z = (v + (P[i+1][j]-v)*m)/1000; return j%2 ? (z*H-SY)/SH*c.height : (z*W-SX)/SW*c.width; });
+    x.lineCap = x.lineJoin = 'round';
+    if(this.piega) { const R = c.width*.045; x.beginPath(); x.arc(q[0], q[1], R, 0, 7); x.lineWidth = c.width*.022; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = c.width*.013; x.strokeStyle = '#d32f2f'; x.stroke(); x.beginPath(); x.arc(q[0], q[1], R*.34, 0, 7); x.fillStyle = '#d32f2f'; x.fill(); }
+    else { const linea = () => { x.beginPath(); x.moveTo(q[0], q[1]); for(let j = 2; j < q.length-2; j += 2) x.quadraticCurveTo(q[j], q[j+1], (q[j]+q[j+2])/2, (q[j+1]+q[j+3])/2); x.lineTo(q[16], q[17]); x.stroke(); }; x.lineWidth = c.width*.032; x.strokeStyle = '#fff'; linea(); x.lineWidth = c.width*.019; x.strokeStyle = '#d32f2f'; linea(); }
+  }
+};
+// numeri scritti con la virgola o con il punto
+function corpoNum(id) { const e = document.getElementById(id); return e ? parseFloat(String(e.value).replace(',', '.').trim()) || 0 : 0; }
+
+function corpoStile() {
+  if(document.getElementById('corpo-stile')) return;
+  const s = document.createElement('style'); s.id = 'corpo-stile'; s.textContent = `
+      .cp-modi{display:grid;grid-template-columns:.9fr .8fr 1.15fr .95fr;gap:6px;margin:10px 0 14px}
+      @media(max-width:359px){.cp-modi{grid-template-columns:1fr 1fr}}
+      .cp-modi .method-btn{font-family:inherit;color:inherit;min-height:48px;padding:4px 2px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap}
+      .cp-pan{background:linear-gradient(#eef0f2 52%,#f3f5f7 76%);border-radius:14px;overflow:hidden;text-align:center;touch-action:pan-y}
+      .cp-pan canvas{display:block;margin:0 auto;aspect-ratio:364/706;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+      .cp-nome{font-size:22px;font-weight:800;line-height:1.2;text-align:center;margin-top:12px}
+      .cp-circa{font-size:15px;color:var(--text-secondary);text-align:center;margin-top:2px}
+      .cp-dom{font-size:16px;font-weight:700;margin:16px 0 2px}
+      .cp-nota{font-size:14px;line-height:1.45;color:var(--text-secondary);margin:12px 0 0}
+      .cp-cur{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
+      .cp-cur::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(120,120,128,.32)}
+      .cp-cur::-moz-range-track{height:8px;border-radius:4px;background:rgba(120,120,128,.32)}
+      .cp-cur::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:var(--tatanka-red);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+      .cp-cur::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--tatanka-red);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+      .cp-cur:focus-visible{outline:3px solid var(--tatanka-red);outline-offset:2px;border-radius:10px}
+      .cp-capi{display:flex;justify-content:space-between;font-size:14px;color:var(--text-secondary)}
+      .cp-capi button{flex:1;background:none;border:0;padding:6px 0 10px;font:inherit;color:inherit;cursor:pointer}
+      .cp-capi button:first-child{text-align:left}.cp-capi button:last-child{text-align:right}
+      .cp-capi button.si{color:var(--tatanka-red);font-weight:800}
+      .cp-due{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px;align-items:start}
+      .cp-fissa{position:sticky;top:8px}
+      .cp-fissa .cp-pan canvas{width:100%}
+      .cp-dove{font-size:14px;line-height:1.4;margin:8px 0 0;min-height:60px}
+      .cp-campo{margin-bottom:12px}
+      .cp-campo label{display:block;font-size:15px;font-weight:700;margin-bottom:4px;color:inherit}
+      .cp-campo .form-input{font-size:18px;min-height:48px;width:100%;box-sizing:border-box}
+      .cp-campo .form-input:focus{border-color:var(--tatanka-red)}
+      .cp-altre summary{font-size:15px;font-weight:700;padding:10px 0;cursor:pointer;color:var(--tatanka-red)}
+      html[data-theme="dark"] .cp-capi button.si,html[data-theme="dark"] .cp-altre summary{color:#ff6b61}
+      .cp-esito{background:var(--bg-card2);border-radius:12px;padding:12px;margin-top:14px;text-align:center}
+      .cp-esito .cp-nome{margin-top:0}
+`;
+  document.head.appendChild(s);
+}
+// «Modifica i tuoi dati»: la stessa figura sotto il numero del grasso. Si sposta il cursore o si scrive il numero
+function corpoDati() {
+  const n = document.getElementById('tf-bf'), riga = n && n.closest('.tk-fr'); if(!riga || document.getElementById('tf-corpo')) return;
+  corpoStile(); const vecchia = document.getElementById('method-fields'); if(vecchia) vecchia.innerHTML = '';
+  const seg = document.querySelector('.tk-seg[data-n="sesso"]'), leggi = () => { const b = seg && seg.querySelector('.on'); CORPO.sForza = b ? b.dataset.v : null; };
+  leggi(); CORPO.ora = null; CORPO.sito = null; CORPO.piega = false; CORPO.dove = CORPO.posto();
+  const d = document.createElement('div'); d.id = 'tf-corpo'; d.style.cssText = 'padding:12px 16px 14px';
+  d.innerHTML = '<div class="cp-pan"><canvas id="corpo-tela" width="364" height="706" role="img" style="height:280px"></canvas></div><div class="cp-nome" id="tf-nome-corpo" style="margin-top:8px"></div><input type="range" class="cp-cur" id="tf-cur" step="1" aria-label="Quanto grasso hai"><p class="cp-nota" style="margin:0">Sposta il cursore finché la figura ti somiglia, oppure scrivi il numero qui sopra. La figura è un esempio, non una misura esatta.</p>';
+  riga.after(d); const c = document.getElementById('tf-cur');
+  const mostra = subito => { const v = corpoNum('tf-bf'); if(!(v >= 4 && v <= 60)) return; document.getElementById('tf-nome-corpo').textContent = CORPO.nome(v)[1]; c.setAttribute('aria-valuetext', CORPO.nome(v)[1]+', circa '+Math.round(v)+'%'); corpoDescrivi(v); CORPO.vai(v, subito); };
+  const limiti = () => { [c.min, c.max] = CORPO.LIM[CORPO.sesso()]; c.value = Math.round(corpoNum('tf-bf') || CORPO.partenza()); };
+  limiti(); if(!corpoNum('tf-bf')) CORPO.vai(CORPO.partenza(), true); mostra(true);
+  c.oninput = () => { n.value = c.value; mostra(); }; n.addEventListener('input', () => { c.value = Math.round(corpoNum('tf-bf')); mostra(); });
+  if(seg) seg.addEventListener('click', () => { leggi(); limiti(); mostra(true); });
+}
+
 function renderStep2() {
-  const p = APP.profile||{};
-  const method = p.misura_method || 'visiva';
+  corpoStile(); CORPO.sForza = null; const altra = document.getElementById('tf-corpo'); if(altra) altra.remove();
+  const p = APP.profile||{}, method = p.misura_method || 'visiva';
+  CORPO.toccato = CORPO.doveToccato = false; CORPO.ora = null;
   document.getElementById('profilo-content').innerHTML = `
     <div class="card">
-      <div class="card-title">📏 Misuriamo il tuo corpo</div>
-      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;">
-        Scegli il metodo di misurazione che hai a disposizione. Più dati fornisci, più preciso sarà il piano.
-      </p>
-
-      <!-- METHOD SELECTOR -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
-        <div class="method-btn ${method==='visiva'?'active':''}" onclick="selectMethod('visiva')">
-          <div style="font-size:20px;">👁️</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px;">Valutazione visiva</div>
-          <div style="font-size:10px;color:var(--text-secondary);">Nessuno strumento</div>
-        </div>
-        <div class="method-btn ${method==='circonferenze'?'active':''}" onclick="selectMethod('circonferenze')">
-          <div style="font-size:20px;">📐</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px;">Circonferenze</div>
-          <div style="font-size:10px;color:var(--text-secondary);">Solo metro da sarto</div>
-        </div>
-        <div class="method-btn ${method==='plicometria'?'active':''}" onclick="selectMethod('plicometria')">
-          <div style="font-size:20px;">🔧</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px;">Plicometria</div>
-          <div style="font-size:10px;color:var(--text-secondary);">Hai il plicometro</div>
-        </div>
-        <div class="method-btn ${method==='bia'?'active':''}" onclick="selectMethod('bia')">
-          <div style="font-size:20px;">⚡</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px;">BIA / Bilancia</div>
-          <div style="font-size:10px;color:var(--text-secondary);">Bilancia impedenziometrica</div>
-        </div>
+      <div class="card-title">Come è il tuo corpo?</div>
+      <div class="cp-modi" role="group" aria-label="Con cosa ti misuri">
+        ${[['visiva','A occhio'],['circonferenze','Metro'],['plicometria','Plicometro'],['bia','Bilancia']].map(m=>`<button type="button" class="method-btn" data-m="${m[0]}" onclick="selectMethod('${m[0]}')">${m[1]}</button>`).join('')}
       </div>
-
-      <!-- DYNAMIC FIELDS BY METHOD -->
       <div id="method-fields"></div>
     </div>`;
-
   selectMethod(method);
 }
 
 function selectMethod(method) {
   if(!APP.profile) APP.profile = {};
-  APP.profile.misura_method = method;
-  document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.method-btn').forEach((b,i) => {
-    const methods = ['visiva','circonferenze','plicometria','bia'];
-    if(methods[i]===method) b.classList.add('active');
-  });
-
-  const p = APP.profile;
-  let html = '';
+  const p = APP.profile; p.misura_method = method;
+  document.querySelectorAll('.method-btn[data-m]').forEach(b => { const si = b.dataset.m === method; b.classList.toggle('active', si); b.setAttribute('aria-pressed', si); });
+  const box = document.getElementById('method-fields'), val = v => v ? String(v).replace('.', ',') : '', M = CORPO.sesso()==='M';
+  const figura = CORPO.ora === null ? CORPO.partenza() : Math.round(CORPO.meta); if(!CORPO.doveToccato) CORPO.dove = CORPO.posto();
+  CORPO.sito = null; CORPO.piega = method === 'plicometria';
+  const campo = (id, et, es) => `<div class="cp-campo"><label for="${id}">${et}</label><input type="text" inputmode="decimal" autocomplete="off" class="form-input" id="${id}" placeholder="Es. ${es}" value="${val(p[id.replace('-','_')])}"></div>`;
+  const due = (campi, altre, intro) => `<p class="cp-nota" style="margin:0 0 12px">${intro}</p><div class="cp-due"><div class="cp-fissa"><div class="cp-pan"><canvas id="corpo-tela" width="364" height="706" role="img"></canvas></div><p class="cp-dove" id="corpo-dove" aria-live="polite"></p></div><div>${campi}${altre?`<details class="cp-altre"><summary>Altre misure</summary>${altre}</details>`:''}</div></div><div class="cp-esito" id="corpo-esito" aria-live="polite"></div>`;
 
   if(method === 'visiva') {
-    html = `
-      <div style="background:var(--bg-card2);border-radius:12px;padding:14px;margin-bottom:12px;">
-        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:10px;">DESCRIVI IL TUO FISICO ATTUALE</div>
-        <p style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
-          Guarda le immagini e scegli quella che si avvicina di più a come sei adesso:
-        </p>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
-          ${[
-            {v:'molto_magro',   e:'🦴', l:'Molto magro', d:'Costole visibili, poca massa'},
-            {v:'magro',         e:'🏃', l:'Magro',       d:'Snello, poca muscolatura'},
-            {v:'normale',       e:'🧍', l:'Normale',     d:'Peso nella media'},
-            {v:'leggermente_sovrappeso', e:'🧔', l:'Legg. sovrappeso', d:'Qualche chilo in più'},
-            {v:'sovrappeso',    e:'⚖️', l:'Sovrappeso',  d:'Chiaramente in sovrappeso'},
-            {v:'obeso',         e:'🏋️', l:'Obesità',     d:'Sovrappeso significativo'},
-          ].map(o=>`
-            <div onclick="selectVisiva('${o.v}')" id="vis-${o.v}" 
-              style="border:2px solid ${(p.visiva_corpo||'')=== o.v?'var(--tatanka-red)':'var(--border)'};
-                     background:${(p.visiva_corpo||'')=== o.v?'rgba(211,47,47,0.06)':'var(--bg-card)'};
-                     border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;transition:all .2s;">
-              <div style="font-size:22px;">${o.e}</div>
-              <div style="font-size:10px;font-weight:700;margin-top:4px;">${o.l}</div>
-              <div style="font-size:9px;color:var(--text-muted);margin-top:2px;">${o.d}</div>
-            </div>`).join('')}
-        </div>
-        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">DOVE ACCUMULI PRINCIPALMENTE IL GRASSO?</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          ${[
-            {v:'addome',  e:'🎯', l:'Addome / pancia',   d:'Tipico maschile'},
-            {v:'fianchi', e:'🍐', l:'Fianchi / cosce',   d:'Tipico femminile'},
-            {v:'uniforme',e:'⚖️', l:'Uniforme',          d:'Distribuito ovunque'},
-            {v:'poco',    e:'✨', l:'Non accumulo molto', d:'Rimango sempre snello'},
-          ].map(o=>`
-            <div onclick="selectAccumulo('${o.v}')" id="acc-${o.v}"
-              style="border:2px solid ${(p.visiva_accumulo||'')=== o.v?'var(--tatanka-red)':'var(--border)'};
-                     background:${(p.visiva_accumulo||'')=== o.v?'rgba(211,47,47,0.06)':'var(--bg-card)'};
-                     border-radius:10px;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;">
-              <span style="font-size:20px;">${o.e}</span>
-              <div><div style="font-size:11px;font-weight:700;">${o.l}</div><div style="font-size:10px;color:var(--text-muted);">${o.d}</div></div>
-            </div>`).join('')}
-        </div>
-      </div>`;
+    const L = CORPO.LIM[CORPO.sesso()];
+    box.innerHTML = `
+      <div class="cp-pan" id="corpo-trascina"><canvas id="corpo-tela" width="364" height="706" role="img" style="height:min(38vh,400px);min-height:240px"></canvas></div>
+      <div style="display:flex;flex-direction:column;align-items:center;margin-top:8px"><span class="cp-nome" style="margin:0" id="corpo-nome"></span><span class="cp-circa" style="margin:0" id="corpo-circa"></span></div>
+      <div class="cp-dom" style="margin-top:8px" id="corpo-d1">Sposta il cursore finché la figura ti somiglia</div>
+      <input type="range" class="cp-cur" id="corpo-grasso" min="${L[0]}" max="${L[1]}" step="1" value="${figura}" aria-labelledby="corpo-d1">
+      <div class="cp-capi" aria-hidden="true"><span>Più ${M?'magro':'magra'}</span><span>Più ${M?'grasso':'grassa'}</span></div>
+      <div class="cp-dom" id="corpo-d2">Dove hai più grasso?</div>
+      <input type="range" class="cp-cur" id="corpo-posto" min="0" max="2" step="1" value="${CORPO.DOVE.indexOf(CORPO.dove)}" aria-labelledby="corpo-d2">
+      <div class="cp-capi" id="corpo-posti">${CORPO.DOVE.map(d=>`<button type="button" tabindex="-1" onclick="selectAccumulo('${d}')">${{pancia:'Pancia',uniforme:'Dappertutto',fianchi:'Fianchi e cosce'}[d]}</button>`).join('')}</div>
+      <p class="cp-nota">La figura serve a riconoscerti: non è una misura esatta. Con il metro il risultato è più preciso.</p>`;
+    const g = document.getElementById('corpo-grasso'), q = document.getElementById('corpo-posto'), T = document.getElementById('corpo-trascina');
+    g.oninput = () => selectVisiva(+g.value); q.oninput = () => selectAccumulo(CORPO.DOVE[+q.value]);
+    // si può anche trascinare il dito sulla figura
+    let da = null; T.onpointerdown = e => { da = [e.clientX, +g.value]; try { T.setPointerCapture(e.pointerId); } catch(x) {} };
+    T.onpointermove = e => { if(!da) return; const v = Math.round(da[1] + (e.clientX-da[0])/T.clientWidth*(L[1]-L[0])*1.1); if(Math.abs(e.clientX-da[0]) > 6 && v !== +g.value) { g.value = v; selectVisiva(+g.value); } };
+    T.onpointerup = T.onpointercancel = () => { da = null; };
+    CORPO.vai(figura, true); corpoScritte();
+    return;
   }
-
-  if(method === 'circonferenze') {
-    html = `
-      <div style="background:var(--bg-card2);border-radius:12px;padding:14px;">
-        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6;">
-          📍 Misura con un metro da sarto. Misura a riposo, senza stringere.
-        </p>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Vita (cm) <span style="color:var(--tatanka-red)">*</span></label>
-            <input type="number" class="form-input" id="c-vita" placeholder="Es. 85" value="${p.c_vita||''}">
-            <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">Ombelico</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Fianchi (cm) <span style="color:var(--tatanka-red)">*</span></label>
-            <input type="number" class="form-input" id="c-fianchi" placeholder="Es. 100" value="${p.c_fianchi||''}">
-            <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">Punto più largo</div>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Collo (cm)</label>
-            <input type="number" class="form-input" id="c-collo" placeholder="Es. 38" value="${p.c_collo||''}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Braccio (cm)</label>
-            <input type="number" class="form-input" id="c-braccio" placeholder="Es. 32" value="${p.c_braccio||''}">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Coscia (cm)</label>
-            <input type="number" class="form-input" id="c-coscia" placeholder="Es. 55" value="${p.c_coscia||''}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Polpaccio (cm)</label>
-            <input type="number" class="form-input" id="c-polpaccio" placeholder="Es. 38" value="${p.c_polpaccio||''}">
-          </div>
-        </div>
-      </div>`;
-  }
-
-  if(method === 'plicometria') {
-    html = `
-      <div style="background:var(--bg-card2);border-radius:12px;padding:14px;">
-        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6;">
-          📍 Misura con il plicometro. Prendi la plica (piega della pelle) e misura in mm.
-        </p>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Tricipite (mm)</label>
-            <input type="number" class="form-input" id="p-tricipite" placeholder="Es. 15" value="${p.p_tricipite||''}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Sottoscapolare (mm)</label>
-            <input type="number" class="form-input" id="p-sottoscapolare" placeholder="Es. 12" value="${p.p_sottoscapolare||''}">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Addominale (mm)</label>
-            <input type="number" class="form-input" id="p-addome" placeholder="Es. 20" value="${p.p_addome||''}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Sovrailiaca (mm)</label>
-            <input type="number" class="form-input" id="p-sovrailiaca" placeholder="Es. 18" value="${p.p_sovrailiaca||''}">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Coscia (mm)</label>
-            <input type="number" class="form-input" id="p-coscia" placeholder="Es. 25" value="${p.p_coscia||''}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Pettorale (mm)</label>
-            <input type="number" class="form-input" id="p-pettorale" placeholder="Es. 10" value="${p.p_pettorale||''}">
-          </div>
-        </div>
-      </div>`;
-  }
-
+  if(method === 'circonferenze') box.innerHTML = due(campo('c-vita','Vita (cm)',M?90:78)+campo('c-fianchi','Fianchi (cm)',M?100:98)+campo('c-collo','Collo (cm)',M?38:33), campo('c-braccio','Braccio (cm)',M?32:28)+campo('c-coscia','Coscia (cm)',55)+campo('c-polpaccio','Polpaccio (cm)',M?38:36), 'Serve un metro da sarto. La riga rossa ti fa vedere dove passarlo.');
+  if(method === 'plicometria') box.innerHTML = due(campo('p-tricipite','Dietro il braccio (mm)',15)+campo('p-sottoscapolare','Sotto la scapola (mm)',12)+campo('p-addome','Pancia (mm)',20)+campo('p-sovrailiaca','Sopra il fianco (mm)',18), campo('p-coscia','Coscia (mm)',25)+campo('p-pettorale','Petto (mm)',10), 'Il plicometro è la pinza che misura le pieghe della pelle. Il cerchio rosso ti fa vedere dove prenderle.');
   if(method === 'bia') {
-    html = `
-      <div style="background:var(--bg-card2);border-radius:12px;padding:14px;">
-        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6;">
-          📍 Inserisci i valori che trovi sul display della tua bilancia o del tuo dispositivo BIA.
-        </p>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">% Massa grassa (BF%)</label>
-            <input type="number" class="form-input" id="bia-bf" placeholder="Es. 22" step="0.1" value="${p.bf_attuale||''}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Massa muscolare (kg)</label>
-            <input type="number" class="form-input" id="bia-mm" placeholder="Es. 58" step="0.1" value="${p.bia_mm||''}">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Acqua corporea (%)</label>
-            <input type="number" class="form-input" id="bia-acqua" placeholder="Es. 55" step="0.1" value="${p.bia_acqua||''}">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Massa ossea (kg)</label>
-            <input type="number" class="form-input" id="bia-ossea" placeholder="Es. 3.2" step="0.1" value="${p.bia_ossea||''}">
-          </div>
-        </div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">💡 Se non hai tutti i valori, inserisci solo quelli disponibili.</div>
-      </div>`;
+    box.innerHTML = due(campo('bia-bf','Grasso (%)',M?22:28), campo('bia-mm','Muscoli (kg)',M?58:42)+campo('bia-acqua','Acqua (%)',55)+campo('bia-ossea','Ossa (kg)',M?'3,2':'2,5'), 'Serve una bilancia che misura anche il grasso. Ti basta la percentuale di grasso.');
+    document.getElementById('bia-bf').value = val(p.bf_attuale);
   }
-
-  document.getElementById('method-fields').innerHTML = html;
+  CORPO.vai(figura, true);
+  box.querySelectorAll('.form-input').forEach(e => { e.oninput = () => corpoMisure(); e.onfocus = () => corpoSito(e.id); });
+  corpoSito({circonferenze:'c-vita',plicometria:'p-tricipite',bia:''}[method]); corpoMisure();
 }
 
-function selectVisiva(val) {
-  if(!APP.profile) APP.profile = {};
-  APP.profile.visiva_corpo = val;
-  document.querySelectorAll('[id^="vis-"]').forEach(el => {
-    const isActive = el.id === 'vis-'+val;
-    el.style.borderColor = isActive ? 'var(--tatanka-red)' : 'var(--border)';
-    el.style.background = isActive ? 'rgba(211,47,47,0.06)' : 'var(--bg-card)';
-  });
+// mostra sulla figura dove si prende la misura
+function corpoSito(id) {
+  const s = CORPO.SITI[id], t = document.getElementById('corpo-dove'); CORPO.sito = s ? s[0] : null;
+  if(t) t.textContent = s ? (id === 'c-collo' && CORPO.sesso()==='F' ? 'Passa il metro a metà collo, senza stringere.' : s[1]) : 'Scrivi la percentuale di grasso che leggi sulla bilancia.';
+  CORPO.disegna();
 }
-function selectAccumulo(val) {
-  if(!APP.profile) APP.profile = {};
-  APP.profile.visiva_accumulo = val;
-  document.querySelectorAll('[id^="acc-"]').forEach(el => {
-    const isActive = el.id === 'acc-'+val;
-    el.style.borderColor = isActive ? 'var(--tatanka-red)' : 'var(--border)';
-    el.style.background = isActive ? 'rgba(211,47,47,0.06)' : 'var(--bg-card)';
-  });
+// le misure scritte fino ad ora: percentuale, oppure che cosa manca
+function corpoCalcola() {
+  const p = Object.assign({}, APP.profile), m = p.misura_method, M = CORPO.sesso()==='M', fuori = (id, a, b) => { const v = corpoNum(id); return v && !(v >= a && v <= b); };
+  if(m === 'circonferenze') {
+    p.c_vita = corpoNum('c-vita'); p.c_fianchi = corpoNum('c-fianchi'); p.c_collo = corpoNum('c-collo');
+    const r = p.c_vita/p.c_fianchi, dove = r >= (M?.95:.85) ? 'pancia' : r < (M?.85:.75) ? 'fianchi' : 'uniforme';
+    if(!p.c_vita || !p.c_fianchi || !p.c_collo) return {manca:'Scrivi vita, fianchi e collo: la figura prende la tua forma.'};
+    if(fuori('c-vita',40,200) || fuori('c-fianchi',50,200) || fuori('c-collo',20,70)) return {};
+    return {bf:estimateBFCirconferenze(p), dove};
+  }
+  if(m === 'plicometria') {
+    const ids = ['p-tricipite','p-sottoscapolare','p-addome','p-sovrailiaca']; ids.forEach(i => { p[i.replace('-','_')] = corpoNum(i); });
+    if(ids.some(i => !corpoNum(i))) return {manca:'Scrivi le quattro pieghe: la figura prende la tua forma.'};
+    if(ids.some(i => fuori(i,3,80))) return {};
+    return {bf:estimateBFPlicometria(p)};
+  }
+  const b = corpoNum('bia-bf'); return b ? {bf:b} : {manca:'Scrivi il grasso: la figura prende la tua forma.'};
 }
+function corpoMisure() {
+  const e = document.getElementById('corpo-esito'), r = corpoCalcola(), min = CORPO.sesso()==='F' ? 10 : 4; if(!e) return;
+  if(r.manca) { e.innerHTML = '<div class="cp-circa" style="margin:0">'+r.manca+'</div>'; return; }
+  if(!(r.bf >= min && r.bf <= 60)) { e.innerHTML = '<div class="cp-circa" style="margin:0">Questi numeri non tornano. Controlla le misure.</div>'; return; }
+  if(r.dove) CORPO.dove = r.dove;
+  const n = CORPO.nome(r.bf); e.innerHTML = '<div class="cp-nome">'+n[1]+'</div><div class="cp-circa">Circa '+Math.round(r.bf)+'% di grasso. La figura è un esempio, non una foto esatta.</div>';
+  corpoDescrivi(r.bf); CORPO.vai(r.bf);
+}
+function corpoDescrivi(bf) { const c = document.getElementById('corpo-tela'); if(c) c.setAttribute('aria-label', 'Figura: '+CORPO.nome(bf)[1]+', circa '+Math.round(bf)+'% di grasso, '+CORPO.DOVE_T[CORPO.dove].toLowerCase()); }
+function corpoScritte() {
+  const g = document.getElementById('corpo-grasso'), q = document.getElementById('corpo-posto'); if(!g) return;
+  const bf = +g.value, n = CORPO.nome(bf)[1];
+  document.getElementById('corpo-nome').textContent = n; document.getElementById('corpo-circa').textContent = 'circa '+bf+'% di grasso';
+  g.setAttribute('aria-valuetext', n+', circa '+bf+'%'); q.setAttribute('aria-valuetext', CORPO.DOVE_T[CORPO.dove]); q.value = CORPO.DOVE.indexOf(CORPO.dove);
+  document.querySelectorAll('#corpo-posti button').forEach((b,i) => b.classList.toggle('si', CORPO.DOVE[i] === CORPO.dove));
+  corpoDescrivi(bf);
+}
+function selectVisiva(bf) { CORPO.toccato = true; CORPO.vai(bf); corpoScritte(); }
+function selectAccumulo(d) { CORPO.doveToccato = true; CORPO.dove = d; CORPO.disegna(); corpoScritte(); }
 
 function collectStep2() {
-  const p = APP.profile;
-  const method = p.misura_method || 'visiva';
-
+  const p = APP.profile, method = p.misura_method || 'visiva';
   if(method === 'visiva') {
-    p.bf_attuale = estimateBFVisiva(p);
+    const bf = corpoNum('corpo-grasso') || CORPO.partenza();
+    // se non si tocca niente resta il dato che c'era, anche con la virgola
+    if(CORPO.toccato || !(Number(p.bf_attuale) > 0)) p.bf_attuale = bf;
+    if(CORPO.toccato || CORPO.doveToccato || !p.visiva_corpo || !p.visiva_accumulo) {
+      p.visiva_corpo = CORPO.nome(p.bf_attuale)[2];
+      p.visiva_accumulo = /magro/.test(p.visiva_corpo) ? 'poco' : {pancia:'addome',fianchi:'fianchi',uniforme:'uniforme'}[CORPO.dove];
+    }
   } else if(method === 'circonferenze') {
-    p.c_vita     = parseFloat(document.getElementById('c-vita')?.value)||0;
-    p.c_fianchi  = parseFloat(document.getElementById('c-fianchi')?.value)||0;
-    p.c_collo    = parseFloat(document.getElementById('c-collo')?.value)||0;
-    p.c_braccio  = parseFloat(document.getElementById('c-braccio')?.value)||0;
-    p.c_coscia   = parseFloat(document.getElementById('c-coscia')?.value)||0;
-    if(!p.c_vita || !p.c_fianchi) { notify('⚠️ Inserisci almeno vita e fianchi'); return false; }
+    ['vita','fianchi','collo','braccio','coscia','polpaccio'].forEach(k => { p['c_'+k] = corpoNum('c-'+k); });
+    if(!p.c_vita || !p.c_fianchi || !p.c_collo) { notify('Scrivi vita, fianchi e collo: servono tutti e tre'); return false; }
     p.bf_attuale = estimateBFCirconferenze(p);
   } else if(method === 'plicometria') {
-    p.p_tricipite      = parseFloat(document.getElementById('p-tricipite')?.value)||0;
-    p.p_sottoscapolare = parseFloat(document.getElementById('p-sottoscapolare')?.value)||0;
-    p.p_addome         = parseFloat(document.getElementById('p-addome')?.value)||0;
-    p.p_sovrailiaca    = parseFloat(document.getElementById('p-sovrailiaca')?.value)||0;
-    p.p_coscia         = parseFloat(document.getElementById('p-coscia')?.value)||0;
-    p.p_pettorale      = parseFloat(document.getElementById('p-pettorale')?.value)||0;
-    if(!p.p_tricipite) { notify('⚠️ Inserisci almeno la plica del tricipite'); return false; }
+    ['tricipite','sottoscapolare','addome','sovrailiaca','coscia','pettorale'].forEach(k => { p['p_'+k] = corpoNum('p-'+k); });
+    if(!p.p_tricipite || !p.p_sottoscapolare || !p.p_addome || !p.p_sovrailiaca) { notify('Scrivi le prime quattro pieghe: servono tutte'); return false; }
     p.bf_attuale = estimateBFPlicometria(p);
   } else if(method === 'bia') {
-    const bf = parseFloat(document.getElementById('bia-bf')?.value)||0;
-    p.bia_mm    = parseFloat(document.getElementById('bia-mm')?.value)||0;
-    p.bia_acqua = parseFloat(document.getElementById('bia-acqua')?.value)||0;
-    p.bia_ossea = parseFloat(document.getElementById('bia-ossea')?.value)||0;
-    if(!bf) { notify('⚠️ Inserisci almeno la % di massa grassa dalla bilancia'); return false; }
+    ['mm','acqua','ossea'].forEach(k => { p['bia_'+k] = corpoNum('bia-'+k); });
+    const bf = corpoNum('bia-bf'); if(!bf) { notify('Scrivi la percentuale di grasso della bilancia'); return false; }
     p.bf_attuale = bf;
   }
-
-  // Auto-detect somatotype from measurements
+  // Con una misura vera, la vecchia scelta a occhio non decide più la corporatura
+  if(method !== 'visiva') { p.visiva_corpo = ''; p.visiva_accumulo = ''; }
   p.somatotipo = detectSomatotype(p);
   return true;
 }
 
 // BF Estimation algorithms
-function estimateBFVisiva(p) {
-  const table = {
-    M: {molto_magro:7, magro:12, normale:18, leggermente_sovrappeso:25, sovrappeso:32, obeso:40},
-    F: {molto_magro:14, magro:19, normale:25, leggermente_sovrappeso:32, sovrappeso:38, obeso:45},
-  };
-  const corpo = p.visiva_corpo || 'normale';
-  let bf = (table[p.sesso]||table.M)[corpo] || 20;
-  // Adjust by accumulo pattern
-  if(p.visiva_accumulo === 'addome') bf += 2;
-  if(p.visiva_accumulo === 'fianchi') bf += 1;
-  if(p.visiva_accumulo === 'poco') bf -= 2;
-  return Math.max(3, Math.round(bf));
-}
-
 function estimateBFCirconferenze(p) {
   // US Navy formula
   const { peso, altezza, sesso, c_vita, c_fianchi, c_collo } = p;
@@ -31133,5 +31103,8 @@ window.tkAllena = (function(){
 })();
 </script>
 
+<script>
+(function(){ var o = window.tkOpenDati; if(typeof o === 'function') window.tkOpenDati = function(){ var r = o.apply(this, arguments); try { corpoDati(); } catch(e) {} return r; }; })();
+</script>
 </body>
 </html>

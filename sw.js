@@ -5,7 +5,7 @@
 //  Icone e manifest: prima la copia salvata.
 // ═══════════════════════════════════════════════════════
 
-const CACHE_NAME = 'tatanka-v37';
+const CACHE_NAME = 'tatanka-v38';
 const STATIC_ASSETS = [
   '/tatanka/',
   '/tatanka/index.html',
@@ -16,18 +16,26 @@ const STATIC_ASSETS = [
   '/tatanka/icon_maskable_512.png',
 ];
 
+// Figure del corpo: si scaricano una volta sola e restano anche con gli aggiornamenti. Se cambiano, alzare il numero
+const CORPO_CACHE = 'tatanka-corpo-1';
+const CORPO = ['uomo-pancia', 'uomo-uniforme', 'uomo-fianchi', 'uomo-dietro', 'donna-pancia', 'donna-uniforme', 'donna-fianchi', 'donna-dietro'].map(n => '/tatanka/corpo/' + n + '.webp');
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(STATIC_ASSETS))
       .then(() => self.skipWaiting())
   );
+  // a parte: se una figura non arriva, l'app si installa lo stesso
+  event.waitUntil(
+    caches.open(CORPO_CACHE).then(c => Promise.all(CORPO.map(u => c.match(u).then(x => x || c.add(u)).catch(() => {}))))
+  );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME && k !== CORPO_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
