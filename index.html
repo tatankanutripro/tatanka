@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Avvertenze sulla salute</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.18 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.19 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -22692,13 +22692,13 @@ function ricettaRestart() {
 const LEGAL_CONTENT = {
   privacy: `
     <h2>Privacy</h2>
-    <p><em>Ultimo aggiornamento: 2 gennaio 2027 · Versione 2.3</em></p>
+    <p><em>Ultimo aggiornamento: 2 gennaio 2027 · Versione 2.4</em></p>
     <h3>1. Titolare</h3>
     <p>Mario Verrusio — TATANKA Nutrition Pro<br>San Giovanni la Punta (CT), Italia<br>Email: <strong>tatankapt@gmail.com</strong></p>
     <h3>2. Quali dati e dove restano</h3>
     <p>I dati che inserisci (nome, età, sesso, altezza, peso, misure, temperatura, ciclo mestruale, foto, obiettivi, alimenti, allergie, digiuno) sono salvati <strong>solo sul tuo dispositivo</strong>, nella memoria del browser (localStorage). Il titolare <strong>non riceve, non vede e non conserva</strong> questi dati: non li mandiamo a nessun server e non ne facciamo copie online. Non serve un account.</p>
     <h3>3. Dati relativi alla salute</h3>
-    <p>Peso, misure, temperatura, allergie e ciclo mestruale possono essere dati relativi alla salute (art. 9 GDPR). Restano sul tuo dispositivo e li usi tu, con il tuo consenso esplicito dato all'avvio dell'app. L'app chiede solo se hai una condizione per cui serve un medico (sì o no). Non chiede quale malattia hai, quali farmaci prendi o i tuoi esami.</p>
+    <p>Peso, misure, temperatura, allergie e ciclo mestruale possono essere dati relativi alla salute (art. 9 GDPR). Restano sul tuo dispositivo e li usi tu, con il tuo consenso esplicito dato all'avvio dell'app. L'app chiede solo se hai una condizione per cui serve un medico (sì o no), all'inizio e quando vuoi tu dalla pagina Io. Non chiede quale malattia hai, quali farmaci prendi o i tuoi esami.</p>
     <h3>4. Servizi esterni</h3>
     <p>L'app è ospitata su <strong>GitHub Pages</strong> (GitHub Inc.), che per farla funzionare riceve dati tecnici come l'indirizzo IP, come ogni sito web. Se scansioni un <strong>codice a barre</strong>, le immagini della fotocamera restano sul telefono e non vengono salvate: a <strong>Open Food Facts</strong> (archivio pubblico, Francia) arriva il <strong>solo numero del codice</strong>, insieme ai dati tecnici di ogni collegamento, come l'indirizzo IP. I dati dei prodotti vengono da Open Food Facts, con licenza Open Database License (ODbL). Per contare quante persone installano l'app, la prima volta che la apri dalla sua icona parte <strong>un solo segnale anonimo</strong>: dice quale app è, l'ora e se la usavi già. Non contiene il tuo nome né i tuoi dati. Passa da alcuni server esterni, che come ogni sito vedono l'indirizzo IP. Non usiamo pubblicità, pixel o profilazione.</p><p>Se tocchi il tasto dell’app Allenamento, le passiamo il tuo nome, il sesso e l’obiettivo dentro l’indirizzo, dopo il simbolo «#»: questa parte resta sul telefono. YouTube e WhatsApp si aprono solo se li tocchi tu e seguono le loro regole.</p>
     <p>Su <strong>iPhone</strong>, quando metti l'icona sulla schermata Home, i tuoi dati passano da Safari all'icona dentro l'indirizzo, dopo il simbolo «#»: questa parte resta sul telefono e <strong>non viene inviata</strong> a nessun sito.</p>
@@ -22758,7 +22758,7 @@ function acceptGdpr() {
   localStorage.setItem('tatanka_gdpr_consent', JSON.stringify({
     accepted: true,
     timestamp: Date.now(),
-    version: '3.0'
+    version: '3.1'
   }));
   const banner = document.getElementById('gdpr-banner');
   if(banner) banner.style.display = 'none';
@@ -22792,15 +22792,12 @@ function closeLegal() {
 (function initGdpr() {
   try {
     const consent = JSON.parse(localStorage.getItem('tatanka_gdpr_consent') || 'null');
-    // Il consenso va richiesto di nuovo quando cambiano i testi legali (versione 3.0)
-    if(consent && consent.accepted && consent.version === '3.0') {
+    // Il consenso va richiesto di nuovo quando cambiano i testi legali (versione 3.1)
+    if(consent && consent.accepted && consent.version === '3.1') {
       const banner = document.getElementById('gdpr-banner');
       if(banner) banner.style.display = 'none';
     }
-  } catch(e) {
-    const banner = document.getElementById('gdpr-banner');
-    if(banner) banner.style.display = 'none';
-  }
+  } catch(e) {}
 })();
 
 
@@ -30995,7 +30992,7 @@ window.tkAllena = (function(){
 
   function usa(o){ // passa dagli stessi controlli di «Importa backup»
     TAPPE.forEach(function(k){ if(o.f && typeof o.f[k] === 'string' && o.f[k].length < 400) scrivi(k, o.f[k]); });
-    var g = document.getElementById('gdpr-banner'); if(g && /"accepted":true/.test(leggi('tatanka_gdpr_consent') || '')) g.style.display = 'none';
+    var g = document.getElementById('gdpr-banner'); if(g && /"accepted":true/.test(leggi('tatanka_gdpr_consent') || '') && /"version":"3\.1"/.test(leggi('tatanka_gdpr_consent') || '')) g.style.display = 'none';
     ['tatanka_tour_done', 'tatanka_film_visto'].forEach(function(k){ scrivi(k, '1'); });
     scrivi(USATO, String(o.t || 1)); window._tkPonte = true;
     window.importProfile({ files: [new File([JSON.stringify(o.b)], 'icona.json', { type: 'application/json' })], value: '' });
@@ -31203,7 +31200,7 @@ window.tkAllena = (function(){
     if (!dentro || localStorage.getItem('tatanka_contata_np')) return;
     var giri = 0, t = setInterval(function(){
       if (++giri > 90) return clearInterval(t);
-      if (!localStorage.getItem('tatanka_gdpr_consent')) return;
+      if (!/"version":"3\.1"/.test(localStorage.getItem('tatanka_gdpr_consent') || '')) return;
       clearInterval(t);
       var e = document.createElement('script'); e.src = '/tatanka-allenamento/conta.js';
       e.onload = function(){ window.tkConta('np', gia); }; document.head.appendChild(e);
@@ -31382,6 +31379,137 @@ html[data-theme="dark"] #legal-modal-close { background: #fff; color: #1c1c1e; }
     if(a >= 130 && a <= 230 && p.peso > 0) { var b = p.peso / Math.pow(a / 100, 2); if(b < 15 || b > 70) { notify('Controlla l’altezza: con il tuo peso dà un valore impossibile.'); return; } }
     return _sd.apply(this, arguments);
   };
+})();
+</script>
+<!-- ============================================================
+     È CAMBIATA LA TUA SALUTE? · il piano si ferma (v5.19)
+     L'app chiede solo sì o no: non chiede mai quale condizione.
+     ============================================================ -->
+<style>
+.sal-card { background: var(--ios-card, #fff); color: var(--ios-label, #1c1c1e); border-radius: 18px; margin: 16px; padding: 22px 18px; }
+.sal-card h2 { font-size: 24px; line-height: 1.2; margin: 0 0 10px; }
+.sal-card p { font-size: 17px; line-height: 1.45; margin: 0 0 12px; }
+.sal-card .due { font-size: 15px; color: var(--ios-label2, #6e6e73); }
+.sal-box { padding: 4px 18px 18px; }
+.sal-box h2 { font-size: 22px; line-height: 1.2; margin: 6px 0 8px; color: var(--ios-label, #1c1c1e); }
+.sal-box p, .sal-box li { font-size: 17px; line-height: 1.45; color: var(--ios-label, #1c1c1e); }
+.sal-box p { margin: 0 0 10px; } .sal-box ul { margin: 0 0 14px; padding-left: 22px; }
+.sal-t { display: block; width: 100%; box-sizing: border-box; min-height: 54px; border: 0; border-radius: 14px; margin-top: 10px; padding: 10px 14px; font-family: var(--font-body); font-size: 17px; font-weight: 700; line-height: 1.25; cursor: pointer; background: rgba(118,118,128,.16); color: var(--ios-label, #1c1c1e); }
+.sal-t.si { background: #d32f2f; color: #fff; }
+.sal-peso { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 17px; }
+.sal-peso input { width: 110px; min-height: 50px; border: 0; border-radius: 12px; background: rgba(118,118,128,.16); color: var(--ios-label, #1c1c1e); font-size: 20px; text-align: center; font-family: var(--font-body); }
+</style>
+<script>
+(function(){
+  'use strict';
+  function p(){ return APP.profile || {}; }
+  window.tkPianoFermo = function(){ return !!(APP.profile && APP.profile.pausaSalute); };
+  var CASI = '<ul><li>gravidanza o allattamento</li><li>una malattia (per esempio diabete, problemi di cuore, reni, fegato o tiroide)</li><li>farmaci che richiedono un’alimentazione controllata</li><li>un disturbo alimentare</li></ul>';
+  function chiudi(){ var o = document.getElementById('tk-sheet'); if(o) o.remove(); }
+  function foglio(html){
+    chiudi(); var bg = document.createElement('div'); bg.className = 'tk-sheet-bg'; bg.id = 'tk-sheet'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-label', 'La tua salute');
+    bg.innerHTML = '<div class="tk-sheet"><div class="grab"></div><div class="sal-box">' + html + '</div></div>';
+    bg.addEventListener('click', function(e){ if(e.target === bg) chiudi(); }); document.body.appendChild(bg);
+  }
+  window.tkSaluteChiudi = chiudi;
+  window.tkSalute = function(){
+    if(tkPianoFermo()) { window.tkSaluteRiparti(); return; }
+    foglio('<h2>È cambiata la tua salute?</h2><p>Adesso ti riguarda uno di questi casi?</p>' + CASI
+      + '<button type="button" class="sal-t" onclick="tkSaluteSi()">Sì, almeno uno</button><button type="button" class="sal-t" onclick="tkSaluteNo()">No, nessuno</button>'
+      + '<p style="font-size:15px;color:var(--ios-label2,#6e6e73);margin-top:14px">Non ti chiedo quale: la risposta resta sul tuo telefono.</p>');
+  };
+  window.tkSaluteNo = function(){ chiudi(); notify('Bene: il tuo piano continua come prima.'); };
+  window.tkSaluteSi = function(){
+    foglio('<h2>Fermo il tuo piano</h2><p>In questi casi serve un medico, un dietista o un biologo nutrizionista. TATANKA non può seguirti.</p><p>I tuoi dati restano salvati sul telefono. Potrai ripartire quando questi casi non ti riguardano più.</p>'
+      + '<button type="button" class="sal-t si" onclick="tkSaluteFerma()">Ferma il piano</button><button type="button" class="sal-t" onclick="tkSaluteChiudi()">Torna indietro</button>');
+  };
+  window.tkSaluteFerma = function(){
+    var q = p();
+    if(APP.fasting && APP.fasting.enabled) { APP.fasting.enabled = false; APP.fasting.startTime = null; } // senza rifare il menù: il piano si ferma
+    q.pausaSalute = { dal: getTodayKey() };
+    if(!APP.history) APP.history = []; APP.history.push({ date: new Date().toISOString(), type: 'profilo', text: 'Piano fermato: la tua salute è cambiata' });
+    saveState(); chiudi(); showMainTab('dashboard'); try { scrollTo(0, 0); } catch(e) {}
+  };
+  window.tkSaluteRiparti = function(){
+    foglio('<h2>Vuoi ripartire?</h2><p>Puoi farlo solo se <b>nessuno</b> di questi casi ti riguarda più:</p>' + CASI + '<p>Se hai un dubbio, chiedi prima al medico.</p>'
+      + '<label class="sal-peso"><span>Il tuo peso di adesso</span><input id="sal-peso" inputmode="decimal" autocomplete="off" aria-label="Il tuo peso di adesso in kg"><span>kg</span></label>'
+      + '<button type="button" class="sal-t si" onclick="tkSaluteOk()">Nessuno mi riguarda, riparti</button><button type="button" class="sal-t" onclick="tkSaluteChiudi()">Resto fermo</button>');
+  };
+  window.tkSaluteOk = function(){
+    var q = p(), e = document.getElementById('sal-peso'), w = e ? parseFloat(String(e.value).replace(',', '.')) : NaN, h2 = Math.pow((Number(q.altezza) || 170) / 100, 2);
+    if(!(w >= 35 && w <= 300)) { notify('Scrivi il tuo peso di adesso, in kg'); if(e) e.focus(); return; }
+    if(w / h2 < 15 || w / h2 > 70) { notify('Controlla il peso: con la tua altezza dà un valore impossibile.'); return; }
+    if(Number(q.peso) > 0 && Math.abs(w - q.peso) / q.peso > 0.12 && !confirm('Prima pesavi ' + String(q.peso).replace('.', ',') + ' kg. È giusto ' + String(w).replace('.', ',') + ' kg?')) return;
+    // il grasso si aggiorna come quando cambia il peso; poi la persona può rimisurarlo
+    var v = Number(q.peso) || w, magra = v * (1 - (Number(q.bf_attuale) || 25) / 100) + (w - v) * 0.25, min = q.sesso === 'F' ? 10 : 4;
+    q.bf_attuale = Math.round(Math.max(min, Math.min(60, (1 - magra / w) * 100)) * 10) / 10; q.peso = Math.round(w * 10) / 10;
+    delete q.pausaSalute; delete q.tkTemp; delete q._tappa; q._goalV = 0; delete q.peso_obiettivo; q._lastRecalc = Date.now(); q.weekStart = new Date().toISOString();
+    var k = getTodayKey(); if(!APP.dailyData) APP.dailyData = {}; (APP.dailyData[k] || (APP.dailyData[k] = {})).peso = q.peso;
+    var ob = q.obiettivo; if(w / h2 < 18.5 && ['dimagrimento','peaking','recomposizione'].indexOf(ob) >= 0) ob = 'mantenimento';
+    chiudi(); window.selectNewObiettivo(ob); saveState(); showMainTab('dashboard'); try { scrollTo(0, 0); } catch(x) {}
+    notify(ob !== q.obiettivo || w / h2 < 18.5 ? 'Il piano riparte su «Mantenermi»: il tuo peso è basso, parlane con il medico.' : 'Il piano riparte dal tuo peso di adesso.');
+  };
+  function scheda(){
+    return '<div class="sal-card"><h2>Il tuo piano è fermo</h2><p>Hai detto che la tua salute è cambiata. Adesso la tua alimentazione va seguita da un medico, un dietista o un biologo nutrizionista.</p>'
+      + '<p>Non seguire le calorie e il menù che avevi qui.</p><p class="due">I tuoi dati sono salvati sul telefono. Ricette e valori dei cibi restano a disposizione, solo per informazione.</p>'
+      + '<button type="button" class="sal-t" onclick="tkSaluteRiparti()">Voglio ripartire</button></div>';
+  }
+  // Oggi, Piano e Digiuno: al posto del piano, la scheda
+  function copri(nome, id, titolo){
+    var o = window[nome]; if(typeof o !== 'function') return;
+    window[nome] = function(){
+      if(!tkPianoFermo()) return o.apply(this, arguments);
+      var el = document.getElementById(id); if(el) el.innerHTML = (titolo ? '<div class="ios-hdr"><div><div class="ios-large">' + titolo + '</div></div></div>' : '') + scheda();
+    };
+  }
+  copri('renderDashboard', 'dashboard-content', 'Oggi'); copri('renderSettimana', 'settimana-content', ''); copri('renderDigiunoPage', 'digiuno-content', '');
+  // tutto ciò che cambia o usa il piano si ferma
+  ['openDatiGiornalieri','openCambioObiettivo','tkAddFood','tkEditMeal','fastToggleEnabled','selectNewObiettivo','addFoodFromDatabasePage','tkOpenDati'].forEach(function(n){
+    var o = window[n]; if(typeof o !== 'function') return;
+    window[n] = function(){ if(tkPianoFermo()) { notify('Il tuo piano è fermo. Per ripartire vai in Oggi.'); return; } return o.apply(this, arguments); };
+  });
+  ['tkRebalanceDay','tkTempCheck','tkFastFit'].forEach(function(n){ var o = window[n]; if(typeof o === 'function') window[n] = function(){ return tkPianoFermo() ? false : o.apply(this, arguments); }; });
+  // Io: la riga, e con il piano fermo niente calorie
+  var _pv = window.renderProfiloView;
+  if(typeof _pv === 'function') window.renderProfiloView = function(){
+    var r = _pv.apply(this, arguments);
+    try {
+      var el = document.getElementById('profilo-view-content'); if(!el || !APP.profile) return r;
+      var secs = [].slice.call(el.querySelectorAll('.ios-sec')), trova = function(t){ return secs.filter(function(s){ return s.textContent.trim() === t; })[0]; };
+      if(tkPianoFermo()) {
+        ['Questa settimana','Corpo e obiettivo','Le tue abitudini','Fabbisogno giornaliero','Alimentazione','Allenamento'].forEach(function(t){ var s = trova(t); if(!s) return; var n = s.nextElementSibling; s.remove(); while(n && !n.classList.contains('ios-sec')) { var x = n.nextElementSibling; n.remove(); n = x; } });
+        var ed = document.getElementById('io-edit'); if(ed) ed.remove();
+        var prof = el.querySelector('.ios-profile'); if(prof && !el.querySelector('.sal-card')) prof.insertAdjacentHTML('afterend', scheda());
+      } else if(!document.getElementById('io-salute')) {
+        var li = trova('Corpo e obiettivo'), box = li && li.nextElementSibling;
+        if(box) box.insertAdjacentHTML('beforeend', '<button class="ios-li" id="io-salute" onclick="tkSalute()"><span class="ios-ic" style="background:#0a7d6c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="tt">Salute<small>È cambiato qualcosa?</small></span><span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span></button>');
+      }
+    } catch(e) {}
+    return r;
+  };
+  // «Modifica i tuoi dati»: la stessa domanda, prima del tasto Salva
+  var _od = window.tkOpenDati;
+  if(typeof _od === 'function') window.tkOpenDati = function(){
+    var r = _od.apply(this, arguments);
+    try { var s = document.querySelector('#profilo-view-content .hb-save'); if(s && !document.getElementById('tf-salute') && !tkPianoFermo()) s.insertAdjacentHTML('beforebegin', '<div class="ios-sec">Salute</div><div class="ios-list noicon"><button type="button" class="ios-li" id="tf-salute" onclick="tkSalute()"><span class="tt">È cambiata la tua salute?<small>Gravidanza, malattia, farmaci</small></span><span class="cv"><svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg></span></button></div>'); } catch(e) {}
+    return r;
+  };
+
+  // ───────── La privacy è cambiata: a chi aveva già accettato si chiede di nuovo, una volta ─────────
+  try {
+    var b = document.getElementById('gdpr-banner'), c = null; try { c = JSON.parse(localStorage.getItem('tatanka_gdpr_consent') || 'null'); } catch(e) {}
+    if(b && c && c.accepted && c.version !== '3.1' && localStorage.getItem('tatanka_state')) {
+      var t = b.querySelector('.gdpr-title'), x = b.querySelector('.gdpr-text'), no = b.querySelector('.gdpr-refuse');
+      if(t) t.textContent = 'Abbiamo aggiornato la privacy';
+      if(x) x.innerHTML = 'I tuoi dati non sono cambiati e restano <strong style="color:#c9a227;">solo sul tuo telefono</strong>. Ora la privacy spiega meglio tre cose:<br><br>'
+        + '<strong>1.</strong> Per contare quante persone installano l’app parte <strong>un solo segnale anonimo</strong>, senza nome e senza i tuoi dati. Passa da server esterni che, come ogni sito, vedono l’indirizzo internet.<br><br>'
+        + '<strong>2.</strong> Tra i dati sulla salute ci sono anche temperatura, allergie e ciclo, se li scrivi.<br><br>'
+        + '<strong>3.</strong> Ora puoi dire all’app se la tua salute cambia: il piano si ferma.<br><br>'
+        + 'Toccando <em>Accetto e continuo</em> dichiari di avere <strong>almeno 18 anni</strong>, di aver letto Privacy, Termini di servizio e Avvertenze sulla salute, e acconsenti a salvare questi dati sul tuo telefono.';
+      if(no) no.textContent = 'Non accetto';
+      if(no && !document.getElementById('gdpr-copia')) no.insertAdjacentHTML('beforebegin', '<button type="button" class="gdpr-refuse" id="gdpr-copia" onclick="exportProfile()" style="margin-bottom:8px">Salva prima una copia dei miei dati</button>');
+    }
+  } catch(e) {}
 })();
 </script>
 <script>
