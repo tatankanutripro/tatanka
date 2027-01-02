@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.12 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.13 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -905,7 +905,7 @@ body {
     <img src="" class="tatanka-logo-img" style="width:36px;height:36px;object-fit:contain;">
     <div class="brand"><div class="brand-name">NUTRITION PRO</div><div class="brand-sub">Digiuno Intermittente</div></div>
   </div>
-  <div class="content-noPad" id="digiuno-content" style="padding-bottom:90px;overflow-y:auto;background:#111111;min-height:100vh;"></div>
+  <div class="content-noPad" id="digiuno-content" style="padding-bottom:90px;overflow-y:auto;min-height:100vh;"></div>
   <div class="bottom-nav">
     <button class="nav-item" onclick="showMainTab('dashboard')" id="navF-dashboard"><span class="nav-icon">🏠</span>Oggi</button>
     <button class="nav-item" onclick="showMainTab('settimana')" id="navF-settimana"><span class="nav-icon">📅</span>Sett.</button>
@@ -18302,7 +18302,8 @@ function fastToggleEnabled() {
   const f = getFasting();
   f.enabled = !f.enabled;
   if(f.enabled) {
-    notify('Digiuno ' + f.protocol + ' attivato!');
+    f.dal = new Date().toISOString();
+    notify('Digiuno acceso');
     if(APP.profile && APP.profile.macros) {
       const tDays = APP.trainingDays || [];
       if(f.protocol === '5:2') {
@@ -18313,7 +18314,7 @@ function fastToggleEnabled() {
             APP.profile, APP.profile.macros, di, tDays[di]||false, Math.floor(Math.random()*999983)
           );
         });
-        notify('Menu dei giorni 5:2 ricalcolato con ' + (f.fiveTwoCalories||500) + ' kcal!');
+        notify('Ho preparato il menù dei due giorni leggeri');
       } else if(f.protocol === 'OMAD') {
         // Rigenera tutti i 7 giorni con unico pasto OMAD
         ['lun','mar','mer','gio','ven','sab','dom'].forEach(function(dk, di) {
@@ -18322,7 +18323,7 @@ function fastToggleEnabled() {
             APP.profile, APP.profile.macros, di, tDays[di]||false, Math.floor(Math.random()*999983)
           );
         });
-        notify('Menu OMAD generato per tutta la settimana!');
+        notify('Ho preparato la settimana con un pasto al giorno');
       }
       saveState();
     }
@@ -18341,7 +18342,7 @@ function fastToggleEnabled() {
       });
       if(daysToRegen.length) saveState();
     }
-    notify('Digiuno disattivato — menù tornato alle calorie normali');
+    notify('Digiuno spento: il menù torna normale');
   }
   saveState();
   renderDigiunoPage();
@@ -18377,7 +18378,7 @@ function fastSetProtocol(key) {
   saveState();
 
   if(wasEnabled) {
-    notify('Protocollo cambiato a ' + key + '. Premi "Attiva Digiuno" per avviare.');
+    notify('Ora tocca «Accendi il digiuno» per far partire quello nuovo');
   }
 
   renderDigiunoPage();
@@ -18427,7 +18428,7 @@ function fastSet52Kcal(val) {
       );
     });
     saveState();
-    notify('Menu 5:2 aggiornato a ' + f.fiveTwoCalories + ' kcal');
+    notify('Giorni leggeri: circa ' + f.fiveTwoCalories + ' kcal');
   }
 }
 
@@ -18482,31 +18483,21 @@ function fastBlockCancel() {
 }
 
 // ── Registrazione completamento automatico ──────────────────
-function fastCheckCompletion() {
+function fastCheckCompletion() { // v5.13 · un digiuno è finito quando si riapre l'orario dei pasti e durava (quasi) tutte le ore previste
   const f = getFasting();
   if(!f.enabled || f.protocol === '5:2') return;
-  const today = getTodayKey();
-  if(!f.startTime) {
-    // Avvia timer di digiuno se siamo nella fase di digiuno
-    if(fastIsActiveNow()) f.startTime = new Date().toISOString();
-    saveState(); return;
-  }
-  const elapsed = Math.round((new Date() - new Date(f.startTime)) / 60000);
-  const proto = FAST_PROTOCOLS[f.protocol];
-  const targetMins = proto.fast * 60;
-  if(elapsed >= targetMins && fastIsActiveNow() === false) {
-    // Digiuno completato!
-    if(!f.history) f.history = [];
-    const alreadyLogged = (f.history||[]).find(h => h.date && h.date.startsWith(today));
-    if(!alreadyLogged) {
-      f.history.push({ date: new Date().toISOString(), protocol: f.protocol, hoursCompleted: proto.fast, completed: true });
-      f.streak = (f.streak||0) + 1;
-      f.longestStreak = Math.max(f.longestStreak||0, f.streak);
-      f.startTime = null;
-      saveState();
-      notify('🎉 Digiuno ' + f.protocol + ' completato! Di fila: ' + f.streak + ' 🔥');
-    }
-  }
+  const now = new Date(), proto = FAST_PROTOCOLS[f.protocol] || FAST_PROTOCOLS['16:8'];
+  if(!f.dal) { f.dal = now.toISOString(); saveState(); return; }
+  const [sh, sm] = (f.windowStart||'12:00').split(':').map(Number), da = (now.getHours() * 60 + now.getMinutes() - sh * 60 - sm + 1440) % 1440;
+  if(da >= proto.eat * 60) return; // ancora a digiuno
+  const fine = new Date(now.getTime() - da * 60000), giorno = d => new Date(d).toDateString();
+  if(fine - new Date(f.dal) < proto.fast * 0.9 * 3600000) return;
+  if(!f.history) f.history = [];
+  if(f.history.some(h => h.date && giorno(h.date) === giorno(fine))) return;
+  f.history.push({ date: fine.toISOString(), protocol: f.protocol, hoursCompleted: proto.fast, completed: true });
+  if(f.history.length > 120) f.history = f.history.slice(-120);
+  f.startTime = null; saveState();
+  notify('Digiuno finito: ora puoi mangiare');
 }
 
 // ── Patch addFoodToMeal per il blocco ──────────────────────
@@ -23210,12 +23201,11 @@ function _mapdConfirm() {
     // Riquadri: peso, digiuno, acqua, guida
     var td = APP.dailyData[getTodayKey()] || {};
     var f = (typeof getFasting === 'function') ? getFasting() : {enabled:false};
-    var fastV = 'Non attivo', fastS = 'Tocca per configurare';
+    var fastV = 'Spento', fastS = 'Tocca per accenderlo';
     if(f.enabled) {
-      var active = fastIsActiveNow();
-      fastV = active ? 'In corso' : 'Finestra aperta';
-      var mins = fastMinsToWindowOpen();
-      fastS = f.protocol + (mins != null && active ? ' · si mangia tra ' + fastFormatTime(mins) : '');
+      var ds = window.tkDigiunoStato ? tkDigiunoStato() : null;
+      if(ds) { fastV = ds.mangia ? 'Puoi mangiare' : 'A digiuno'; fastS = ds.mangia ? 'Fino alle ' + ds.chiude : 'Mangi alle ' + ds.apre; }
+      else { var lg = fastIs52RestrictedToday(); fastV = lg ? 'Giorno leggero' : 'Giorno normale'; fastS = lg ? 'Circa ' + f.fiveTwoCalories + ' kcal' : 'Due giorni leggeri a settimana'; }
     }
     h += '<div class="ios-sec">Strumenti</div><div class="ios-tiles">'
        + '<div class="ios-tile" onclick="openDatiGiornalieri()"><div class="t">' + ICON.scale + ' Peso di oggi</div><div><div class="v">' + (td.peso ? String(td.peso).replace('.', ',') + NBSP + '<span style="font-size:14px;font-weight:500;">kg</span>' : '—') + '</div><div class="s">' + (td.peso ? 'Tocca per modificare' : 'Tocca per registrare') + '</div></div></div>'
@@ -23360,7 +23350,7 @@ body { -webkit-font-smoothing: antialiased; }
     'database':     { t: 'Cibi',      s: 'Alimenti e ricette' },
     'ricette':      { t: 'Ricette',   s: 'Alimenti e ricette' },
     'grafici':      { t: 'Progressi', s: 'Grafici e obiettivi', back: 'profilo-view', backLbl: 'Io' },
-    'digiuno':      { t: 'Digiuno',   s: 'Intermittente', back: 'dashboard', backLbl: 'Oggi', dark: true },
+    'digiuno':      { t: 'Digiuno',   s: 'A che ora mangi', back: 'dashboard', backLbl: 'Oggi' },
     'guida':        { t: 'Guida',     s: 'Come si usa l’app' }
   };
   var CHEV = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L2 9l7 7"/></svg>';
@@ -26964,7 +26954,7 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var k = Math.round(parseFloat(String(val).replace(',', '.').replace(/[^\d.]/g, '')));
     if(!(k >= 400 && k <= 800)) {
       var c = !(k > 0) ? 500 : Math.max(400, Math.min(800, k));
-      notify('Nel 5:2 i giorni ridotti vanno da 400 a 800 kcal: impostato ' + c);
+      notify('Nei giorni leggeri le calorie vanno da 400 a 800: ho messo ' + c);
       var el = document.getElementById('fast-52-kcal'); if(el) el.value = c;
       k = c;
     }
@@ -27457,10 +27447,10 @@ html.tk-glock, html.tk-glock body { overflow: hidden !important; overscroll-beha
     var _bmi = (p.peso && p.altezza) ? p.peso / Math.pow(p.altezza / 100, 2) : 22;
     if(f && !f.enabled && _bmi < 18.5) { notify('⚠️ Con il tuo peso il digiuno è sconsigliato: prima parlane con il medico.'); return; }
     if(f && !f.enabled && Number(p.eta) >= 65 && f.protocol !== '16:8') {
-      if(!confirm('Dopo i 65 anni un digiuno ' + f.protocol + ' può farti perdere muscolo. Il 16:8 è più adatto. Vuoi attivare lo stesso il ' + f.protocol + '?')) return;
+      if(!confirm('Dopo i 65 anni «' + tkDigiunoNome(f.protocol) + '» può farti perdere muscolo. Sono più adatte le 16 ore. Vuoi accenderlo lo stesso?')) return;
     }
     if(f && !f.enabled && p.obiettivo === 'massa' && ['5:2','OMAD','20:4','18:6'].indexOf(f.protocol) >= 0) {
-      if(!confirm('Il tuo obiettivo è aumentare la massa: con il digiuno ' + f.protocol + ' è difficile mangiare abbastanza e i risultati arrivano più lenti. Vuoi attivarlo lo stesso?')) return;
+      if(!confirm('Il tuo obiettivo è aumentare la massa: con «' + tkDigiunoNome(f.protocol) + '» è difficile mangiare abbastanza e i risultati arrivano più lenti. Vuoi accenderlo lo stesso?')) return;
     }
     return _tog.apply(this, arguments);
   };
@@ -30991,6 +30981,115 @@ window.tkAllena = (function(){
   };
   // Io: la riga «Installa l'app» c'è già (chiama tkInstall)
   window.addEventListener('keydown', function(e){ if(e.key === 'Escape' && document.getElementById('tk-casa')) { e.stopImmediatePropagation(); via(); } }, true);
+})();
+</script>
+
+<!-- ============================================================
+     PAGINA DIGIUNO (v5.13): chiara, grande, parole semplici, senza emoji.
+     Cambia solo come si vede: regole, menù e avvisi sono quelli di prima.
+     ============================================================ -->
+<style>
+#digiuno-content { background: transparent !important; color: var(--ios-label, #1c1c1e); }
+.dg-st { text-align: center; padding: 22px 18px 20px; }
+.dg-st .cer { position: relative; width: 196px; height: 196px; margin: 0 auto 14px; }
+.dg-st .cer svg { transform: rotate(-90deg); display: block; }
+.dg-st .cer div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dg-st .cer b { font-size: 31px; line-height: 1.1; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.dg-st .cer span { font-size: 15px; color: var(--ios-label2, #6e6e73); margin-top: 3px; }
+.dg-st h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.3px; margin: 0 0 6px; }
+.dg-st p { font-size: 17px; line-height: 1.45; margin: 0; color: var(--ios-label2, #6e6e73); }
+.dg-st p + p { margin-top: 6px; }
+.dg-op { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 12px 16px; border: none; background: none; text-align: left; font-family: var(--font-body); color: inherit; cursor: pointer; }
+.dg-op + .dg-op { border-top: .5px solid var(--ios-sep, rgba(60,60,67,.18)); }
+.dg-op i { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #aeaeb2; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.dg-op[aria-checked="true"] i { border-color: #d32f2f; background: #d32f2f; }
+.dg-op[aria-checked="true"] i::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.dg-op span { flex: 1; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.dg-op small { display: block; font-size: 15px; font-weight: 400; color: var(--ios-label2, #6e6e73); margin-top: 2px; }
+.dg-rg { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 16px; font-size: 17px; }
+.dg-rg + .dg-rg { border-top: .5px solid var(--ios-sep, rgba(60,60,67,.18)); }
+.dg-rg input { box-sizing: border-box; min-width: 112px; height: 44px; border: none; border-radius: 11px; background: rgba(118,118,128,.14); color: inherit; font-size: 20px; font-weight: 700; text-align: center; font-family: var(--font-body); }
+.dg-rg b { font-size: 20px; padding-right: 12px; font-variant-numeric: tabular-nums; }
+.dg-gg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 14px 12px; }
+.dg-gg button { height: 48px; border: none; border-radius: 12px; background: rgba(118,118,128,.14); color: inherit; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; padding: 0; }
+.dg-gg button[aria-pressed="true"] { background: #d32f2f; color: #fff; }
+.dg-no { margin: 16px 16px 0; padding: 14px 16px; border-radius: 16px; background: rgba(255,159,10,.16); font-size: 16px; line-height: 1.45; }
+.dg-no b { display: block; font-size: 18px; margin-bottom: 4px; }
+.dg-no p { margin: 0; } .dg-no p + p { margin-top: 8px; }
+.dg-tasto { display: block; width: calc(100% - 32px); margin: 16px 16px 0; min-height: 56px; border: none; border-radius: 15px; background: #d32f2f; color: #fff; font-size: 19px; font-weight: 700; font-family: var(--font-body); cursor: pointer; padding: 12px; }
+.dg-tasto.off { background: rgba(118,118,128,.18); color: var(--ios-label, #1c1c1e); }
+.dg-nt { font-size: 15px; line-height: 1.45; color: var(--ios-label2, #6e6e73); padding: 9px 20px 0; }
+</style>
+<script>
+(function(){
+  'use strict';
+  var ORE = { '16:8': 8, '18:6': 6, '20:4': 4, 'OMAD': 1 };
+  var OPZ = [['16:8', '16 ore di digiuno', 'Mangi in 8 ore. Il più facile per cominciare'], ['18:6', '18 ore di digiuno', 'Mangi in 6 ore'], ['20:4', '20 ore di digiuno', 'Mangi in 4 ore. Impegnativo'], ['OMAD', 'Un pasto al giorno', 'Mangi una volta sola. Molto impegnativo'], ['5:2', 'Due giorni leggeri', 'Cinque giorni normali, due con poche calorie']];
+  var GG = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'], GN = ['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
+  function due(n){ return (n < 10 ? '0' : '') + n; }
+  function ora(m){ m = ((Math.round(m) % 1440) + 1440) % 1440; return due(Math.floor(m / 60)) + ':' + due(m % 60); }
+  function inizio(f){ var t = String(f.windowStart || '12:00').split(':'); return (+t[0] || 0) * 60 + (+t[1] || 0); }
+  function adesso(){ var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  // Dove siamo: mangia (sì/no), quanti minuti mancano al cambio, quanto è passato (da 0 a 1)
+  function stato(f){
+    var st = inizio(f), eat = (ORE[f.protocol] || 8) * 60, da = (adesso() - st + 1440) % 1440;
+    return da < eat ? { mangia: true, manca: eat - da, parte: da / eat, apre: ora(st), chiude: ora(st + eat) } : { mangia: false, manca: 1440 - da, parte: (da - eat) / (1440 - eat), apre: ora(st), chiude: ora(st + eat) };
+  }
+  window.tkDigiunoStato = function(){ var f = getFasting(); return !f.enabled || f.protocol === '5:2' ? null : stato(f); };
+  function corto(m){ var h = Math.floor(m / 60), x = m % 60; return h ? h + ' h' + (x ? ' ' + x + ' min' : '') : x + ' min'; }
+  window.tkDigiunoCorto = corto;
+  function nome(p){ return (OPZ.filter(function(x){ return x[0] === p; })[0] || OPZ[0])[1].toLowerCase(); }
+  window.tkDigiunoNome = nome;
+  function pasti(){
+    try { var N = { colazione: 'colazione', spuntino_mattina: 'spuntino', pranzo: 'pranzo', spuntino_pomeriggio: 'spuntino', cena: 'cena', spuntino_sera: 'spuntino' }; return tkPastiFast(tkPastiList(APP.profile || {})).map(function(k){ return N[k]; }).filter(Boolean).join(', '); } catch(e) { return ''; }
+  }
+  function testa(f){
+    if(!f.enabled) return '<h2>Il digiuno è spento</h2><p>Scegli qui sotto come farlo, poi accendilo. Il menù si adatta da solo.</p>';
+    if(f.protocol === '5:2') {
+      var gi = (new Date().getDay() + 6) % 7, og = (f.fiveTwoDays || []).indexOf(gi) >= 0, gs = (f.fiveTwoDays || []).slice().sort().map(function(i){ return GN[i]; }).join(' e ');
+      return '<h2>' + (og ? 'Oggi è un giorno leggero' : 'Oggi mangi normale') + '</h2><p>' + (og ? 'Oggi circa ' + f.fiveTwoCalories + ' kcal: il menù è già pronto.' : 'I giorni leggeri sono ' + gs + '.') + '</p>';
+    }
+    var s = stato(f), C = 2 * Math.PI * 88, col = s.mangia ? '#30b85a' : '#d32f2f', p = f.protocol === 'OMAD' ? 'un pasto solo' : pasti();
+    return '<div class="cer"><svg width="196" height="196" viewBox="0 0 196 196" aria-hidden="true"><circle cx="98" cy="98" r="88" fill="none" stroke="' + col + '" stroke-opacity=".17" stroke-width="13"/><circle cx="98" cy="98" r="88" fill="none" stroke="' + col + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + (C * Math.max(.004, s.parte)).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><div><b id="dg-manca">' + corto(s.manca) + '</b><span>' + (s.mangia ? 'per mangiare' : 'e puoi mangiare') + '</span></div></div>'
+      + '<h2>' + (s.mangia ? 'Ora puoi mangiare' : 'Ora sei a digiuno') + '</h2><p>' + (s.mangia ? 'Fino alle ' + s.chiude + '.' : 'Mangi di nuovo alle ' + s.apre + '. Intanto bevi acqua.') + '</p>' + (p ? '<p>Nel menù: ' + p + '.</p>' : '');
+  }
+  function avviso(){
+    return '<div class="dg-no"><b>Prima di cominciare</b><p>Non farlo se sei incinta o allatti, se hai il diabete o un disturbo alimentare, o se prendi farmaci ai pasti: parlane con il medico.</p><p>Se ti senti debole o ti gira la testa, fermati e mangia.</p><p>Il digiuno decide quando mangi. Per il peso conta soprattutto quanto mangi.</p></div>';
+  }
+  function storia(f){
+    var l = (f.history || []).slice(-7).reverse(); if(!l.length) return '';
+    return '<div class="ios-sec">Ultimi digiuni</div><div class="ios-card">' + l.map(function(h){ var d = new Date(h.date), g = isNaN(d) ? '' : d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); return '<div class="dg-rg"><span>' + g.charAt(0).toUpperCase() + g.slice(1) + '</span><span style="font-weight:600;color:' + (h.completed ? '#248a3d' : 'var(--ios-label2)') + '">' + (h.completed ? 'Finito' : 'Fermato prima') + '</span></div>'; }).join('') + '</div>';
+  }
+  window._drawDigiunoPage = function(el){
+    var f = getFasting(), p = ORE[f.protocol] || f.protocol === '5:2' ? f.protocol : '16:8', st = inizio(f), h;
+    h = '<div class="ios-card dg-st" id="dg-stato" style="margin-top:10px">' + testa(f) + '</div>';
+    if(f.enabled) h += '<button type="button" class="dg-tasto off" onclick="fastToggleEnabled()">Spegni il digiuno</button>';
+    h += '<div class="ios-sec">Come vuoi farlo</div><div class="ios-card" role="radiogroup" aria-label="Come vuoi farlo">' + OPZ.map(function(x){ return '<button type="button" class="dg-op" role="radio" aria-checked="' + (x[0] === p) + '" data-p="' + x[0] + '" onclick="tkDigiunoScegli(\'' + x[0] + '\')"><i></i><span>' + x[1] + '<small>' + x[2] + '</small></span></button>'; }).join('') + '</div>';
+    if(p === '5:2') h += '<div class="ios-sec">I due giorni leggeri</div><div class="ios-card"><div class="dg-gg">' + GG.map(function(g, i){ var s = (f.fiveTwoDays || []).indexOf(i) >= 0; return '<button type="button" aria-label="' + GN[i] + '" aria-pressed="' + s + '" onclick="fastToggle52Day(' + i + ')">' + g + '</button>'; }).join('') + '</div><div class="dg-rg"><label for="fast-52-kcal">Calorie in quei giorni</label><input type="text" inputmode="numeric" id="fast-52-kcal" value="' + (f.fiveTwoCalories || 500) + '" onchange="fastSet52Kcal(this.value)"></div></div><div class="dg-nt">Scegli due giorni non vicini, per esempio lunedì e giovedì. Le calorie vanno da 400 a 800.</div>';
+    else h += '<div class="ios-sec">A che ora mangi</div><div class="ios-card"><div class="dg-rg"><label for="fast-window-start">Comincio a mangiare alle</label><input type="time" id="fast-window-start" value="' + ora(st) + '" onchange="if(this.value)fastSetWindowStart(this.value)"></div><div class="dg-rg"><span>Finisco entro le</span><b>' + ora(st + ORE[p] * 60) + '</b></div></div><div class="dg-nt">Dalle ' + ora(st + ORE[p] * 60) + ' alle ' + ora(st) + ' sei a digiuno: bevi acqua.</div>';
+    h += avviso();
+    if(!f.enabled) h += '<button type="button" class="dg-tasto" id="dg-accendi" onclick="fastToggleEnabled()">Accendi il digiuno</button><div class="dg-nt" style="text-align:center">Puoi spegnerlo quando vuoi.</div>';
+    h += storia(f);
+    el.innerHTML = h;
+  };
+  // Cambiare modo spegne il digiuno: lo si dice prima, e si riaccende con un tocco
+  window.tkDigiunoScegli = function(k){
+    var f = getFasting(); if(f.protocol === k) return;
+    if(f.enabled && !confirm('Vuoi passare a «' + nome(k) + '»?\n\nIl digiuno di adesso si spegne. Poi tocca «Accendi il digiuno» per far partire quello nuovo.')) return;
+    var y = scrollY; fastSetProtocol(k); scrollTo(0, y);
+  };
+  // Un pasto al giorno: se il pasto è troppo scarso o troppo abbondante se ne provano altri, e si tiene il più vicino alle calorie del giorno
+  var _om = window.generateOmadMeal;
+  if(typeof _om === 'function') window.generateOmadMeal = function(profile, macros, di, tr, seed){
+    var bene = (macros && (macros.kcal || (tr && macros.kcalTraining) || macros.kcalActual)) || 0, best = null, d = 9;
+    for(var n = 0; n < 7; n++) {
+      var r = _om.call(this, profile, macros, di, tr, (seed || 0) + n * 101), a = r && r.omad_meal; if(!a || !bene) return r;
+      var x = Math.abs(a.reduce(function(t, f){ return t + (getFoodTotal(f).kcal || 0); }, 0) / bene - 1);
+      if(x < d) { d = x; best = r; } if(d <= .09) break;
+    }
+    return best;
+  };
+  setInterval(function(){ try { var e = document.getElementById('dg-stato'); if(e && e.offsetParent && currentTab === 'digiuno') e.innerHTML = testa(getFasting()); } catch(e) {} }, 15000);
 })();
 </script>
 
