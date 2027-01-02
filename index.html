@@ -612,7 +612,7 @@ body {
       <button class="legal-footer-btn" onclick="openLegal('disclaimer')">Disclaimer Medico</button>
     </div>
 
-    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.13 · Tutti i dati restano sul tuo dispositivo</div>
+    <div style="margin-top:20px;color:rgba(255,255,255,0.25);font-size:11px;">Versione 5.14 · Tutti i dati restano sul tuo dispositivo</div>
   </div>
 
 </div>
@@ -24859,7 +24859,7 @@ html[data-theme="dark"] #tk-tour .go { background: #fff; color: #000; }
              + row(TATANKA_LINKS.whatsapp, '#25d366', WA, 'Schede gratis su WhatsApp', 'Segui il canale: gli altri non vedono il tuo numero');
     // L'app per allenarsi: il tasto compare da solo quando è online
     var coll = !!(window.tkAllena && tkAllena.dove());
-    var app = coll || (window.tkAllena && tkAllena.online) ? '<div style="padding:4px 16px 16px"><button class="ios-btn primary" type="button" style="width:100%" onclick="tkAllena.vai()">' + (coll ? 'Apri l’app Allenamento' : 'Scarica l’app per allenarti') + '</button><div style="font-size:14px;color:var(--ios-label2);text-align:center;margin-top:8px">' + (coll ? 'Se cambi obiettivo, tocca qui: l’allenamento si adegua' : 'Gratis: esercizi in 3D, la tua scheda e i tuoi pesi') + '</div></div>' : '';
+    var app = coll || (window.tkAllena && tkAllena.online) ? '<div style="padding:4px 16px 16px"><button class="ios-btn primary" type="button" style="width:100%" onclick="tkAllena.vai()">' + (coll ? 'Apri l’app Allenamento' : 'Scarica l’app per allenarti') + '</button><div style="font-size:14px;color:var(--ios-label2);text-align:center;margin-top:8px">' + (coll ? 'Porta nell’allenamento il tuo obiettivo di adesso' : 'Gratis: esercizi in 3D, la tua scheda e i tuoi pesi') + '</div></div>' : '';
     if(!rows) return '';
     return '<div class="tk-coach"><div class="hd"><img src="' + logoSrc() + '" alt="">'
       + '<div><b>Allenati con me</b><span>Sono Mario, personal trainer. Qui trovi i miei video e le schede di allenamento.</span></div></div>'
@@ -30801,14 +30801,31 @@ window.tkAllena = (function(){
   function profilo(){ var p = null; try { p = (JSON.parse(localStorage.getItem('tatanka_state')) || {}).profile; } catch(e) {} return p && Object.prototype.hasOwnProperty.call(OB, p.obiettivo) ? p : null; }
   function link(){
     var p = profilo(), d = p ? btoa(unescape(encodeURIComponent(JSON.stringify({n: String(p.nome || '').slice(0, 40), s: p.sesso === 'F' ? 'F' : 'M', o: p.obiettivo})))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : 'niente', w = dove();
-    return APPA[w] ? 'intent://np/' + d + '#Intent;scheme=tatankaallena;package=' + APPA[w] + ';end' : location.origin + '/tatanka-allenamento/' + (p ? '#np=' + d : '');
+    var web = location.origin + '/tatanka-allenamento/' + (p ? '#np=' + d : '');
+    // l'app installata da file, qualunque versione sia; se non c'è più, si apre la pagina dell'app invece di non fare niente
+    return APPA[w] && /Android/i.test(navigator.userAgent) ? 'intent://np/' + d + '#Intent;scheme=tatankaallena;S.browser_fallback_url=' + encodeURIComponent(web) + ';end' : web;
   }
   /* da Nutrition Pro installata il link resterebbe nella nostra finestra, dove Android non fa installare: si passa a Chrome */
   function vai(){
-    var l = link(), dentro = false; try { dentro = matchMedia('(display-mode: standalone)').matches; } catch(e) {}
-    if (dentro && /Android/i.test(navigator.userAgent) && l.indexOf('https://') === 0) { if (l.indexOf('#') < 0) l += '#installa';
+    var l = link(), dentro = false, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    try { dentro = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch(e) {}
+    if (ios && dentro) { daIcona(l); return; }
+    // non ancora installata: da dentro la nostra finestra Android non fa installare, quindi si passa a Chrome. Già collegata dal sito: link normale, e Android apre l'app se c'è
+    if (dentro && !dove() && /Android/i.test(navigator.userAgent) && l.indexOf('https://') === 0) { if (l.indexOf('#') < 0) l += '#installa';
       l = 'intent://' + l.slice(8) + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(l) + ';end'; }
     location.href = l;
+  }
+  function daIcona(l){ // iPhone: un'icona non può aprirne un'altra (lo decide Apple)
+    chiudi(); var e = document.createElement('div'); e.id = 'tkAllenaBox'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-labelledby', 'tkAllenaT');
+    e.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#111316;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 22px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;overflow:auto';
+    var b = 'display:block;width:100%;max-width:420px;box-sizing:border-box;min-height:58px;border:0;border-radius:16px;font-family:inherit;font-size:19px;font-weight:700;cursor:pointer;margin-top:12px;', p = '<p style="font-size:18px;line-height:1.45;color:#d3d5da;margin:0 0 14px;max-width:420px">';
+    e.innerHTML = '<h1 id="tkAllenaT" style="font-size:28px;line-height:1.15;margin:0 0 12px;color:#fff">Apri Allenamento dalla sua icona</h1>'
+      + p + 'Sull’iPhone un’app sulla Home non può aprirne un’altra. Torna alla Home e tocca l’icona <b style="color:#fff">Allenamento</b>.</p>'
+      + p + '<b style="color:#fff">Non hai ancora l’icona?</b> Copia il link, apri Safari e incollalo in alto: ti spiega come metterla sulla Home.</p>'
+      + '<button type="button" id="tkAllenaVai" style="' + b + 'background:#e3241b;color:#fff">Copia il link</button>'
+      + '<button type="button" id="tkAllenaNo" style="' + b + 'background:#2a2d33;color:#fff">Ho capito</button>';
+    document.body.appendChild(e); document.getElementById('tkAllenaNo').onclick = chiudi;
+    document.getElementById('tkAllenaVai').onclick = function(){ var t = this, no = function(){ t.textContent = l.split('#')[0].replace('https://', ''); }; try { navigator.clipboard.writeText(l).then(function(){ t.textContent = 'Copiato: ora apri Safari'; }, no); } catch(x) { no(); } };
   }
   function chiudi(){ var e = document.getElementById('tkAllenaBox'); if (e) e.remove(); }
   function mostra(){
